@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weltenwächter – Gott-Simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#120f1d;--panel:#1d1830;--panel2:#282143;--line:#41376b;--text:#ece7ff;--dim:#9d93c9;--acc:#ffcc4d;--acc2:#6fd3ff;--bad:#ff6b6b;--good:#7be07b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Lucida Console","Courier New",monospace;font-size:13px;overflow:hidden}
+button{font-family:inherit;font-size:13px;font-weight:bold;background:var(--panel2);color:var(--text);border:2px solid var(--line);padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #0009;border-radius:2px}
+button:hover{border-color:var(--acc)} button:active{transform:translateY(2px);box-shadow:0 1px 0 #0009}
+button.on{background:var(--acc);color:#241a00;border-color:var(--acc)}
+button.big{font-size:16px;padding:12px 18px}
+button.danger{border-color:#7a2f3f}
+input,select{font-family:inherit;font-size:13px;background:#0f0c19;color:var(--text);border:2px solid var(--line);padding:4px 6px;border-radius:2px}
+input[type=range]{padding:0;width:100%;accent-color:var(--acc)}
+input[type=color]{padding:0;width:40px;height:26px}
+h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
+.screen{position:absolute;inset:0;display:none}
+.screen.show{display:flex}
+/* ===== Menü ===== */
+#menu{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5vh;overflow:auto;background:radial-gradient(circle at 50% 20%,#2b2150 0,#120f1d 70%)}
+#logo{image-rendering:pixelated;width:min(720px,92vw)}
+.sub{color:var(--dim);margin:6px 0 22px 0;text-align:center}
+#saveList{width:min(720px,92vw);margin-top:18px}
+.saveRow{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);padding:10px;margin-bottom:8px}
+.saveRow .info{flex:1}
+.saveRow .info b{color:var(--acc)}
+/* ===== Erstellen ===== */
+#create{flex-direction:row;overflow:hidden}
+#createForm{flex:1;overflow:auto;padding:18px 22px}
+#createSide{width:380px;background:var(--panel);border-left:2px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.group{background:var(--panel);border:2px solid var(--line);padding:12px 14px;margin-bottom:14px}
+.group h3{color:var(--acc);font-size:14px}
+.row{display:grid;grid-template-columns:210px 1fr 70px;align-items:center;gap:10px;margin:7px 0}
+.row .lbl small{display:block;color:var(--dim);font-size:11px;font-weight:normal}
+.row .val{text-align:right;color:var(--acc2);font-weight:bold}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.presets button{font-size:12px;padding:5px 8px}
+.skinRow{display:grid;grid-template-columns:28px 1fr 40px;gap:8px;align-items:center;margin:4px 0}
+.sw{width:24px;height:24px;border:2px solid #000;display:inline-block}
+#previewMap{width:100%;image-rendering:pixelated;border:2px solid var(--line);background:#000}
+/* ===== Spiel ===== */
+#game{flex-direction:column}
+#topbar{height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel);border-bottom:2px solid var(--line);white-space:nowrap;overflow-x:auto}
+#topbar .stat{padding:0 6px;color:var(--dim)} #topbar .stat b{color:var(--text)}
+#topbar .sep{width:2px;height:26px;background:var(--line);margin:0 4px}
+#yearTxt{color:var(--acc)!important;font-size:16px}
+#speedBtns button{padding:4px 8px;min-width:42px}
+#main{flex:1;display:flex;min-height:0}
+#viewWrap{flex:1;position:relative;min-width:0}
+#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:grab;display:block}
+#side{width:340px;background:var(--panel);border-left:2px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#mini{width:100%;image-rendering:pixelated;cursor:pointer;border-bottom:2px solid var(--line);display:block}
+#tabs{display:flex}
+#tabs button{flex:1;padding:6px 2px;font-size:12px;box-shadow:none;border-width:0 0 2px 0}
+#tabBody{flex:1;overflow:auto;padding:10px}
+.logE{padding:5px 4px;border-bottom:1px solid #2c2550;cursor:pointer;line-height:1.35}
+.logE:hover{background:#2a2346}
+.logE .y{color:var(--acc);font-weight:bold;margin-right:4px}
+.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #2c2550}
+.kv span:first-child{color:var(--dim)}
+.link{color:var(--acc2);cursor:pointer;text-decoration:underline}
+.pill{display:inline-block;padding:1px 6px;border:1px solid var(--line);margin:1px;font-size:11px}
+.hint{color:var(--dim);font-size:11px;line-height:1.4}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;border:2px solid var(--acc);padding:8px 14px;display:none;z-index:5;pointer-events:none}
+/* ===== Dialog ===== */
+#dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+#dlg.show{display:flex}
+#dlgBox{background:var(--panel);border:3px solid var(--acc);padding:18px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 0 #000}
+.custGrid{display:grid;grid-template-columns:160px 1fr;gap:16px}
+#custPrev{width:150px;height:200px;image-rendering:pixelated;background:#3a6b30;border:2px solid var(--line)}
+.f{margin:6px 0}.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
+.swatches{display:flex;gap:4px;flex-wrap:wrap}
+.swatches .sw{cursor:pointer;width:22px;height:22px}
+.swatches .sw.sel{outline:3px solid var(--acc)}
+</style>
+</head>
+<body>
+
+<!-- ================= HAUPTMENÜ ================= -->
+<div id="menu" class="screen show">
+  <canvas id="logo" width="240" height="40"></canvas>
+  <div class="sub">Eine Gott-Simulation · Erschaffe Welten, setze ihre Gesetze und sieh zu, wie die Geschichte von selbst entsteht.</div>
+  <button class="big" id="btnNew">✨ Neue Welt erschaffen</button>
+  <div id="saveList"></div>
+  <div style="margin:10px 0 30px 0;display:flex;gap:8px">
+    <button id="btnImport">📂 Welt-Datei importieren</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="hint" style="max-width:640px;text-align:center;margin-bottom:30px">
+    Steuerung: Ziehen = Karte bewegen · Mausrad = Zoom · Linksklick = Person/Stadt ansehen ·
+    <b>Rechtsklick auf eine Person = Name &amp; Aussehen ändern</b> · Leertaste = Pause · Tasten 1–6 = Tempo
+  </div>
+</div>
+
+<!-- ================= WELT ERSTELLEN ================= -->
+<div id="create" class="screen">
+  <div id="createForm">
+    <h2>🌍 Neue Welt erschaffen</h2>
+    <div class="hint" style="margin-bottom:10px">Wähle eine Vorlage oder stelle alles selbst ein. Du bist der Gott – du bestimmst die Regeln, danach schaust du nur noch zu.</div>
+    <div class="presets" id="presetBtns"></div>
+    <div id="formGroups"></div>
+  </div>
+  <div id="createSide">
+    <h3 style="color:var(--acc)">Vorschau der Welt</h3>
+    <canvas id="previewMap"></canvas>
+    <div class="f"><label>Name der Welt</label><input id="cfgName" style="width:100%"></div>
+    <div class="f"><label>Seed (gleicher Seed = gleiche Landkarte)</label>
+      <div style="display:flex;gap:6px"><input id="cfgSeed" style="flex:1"><button id="btnSeed" title="Zufällige Karte">🎲</button></div></div>
+    <div class="f"><label>Startjahr (auch negativ möglich, z. B. -3000)</label><input id="cfgYear" type="number" style="width:100%"></div>
+    <div class="hint">Die Simulation läuft ab dem Startjahr endlos weiter – so lange du willst. Speichern kannst du jederzeit.</div>
+    <div style="flex:1"></div>
+    <button class="big" id="btnCreate">🌱 Welt erschaffen</button>
+    <button id="btnBack">← Zurück</button>
+  </div>
+</div>
+
+<!-- ================= SPIEL ================= -->
+<div id="game" class="screen">
+  <div id="topbar">
+    <button id="btnMenu" title="Speichern & zum Menü">☰</button>
+    <button id="btnSave" title="Speichern">💾</button>
+    <span class="sep"></span>
+    <span class="stat" id="worldNameTxt"></span>
+    <span class="stat"><b id="yearTxt">Jahr 0</b> <span id="seasonTxt"></span></span>
+    <span class="sep"></span>
+    <span class="stat">👥 <b id="popTxt">0</b></span>
+    <span class="stat">🏘 <b id="townTxt">0</b></span>
+    <span class="stat">⚡ <b id="powTxt">0</b></span>
+    <span class="stat">⚔ <b id="warTxt">0</b></span>
+    <span class="sep"></span>
+    <span id="speedBtns"></span>
+    <span class="sep"></span>
+    <button id="btnNames" title="Namen anzeigen">🏷</button>
+  </div>
+  <div id="main">
+    <div id="viewWrap"><canvas id="view"></canvas><div id="toast"></div></div>
+    <div id="side">
+      <canvas id="mini"></canvas>
+      <div id="tabs">
+        <button data-tab="log" class="on">📜 Chronik</button>
+        <button data-tab="stats">📊 Statistik</button>
+        <button data-tab="sel">🔍 Auswahl</button>
+        <button data-tab="world">⚙ Welt</button>
+      </div>
+      <div id="tabBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="dlg"><div id="dlgBox"></div></div>
+
+<script>
+"use strict";
+/* =====================================================================
+   WELTENWÄCHTER – Gott-Simulation in Pixel-Art
+   Alles in einer Datei: Weltgenerator, Simulation, Grafik, Speichern.
+   ===================================================================== */
+
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function hashStr(s) { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+class RNG {
+  constructor(s) { this.s = (s >>> 0) || 1; }
+  next() { this.s = (this.s + 0x6D2B79F5) >>> 0; let t = this.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  range(a, b) { return a + (b - a) * this.next(); }
+  int(a, b) { return a + Math.floor(this.next() * (b - a + 1)); }
+  pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+  chance(p) { return this.next() < p; }
+  wpick(w) { let s = 0; for (const v of w) s += v; let r = this.next() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return w.length - 1; }
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+}
+function hash2(x, y, s) { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s, oct) { let f = 0, amp = 0.5, fr = 1, n = 0; for (let i = 0; i < oct; i++) { f += vnoise(x * fr, y * fr, s + i * 131) * amp; n += amp; amp *= 0.5; fr *= 2; } return f / n; }
+function shade(hex, f) {
+  let r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- Konstanten ----------
+const T = 16; // Kachelgröße in Pixeln
+// Kacheltypen: 0 Tiefsee, 1 Wasser, 2 Sand, 3 Gras, 4 Wald, 5 Hügel, 6 Berg, 7 Schnee
+const WALK = [0, 0, 1, 1, 1, 1, 0, 0];
+const BUILD = [0, 0, 1, 1, 0, 1, 0, 0];
+const FARM = [0, 0, 0.35, 1, 0.75, 0.6, 0.05, 0];
+const MINI_COL = ['#1d3b6e', '#2f6fb0', '#e3cf8f', '#5aa843', '#2e6b28', '#8aa553', '#7d7a80', '#eef2f7'];
+const TPAL = [
+  ['#1e3d72', '#22447d', '#1a3666', '#284d8a'],
+  ['#3274b5', '#377dc0', '#2d69a6', '#4a8fd0'],
+  ['#e4d092', '#d8c27f', '#eedaa4', '#cdb671'],
+  ['#55a03f', '#5fae47', '#4b9238', '#68bb4f'],
+  ['#3f8433', '#47923a', '#37772d', '#4f9e40'],
+  ['#86a04f', '#91ab58', '#78924a', '#9cb663'],
+  ['#7a7680', '#86828c', '#6c6872', '#938f99'],
+  ['#e9eff6', '#dbe3ee', '#f4f8fc', '#cfd9e6']
+];
+const MAPSIZES = { klein: [72, 48], mittel: [100, 68], gross: [132, 90] };
+const ERA = ['Steinzeit', 'Mittelalter', 'Industriezeit', 'Moderne', 'Zukunft'];
+const SEASON = ['🌱 Frühling', '☀️ Sommer', '🍂 Herbst', '❄️ Winter'];
+const TOWN_COLORS = ['#e84a5f', '#3fa7d6', '#f9c80e', '#7bc950', '#a86cc1', '#ff8c42', '#2ec4b6', '#f15bb5', '#9b5de5', '#00bbf9', '#c9a227', '#8ac926', '#ef476f', '#118ab2', '#06d6a0', '#ffd166'];
+const SKIN = ['#f7dcc8', '#efc09f', '#d59c72', '#b0764a', '#7e4b2c', '#55301d'];
+const SKIN_NAMES = ['Sehr hell', 'Hell', 'Mittel', 'Gebräunt', 'Dunkel', 'Sehr dunkel'];
+const HAIR = ['#1c1412', '#3d2618', '#6e4428', '#a5763c', '#e6c472', '#c4502c', '#d6d6dc', '#4a6cf0', '#e05ab0', '#53d08a'];
+const HAIR_NAMES = ['Schwarz', 'Dunkelbraun', 'Braun', 'Hellbraun', 'Blond', 'Rot', 'Grau', 'Blau', 'Pink', 'Grün'];
+const STYLES = ['kurz', 'lang', 'glatze', 'zopf', 'afro', 'irokese', 'dutt', 'locken'];
+const STYLE_NAMES = { kurz: 'Kurz', lang: 'Lang', glatze: 'Glatze', zopf: 'Pferdeschwanz', afro: 'Afro', irokese: 'Irokese', dutt: 'Dutt', locken: 'Locken' };
+const CLOTH = [
+  ['#8b6b4a', '#a3825a', '#6e5238', '#9c7c5c', '#7a6a4a', '#b08f62'],
+  ['#7d5a3c', '#4f6d3a', '#8a3b2e', '#3f5a7a', '#a08a5a', '#6a4a6a', '#9b2f2f'],
+  ['#3b4a6b', '#5a3a2a', '#6b6b6b', '#2f4f4f', '#7a2e2e', '#4a5a3a', '#8a7a5a'],
+  ['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#e9c46a', '#8338ec', '#ff006e', '#3a86ff', '#fb5607', '#06d6a0', '#f1f1f1'],
+  ['#e0e7ff', '#c0fdfb', '#a5b4fc', '#f0abfc', '#99f6e4', '#fef08a', '#cbd5e1', '#67e8f9']
+];
+const PANTS = [['#5a4632', '#4a3a2a', '#6a5238'], ['#4a3a2a', '#3a3a4a', '#5a4a3a'], ['#2a2a3a', '#3a3a3a', '#4a3a2a'], ['#1d3557', '#2b2d42', '#3d405b', '#264653', '#495057'], ['#334155', '#1e293b', '#475569', '#94a3b8']];
+const POWERS = {
+  fire: { n: 'Feuer', c: '#ff7a2a', adj: 'Flammen' }, ice: { n: 'Eis', c: '#8fe9ff', adj: 'Frost' },
+  bolt: { n: 'Blitz', c: '#ffe94a', adj: 'Donner' }, flight: { n: 'Fliegen', c: '#dff6ff', adj: 'Himmels' },
+  strength: { n: 'Superstärke', c: '#ff4d6d', adj: 'Eisen' }, heal: { n: 'Heilung', c: '#7dffa1', adj: 'Licht' },
+  teleport: { n: 'Teleportation', c: '#c77dff', adj: 'Phasen' }, invis: { n: 'Unsichtbarkeit', c: '#b8c0d0', adj: 'Schatten' },
+  tk: { n: 'Telekinese', c: '#ff9af0', adj: 'Geister' }, shield: { n: 'Unverwundbarkeit', c: '#ffd166', adj: 'Diamant' }
+};
+const POWER_KEYS = Object.keys(POWERS);
+const HERO_NOUNS = ['wächter', 'phönix', 'falke', 'klinge', 'komet', 'titan', 'sturm', 'engel', 'ritter', 'stern'];
+const VILLAIN_NOUNS = ['fürst', 'dämon', 'tyrann', 'viper', 'schrecken', 'schlächter', 'hexer', 'wolf', 'könig', 'fluch'];
+const HERO_CAPES = ['#d62828', '#1d4ed8', '#f59e0b', '#059669', '#7c3aed', '#0891b2'];
+const VILLAIN_CAPES = ['#2a1235', '#4a0e0e', '#2d2d2d', '#3b0a45'];
+const MN = ['Adam', 'Amir', 'Ben', 'Bjarn', 'Caspian', 'Dario', 'Elias', 'Emeka', 'Finn', 'Gael', 'Hamza', 'Hiro', 'Ilias', 'Jamal', 'Jonas', 'Kofi', 'Kenji', 'Leon', 'Luca', 'Malik', 'Mateo', 'Milan', 'Noah', 'Nico', 'Omar', 'Oskar', 'Paul', 'Rafael', 'Ravi', 'Samir', 'Theo', 'Tomas', 'Yusuf', 'Zayn', 'Arin', 'Bodo', 'Darius', 'Emil', 'Felix', 'Henrik', 'Ivo', 'Joel', 'Kian', 'Lars', 'Marek', 'Nils', 'Orion', 'Pavel', 'Ruben', 'Silas', 'Taro', 'Ulf', 'Viktor', 'Wanja', 'Xaver', 'Yaro', 'Zoltan', 'Kwame', 'Mika', 'Anton'];
+const FN = ['Ada', 'Aisha', 'Alma', 'Amara', 'Ayla', 'Bea', 'Clara', 'Dalia', 'Ebony', 'Elif', 'Ella', 'Emma', 'Freya', 'Greta', 'Hana', 'Ida', 'Imani', 'Ines', 'Jana', 'Juna', 'Kira', 'Lea', 'Lina', 'Luna', 'Maja', 'Mara', 'Mila', 'Nala', 'Nia', 'Nora', 'Olga', 'Paula', 'Rosa', 'Sana', 'Sara', 'Selin', 'Sofia', 'Tara', 'Thea', 'Uma', 'Vera', 'Wanda', 'Yara', 'Zoe', 'Zuri', 'Liv', 'Malia', 'Esra', 'Kaya', 'Noemi', 'Abena', 'Yuki', 'Leila', 'Ronja'];
+const SUR_A = ['Stein', 'Wald', 'Berg', 'Feld', 'Sonnen', 'Mond', 'Eisen', 'Gold', 'Rot', 'Weiß', 'Schwarz', 'Wolf', 'Adler', 'Fuchs', 'Bach', 'Sturm', 'Licht', 'Nacht', 'Eich', 'Linden', 'Kron', 'Falk', 'Dorn', 'Rosen', 'Hirsch', 'Lang', 'Klein', 'Grün', 'Silber', 'Feuer', 'Asch', 'Kalt', 'Hell'];
+const SUR_B = ['er', 'mann', 'berg', 'feld', 'hof', 'schmidt', 'bach', 'dorf', 'hardt', 'wald', 'stein', 'brand', 'inger', 'heim', 'kamp'];
+const TOWN_A = ['Sturm', 'Gold', 'Eichen', 'Nebel', 'Sonnen', 'Mond', 'Stern', 'Silber', 'Rabens', 'Wolfs', 'Drachen', 'Kristall', 'Lichten', 'Schatten', 'Rosen', 'Eis', 'Glut', 'Wind', 'Stein', 'Bären', 'Falken', 'Tannen', 'Weiden', 'Asch', 'Morgen', 'Abend', 'Donner', 'Quell'];
+const TOWN_B = ['burg', 'heim', 'dorf', 'stadt', 'hafen', 'tal', 'furt', 'au', 'wacht', 'feste', 'quell', 'brück', 'hain', 'fels'];
+const LEADER = [['Häuptling', 'Häuptlingin'], ['König', 'Königin'], ['Fürst', 'Fürstin'], ['Bürgermeister', 'Bürgermeisterin'], ['Präsident', 'Präsidentin']];
+
+// ---------- Welt-Einstellungen ----------
+const SETTINGS = [
+  { g: 'Landkarte', k: 'size', label: 'Größe der Welt', type: 'select', opts: [['klein', 'Klein'], ['mittel', 'Mittel'], ['gross', 'Groß']], def: 'mittel', map: true },
+  { g: 'Landkarte', k: 'land', label: 'Landmasse', desc: 'wenig = Inselwelt, viel = Kontinent', min: 0, max: 100, def: 50, map: true },
+  { g: 'Landkarte', k: 'tribes', label: 'Start-Stämme', desc: 'Wie viele Siedlungen es am Anfang gibt', min: 1, max: 8, def: 3 },
+  { g: 'Landkarte', k: 'startPop', label: 'Start-Bevölkerung', min: 10, max: 300, def: 60, step: 5 },
+  { g: 'Zeitalter & Fortschritt', k: 'startTech', label: 'Start-Zeitalter', type: 'select', opts: ERA.map((e, i) => [i, e]), def: 0 },
+  { g: 'Zeitalter & Fortschritt', k: 'progress', label: 'Fortschritt', desc: '0 = die Zeit steht technisch still', min: 0, max: 10, def: 2, live: true },
+  { g: 'Leben & Familie', k: 'lifespan', label: 'Lebenserwartung', desc: 'in Jahren (gilt für Neugeborene)', min: 20, max: 1000, def: 80, step: 5, live: true },
+  { g: 'Leben & Familie', k: 'immortal', label: 'Unsterblich', desc: 'Niemand stirbt an Altersschwäche', type: 'check', def: false, live: true },
+  { g: 'Leben & Familie', k: 'fertility', label: 'Kinderwunsch', desc: 'wie viele Kinder Familien bekommen', min: 0, max: 100, def: 50, live: true },
+  { g: 'Leben & Familie', k: 'sameSex', label: 'Gleichgeschlechtl. Paare', desc: '% – sie adoptieren Waisen', min: 0, max: 40, def: 8, live: true },
+  { g: 'Leben & Familie', k: 'divorce', label: 'Trennungen', desc: 'führt zu Alleinerziehenden', min: 0, max: 100, def: 15, live: true },
+  { g: 'Gesellschaft', k: 'law', label: 'Gesetze & Ordnung', desc: '0 = Welt ohne Gesetze (Anarchie)', min: 0, max: 100, def: 70, live: true },
+  { g: 'Gesellschaft', k: 'aggression', label: 'Aggressivität', desc: 'Streit, Morde und Kriege', min: 0, max: 100, def: 30, live: true },
+  { g: 'Superkräfte', k: 'powerPct', label: 'Anteil mit Superkräften', desc: '% der Neugeborenen', min: 0, max: 100, def: 0, live: true },
+  { g: 'Superkräfte', k: 'inherit', label: 'Vererbung', desc: '% Chance, dass Kinder die Kraft erben', min: 0, max: 100, def: 50, live: true },
+  { g: 'Natur', k: 'resources', label: 'Nahrung & Rohstoffe', desc: '100 = normal', min: 30, max: 200, def: 100, step: 5, live: true },
+  { g: 'Natur', k: 'disasters', label: 'Katastrophen', desc: 'Seuchen, Erdbeben, Fluten, Meteoriten', min: 0, max: 100, def: 20, live: true },
+  { g: 'Technik', k: 'maxPop', label: 'Max. Bevölkerung', desc: 'Obergrenze, damit der PC flüssig bleibt', min: 150, max: 1500, def: 700, step: 50, live: true }
+];
+const SKIN_PRESETS = {
+  gemischt: [1, 1, 1, 1, 1, 1], hell: [5, 4, 1.2, 0.4, 0.15, 0.1], dunkel: [0.1, 0.15, 0.4, 1.2, 4, 5],
+  mittel: [0.2, 1, 4, 4, 1, 0.2], hellUndDunkel: [3, 1, 0.2, 0.2, 1, 3]
+};
+const PRESETS = {
+  '🌍 Wie die Erde': { lifespan: 80, immortal: false, fertility: 50, law: 70, aggression: 30, powerPct: 0, disasters: 20, progress: 2, resources: 100, sameSex: 8, divorce: 15 },
+  '🦸 Superhelden-Welt': { lifespan: 80, immortal: false, powerPct: 50, inherit: 60, law: 60, aggression: 40, disasters: 30, progress: 3, startTech: 3 },
+  '💀 Ohne Gesetze': { law: 0, aggression: 75, powerPct: 10, disasters: 25, fertility: 60 },
+  '♾️ Unsterbliche': { immortal: true, fertility: 25, law: 70, aggression: 20 },
+  '⏳ Kurzes Leben': { lifespan: 30, immortal: false, fertility: 85 },
+  '🕊️ Utopie': { law: 100, aggression: 3, disasters: 5, resources: 170, progress: 5, divorce: 5 },
+  '☢️ Postapokalypse': { resources: 50, disasters: 80, law: 10, aggression: 65, startTech: 3, progress: 1 },
+  '🔥 Chaos pur': { powerPct: 85, inherit: 80, law: 0, aggression: 95, disasters: 70 }
+};
+function defaultCfg() {
+  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt' };
+  for (const s of SETTINGS) c[s.k] = s.def;
+  return c;
+}
+function randomWorldName() {
+  const a = ['Aurel', 'Nova', 'Terr', 'Eld', 'Myr', 'Zan', 'Vel', 'Ost', 'Lum', 'Kael', 'Sol', 'Vyr', 'Ar'];
+  const b = ['ion', 'ara', 'heim', 'oria', 'gard', 'is', 'ea', 'onia', 'ath', 'una'];
+  return a[Math.floor(Math.random() * a.length)] + b[Math.floor(Math.random() * b.length)];
+}
+
+// =====================================================================
+//  GRAFIK: Kacheln, Bäume, Häuser, Menschen (alles Pixel für Pixel)
+// =====================================================================
+const OUTLINE = '#1b1426';
+function gridToCanvas(W, H, cells, outline = true) {
+  const c = cnv(W + 2, H + 2), g = c.getContext('2d');
+  if (outline) {
+    g.fillStyle = OUTLINE;
+    for (const k of cells.keys()) {
+      const x = k % W, y = (k / W) | 0;
+      if (!cells.has(k + 1) || x === W - 1) g.fillRect(x + 2, y + 1, 1, 1);
+      if (!cells.has(k - 1) || x === 0) g.fillRect(x, y + 1, 1, 1);
+      if (!cells.has(k + W)) g.fillRect(x + 1, y + 2, 1, 1);
+      if (!cells.has(k - W)) g.fillRect(x + 1, y, 1, 1);
+    }
+  }
+  for (const [k, col] of cells) { g.fillStyle = col; g.fillRect(k % W + 1, ((k / W) | 0) + 1, 1, 1); }
+  return c;
+}
+function makeGrid(W, H) {
+  const cells = new Map();
+  const set = (x, y, c) => { if (x >= 0 && y >= 0 && x < W && y < H) cells.set(y * W + x, c); };
+  const rect = (x, y, w, h, c) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) set(x + i, y + j, c); };
+  return { cells, set, rect };
+}
+
+// ----- Menschen -----
+const SPR = new Map();
+function personSprite(a, frame, stage) {
+  const key = a.skin + '|' + a.hair + '|' + a.style + '|' + a.shirt + '|' + a.pants + '|' + (a.dress ? 1 : 0) + (a.beard ? 1 : 0) + '|' + (a.cape || '') + '|' + frame + '|' + stage;
+  let s = SPR.get(key); if (s) return s;
+  if (SPR.size > 7000) SPR.clear();
+  const child = stage === 0, W = 12, H = child ? 13 : 18;
+  const { cells, set } = makeGrid(W, H);
+  const skin = SKIN[a.skin] || SKIN[2], skinD = shade(skin, -0.18);
+  const hair = (stage === 2 && a.style !== 'glatze' && a.hair < 6) ? HAIR[6] : (HAIR[a.hair] || HAIR[0]);
+  const hairD = shade(hair, -0.28);
+  const shirt = a.shirt, shirtL = shade(shirt, 0.22), shirtD = shade(shirt, -0.25);
+  const pants = a.pants, pantsD = shade(pants, -0.3), shoe = '#2b1d16';
+  const H0 = child ? 0 : 1;
+  const T0 = child ? H0 + 6 : H0 + 7, T1 = child ? T0 + 2 : T0 + 4, L0 = T1 + 1, L1 = child ? L0 + 1 : L0 + 3, S = L1 + 1;
+  const tx0 = child ? 3 : 2, tx1 = child ? 8 : 9;
+  // Umhang (hinter dem Körper)
+  if (a.cape && !child) { for (let y = T0; y <= L0 + 2; y++) for (let x = 1; x <= 10; x++) set(x, y, y === T0 ? shade(a.cape, 0.2) : (x < 3 || x > 8 ? shade(a.cape, -0.15) : a.cape)); }
+  // Beine
+  const lUp = frame === 2 ? 1 : 0, rUp = frame === 1 ? 1 : 0;
+  if (a.dress && !child) {
+    for (let y = L0; y <= L0 + 1; y++) for (let x = 2; x <= 9; x++) set(x, y, x === 2 ? shirtL : (x === 9 ? shirtD : shirt));
+    for (let y = L0 + 2; y <= L1; y++) { if (y <= L1 - lUp) set(4, y, skinD); if (y <= L1 - rUp) set(7, y, skinD); }
+    set(4, S - lUp, shoe); set(7, S - rUp, shoe); set(3, S - lUp, shoe); set(8, S - rUp, shoe);
+  } else {
+    const lL = child ? [4, 5] : [3, 4], lR = child ? [6, 7] : [7, 8];
+    for (let x = lL[0]; x <= lR[1]; x++) set(x, L0, pants);
+    for (let y = L0 + 1; y <= L1; y++) {
+      if (y <= L1 - lUp) { set(lL[0], y, pants); set(lL[1], y, pantsD); }
+      if (y <= L1 - rUp) { set(lR[0], y, pants); set(lR[1], y, pantsD); }
+    }
+    set(lL[0], S - lUp, shoe); set(lL[1], S - lUp, shoe); set(lR[0], S - rUp, shoe); set(lR[1], S - rUp, shoe);
+  }
+  // Oberkörper
+  for (let y = T0; y <= T1; y++) for (let x = tx0; x <= tx1; x++) set(x, y, x === tx0 ? shirtL : (x === tx1 ? shirtD : shirt));
+  if (!child && !a.dress) for (let x = tx0 + 1; x <= tx1 - 1; x++) set(x, T1, shade(pants, -0.45));
+  // Arme
+  const armLen = child ? 2 : 3, sleeve = child ? 1 : 2;
+  const lo = frame === 1 ? 1 : 0, ro = frame === 2 ? 1 : 0;
+  for (const [ax, off, sc] of [[tx0 - 1, lo, shirtL], [tx1 + 1, ro, shirtD]])
+    for (let i = 0; i <= armLen; i++) set(ax, T0 + off + i, i < sleeve ? sc : skin);
+  // Hals + Kopf
+  if (!child) { set(5, H0 + 6, skinD); set(6, H0 + 6, skinD); }
+  for (let y = H0; y < H0 + 6; y++) for (let x = 3; x <= 8; x++) set(x, y, x === 8 ? skinD : skin);
+  set(2, H0 + 3, skinD); set(9, H0 + 3, skinD);
+  set(4, H0 + 3, '#1a1a2e'); set(7, H0 + 3, '#1a1a2e');
+  set(4, H0 + 2, shade(skin, 0.25)); // Glanz
+  set(5, H0 + 5, shade(skin, -0.35)); set(6, H0 + 5, shade(skin, -0.35));
+  if (a.beard && !child) { for (let x = 3; x <= 8; x++) set(x, H0 + 5, x === 5 || x === 6 ? hairD : hair); set(3, H0 + 4, hair); set(8, H0 + 4, hairD); for (let x = 4; x <= 7; x++) set(x, H0 + 6, hairD); }
+  // Haare
+  const top = () => { for (let x = 3; x <= 8; x++) { set(x, H0, hair); set(x, H0 + 1, x % 2 ? hair : hairD); } set(3, H0 + 2, hair); set(8, H0 + 2, hairD); };
+  switch (a.style) {
+    case 'kurz': top(); break;
+    case 'lang': top(); for (let y = H0 + 1; y <= H0 + (child ? 5 : 8); y++) { set(2, y, hair); set(9, y, hairD); } break;
+    case 'glatze': set(5, H0, shade(skin, 0.3)); break;
+    case 'zopf': top(); set(9, H0 + 1, hair); set(10, H0 + 2, hair); set(10, H0 + 3, hairD); set(10, H0 + 4, hairD); break;
+    case 'afro': for (let y = H0 - 1; y <= H0 + 2; y++) for (let x = 2; x <= 9; x++) set(x, y, (x + y) % 3 ? hair : hairD); set(2, H0 + 3, hair); set(9, H0 + 3, hairD); break;
+    case 'irokese': for (let y = H0 - 1; y <= H0 + 1; y++) { set(5, y, hair); set(6, y, hairD); } break;
+    case 'dutt': top(); set(5, H0 - 1, hairD); set(6, H0 - 1, hairD); break;
+    case 'locken': top(); for (let y = H0 + 1; y <= H0 + 4; y++) { set(2, y, y % 2 ? hair : hairD); set(9, y, y % 2 ? hairD : hair); } set(4, H0 - 1 < 0 ? H0 : H0 - 1, hairD); set(7, H0 - 1 < 0 ? H0 : H0 - 1, hairD); break;
+  }
+  s = gridToCanvas(W, H, cells);
+  SPR.set(key, s);
+  return s;
+}
+
+// ----- Häuser -----
+const HOUSE_SPR = new Map();
+function houseSprite(lvl, roof, ruined) {
+  const key = lvl + roof + (ruined ? 'r' : '');
+  let s = HOUSE_SPR.get(key); if (s) return s;
+  const { cells, set, rect } = makeGrid(16, 18);
+  const roofD = shade(roof, -0.3), roofL = shade(roof, 0.2);
+  if (ruined) {
+    rect(2, 12, 12, 6, '#6e6359'); rect(3, 10, 3, 2, '#7d7166'); rect(10, 9, 3, 3, '#7d7166'); rect(6, 13, 4, 5, '#3d342c');
+    set(4, 11, '#5a4f45'); set(11, 10, '#5a4f45');
+  } else if (lvl === 0) { // Zelt
+    for (let y = 4; y < 18; y++) { const half = Math.floor((y - 3) * 0.55); for (let x = 8 - half; x <= 8 + half; x++) set(x, y, x < 8 ? '#c49a62' : '#a77f4c'); }
+    for (let x = 4; x <= 12; x++) set(x, 11, roof);
+    rect(7, 13, 3, 5, '#3a2414'); set(8, 3, '#5a3a1a'); set(7, 2, '#5a3a1a'); set(9, 2, '#5a3a1a');
+  } else if (lvl === 1) { // Holzhütte
+    rect(2, 9, 12, 9, '#8a5a33'); for (let y = 10; y < 18; y += 2) for (let x = 2; x < 14; x++) set(x, y, '#76492a');
+    for (let y = 2; y <= 9; y++) { const half = y - 1; for (let x = 8 - half; x < 8 + half; x++) set(x, y, x < 8 ? roofL : roof); }
+    for (let x = 1; x <= 14; x++) set(x, 9, roofD);
+    rect(7, 12, 2, 6, '#3b2414'); rect(3, 11, 2, 2, '#ffd970'); rect(11, 11, 2, 2, '#3b2a18');
+  } else if (lvl === 2) { // Steinhaus
+    rect(1, 8, 14, 10, '#aaa398'); for (let y = 9; y < 18; y += 2) for (let x = (y % 4 ? 1 : 3); x < 15; x += 4) set(x, y, '#8d877d');
+    rect(11, 1, 2, 5, '#6b4a3a');
+    for (let y = 2; y <= 8; y++) { const off = Math.max(0, 7 - y); for (let x = off; x < 16 - off; x++) set(x, y, y === 8 ? roofD : (x < 8 ? roofL : roof)); }
+    rect(3, 10, 2, 3, '#ffd970'); rect(11, 10, 2, 3, '#ffd970'); rect(7, 12, 2, 6, '#5a3a22');
+  } else if (lvl === 3) { // Modernes Haus
+    rect(1, 4, 14, 14, '#ece8e0'); rect(1, 4, 1, 14, '#ffffff'); rect(14, 4, 1, 14, '#c9c4ba');
+    rect(0, 3, 16, 2, roof); rect(0, 3, 16, 1, roofL);
+    for (const x of [3, 7, 11]) { rect(x, 6, 2, 3, '#86cff5'); rect(x, 11, 2, 3, x === 7 ? '#4a4a55' : '#86cff5'); }
+    rect(7, 11, 2, 7, '#4a4a55');
+  } else { // Zukunft: Kuppel
+    for (let y = 4; y < 18; y++) for (let x = 0; x < 16; x++) { const dx = x - 7.5, dy = y - 17; if (dx * dx + dy * dy * 1.1 < 64) set(x, y, (dx < -2 && dy < -8) ? '#ffffff' : (dx < 0 ? '#c9f3ff' : '#9fdcf5')); }
+    rect(1, 15, 14, 3, roof); rect(1, 15, 14, 1, roofL); rect(7, 12, 2, 3, '#4be0ff');
+    set(7, 4, '#ffffff'); set(8, 3, roof);
+  }
+  s = gridToCanvas(16, 18, cells);
+  HOUSE_SPR.set(key, s);
+  return s;
+}
+function centerSprite(lvl, color, anim) {
+  const key = 'c' + lvl + color + anim;
+  let s = HOUSE_SPR.get(key); if (s) return s;
+  const { cells, set, rect } = makeGrid(16, 22);
+  // Fahne
+  rect(12, 0, 1, 16, '#5a4a3a'); rect(13, 1, 3, 3, color); set(13 + (anim ? 2 : 0), 4, shade(color, -0.3));
+  if (lvl === 0) { // Lagerfeuer
+    rect(3, 19, 9, 2, '#6b4423'); rect(5, 18, 5, 1, '#5b3a1e');
+    const fl = anim ? [[6, 16], [7, 14], [8, 15], [9, 17], [7, 17], [8, 17], [6, 17]] : [[7, 15], [8, 14], [6, 16], [9, 16], [7, 17], [8, 17], [9, 17]];
+    for (const [x, y] of fl) set(x, y, '#ff9a2a'); set(7, 16, '#ffe14a'); set(8, 16, '#ffe14a');
+  } else if (lvl === 1) { // Brunnen
+    rect(3, 15, 9, 6, '#8d877d'); rect(4, 15, 7, 2, '#2f6fb0'); rect(3, 8, 1, 8, '#6b4423'); rect(11, 8, 1, 8, '#6b4423'); rect(2, 7, 11, 2, color);
+  } else if (lvl === 2) { // Statue
+    rect(3, 18, 9, 3, '#9a948a'); rect(5, 9, 5, 9, '#c8c2b5'); rect(6, 6, 3, 3, '#c8c2b5'); rect(4, 10, 1, 4, '#c8c2b5'); rect(10, 10, 1, 4, '#c8c2b5'); rect(5, 13, 5, 1, color);
+  } else if (lvl === 3) { // Uhrturm
+    rect(4, 5, 8, 16, '#d8d2c4'); rect(3, 3, 10, 2, color); rect(6, 8, 4, 4, '#ffffff'); set(7, 9, '#000'); set(8, 10, '#000'); rect(7, 16, 2, 5, '#4a4a55');
+  } else { // Kristall-Turm
+    for (let y = 2; y < 21; y++) { const w = Math.max(1, Math.round((y - 2) * 0.28)); for (let x = 8 - w; x <= 7 + w; x++) set(x, y, x < 8 ? '#b9f6ff' : '#64d8f5'); }
+    set(7, 2, '#ffffff'); rect(4, 19, 8, 2, color);
+  }
+  s = gridToCanvas(16, 22, cells);
+  HOUSE_SPR.set(key, s);
+  return s;
+}
+// ----- Symbole über den Köpfen -----
+const ICON_DEF = {
+  heart: { c: '#ff4d6d', p: ['.XX.XX.', 'XXXXXXX', 'XXXXXXX', '.XXXXX.', '..XXX..', '...X...'] },
+  skull: { c: '#e8e8e8', p: ['.XXXXX.', 'XXXXXXX', 'X..X..X', 'XXXXXXX', '.XX.XX.', '.X.X.X.'] },
+  star: { c: '#ffd34d', p: ['...X...', '..XXX..', 'XXXXXXX', '.XXXXX.', '.XX.XX.', 'X.....X'] },
+  baby: { c: '#ffb3d1', p: ['..XXX..', '.XWWWX.', '.XWWWX.', '..XXX..', '.XXXXX.', '.XXXXX.', '..XXX..'] },
+  sword: { c: '#d7dde8', p: ['......X', '.....X.', '....X..', 'X..X...', '.XX....', '.XX....', 'X..X...'] },
+  crown: { c: '#ffd34d', p: ['X..X..X', 'XX.X.XX', 'XXXXXXX', 'XXXXXXX'] },
+  broken: { c: '#a06cff', p: ['.XX.XX.', 'XXX.XXX', 'XX.XXXX', '.XX.XX.', '..X.X..', '...X...'] },
+  spark: { c: '#ffffff', p: ['...X...', '...X...', 'XXXXXXX', '...X...', '...X...'] }
+};
+const ICONS = {};
+function icon(name) {
+  if (ICONS[name]) return ICONS[name];
+  const d = ICON_DEF[name], W = d.p[0].length, H = d.p.length;
+  const { cells, set } = makeGrid(W, H);
+  d.p.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') set(x, y, d.c); else if (ch === 'W') set(x, y, '#ffffff'); }));
+  return ICONS[name] = gridToCanvas(W, H, cells);
+}
+// ----- Landkarte -----
+function makeTileTex(type, v) {
+  const c = cnv(T, T), g = c.getContext('2d'), pal = TPAL[type], R = new RNG(type * 977 + v * 31 + 5);
+  g.fillStyle = pal[0]; g.fillRect(0, 0, T, T);
+  for (let i = 0; i < 46; i++) { g.fillStyle = pal[1 + R.int(0, pal.length - 2)]; g.fillRect(R.int(0, 15), R.int(0, 15), 1, 1); }
+  if (type === 3 || type === 4) { for (let i = 0; i < 4; i++) { const x = R.int(1, 14), y = R.int(2, 14); g.fillStyle = shade(pal[0], -0.2); g.fillRect(x, y, 1, 2); g.fillRect(x + 1, y - 1, 1, 2); } if (type === 3 && v % 3 === 0) { g.fillStyle = R.pick(['#f6e96b', '#ff8fb8', '#ffffff', '#b98cff']); g.fillRect(R.int(2, 13), R.int(2, 13), 1, 1); } }
+  if (type === 1 || type === 0) { g.fillStyle = shade(pal[0], 0.22); const y = R.int(3, 12), x = R.int(1, 9); g.fillRect(x, y, 4, 1); g.fillRect(x + 1, y - 1, 2, 1); }
+  if (type === 5) { g.fillStyle = shade(pal[0], 0.15); g.fillRect(3, 9, 6, 1); g.fillRect(4, 8, 4, 1); g.fillStyle = shade(pal[0], -0.2); g.fillRect(3, 10, 6, 1); }
+  if (type === 7) { g.fillStyle = '#ffffff'; g.fillRect(R.int(1, 14), R.int(1, 14), 1, 1); }
+  return c;
+}
+function treeSprite(v) {
+  const { cells, set, rect } = makeGrid(14, 16);
+  if (v % 2 === 0) { // Laubbaum
+    rect(6, 11, 2, 5, '#5b3a1e');
+    for (let y = 1; y < 12; y++) for (let x = 1; x < 13; x++) { const dx = x - 6.5, dy = y - 6; if (dx * dx + dy * dy < 30) set(x, y, (dx + dy < -4) ? '#62b351' : (dx + dy > 4 ? '#245c22' : '#337f2e')); }
+  } else { // Tanne
+    rect(6, 13, 2, 3, '#5b3a1e');
+    for (let y = 1; y < 14; y++) { const w = Math.floor(y * 0.45); for (let x = 7 - w; x <= 6 + w; x++) set(x, y, x < 7 ? '#2f7a3a' : '#1f5a2a'); }
+  }
+  return gridToCanvas(14, 16, cells);
+}
+function mountainSprite(v, snowy) {
+  const { cells, set } = makeGrid(16, 14);
+  for (let y = 0; y < 14; y++) { const w = Math.floor(y * 0.62) + 1; for (let x = 8 - w; x < 8 + w; x++) { let col = x < 8 ? '#9a96a0' : '#6f6b75'; if (y < (snowy ? 7 : 4)) col = x < 8 ? '#ffffff' : '#d9e2ec'; set(x, y, col); } }
+  return gridToCanvas(16, 14, cells);
+}
+function genMap(cfg) {
+  const [w, h] = MAPSIZES[cfg.size] || MAPSIZES.mittel;
+  const s = hashStr(cfg.seed), tiles = new Uint8Array(w * h);
+  const bias = (cfg.land - 50) / 200;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const nx = x / w - 0.5, ny = y / h - 0.5, d = Math.sqrt(nx * nx + ny * ny) * 2;
+    const e = fbm(x / 15, y / 15, s, 5) + 0.12 - d * d * 0.62 + bias;
+    const m = fbm(x / 9 + 50, y / 9 + 50, s + 7, 4);
+    let t;
+    if (e < 0.29) t = 0; else if (e < 0.37) t = 1; else if (e < 0.40) t = 2;
+    else if (e < 0.60) t = m > 0.56 ? 4 : 3; else if (e < 0.67) t = 5; else if (e < 0.76) t = 6; else t = 7;
+    tiles[y * w + x] = t;
+  }
+  return { w, h, tiles };
+}
+function renderMap(map) {
+  const { w, h, tiles } = map;
+  const c = cnv(w * T, h * T), g = c.getContext('2d');
+  const tex = []; for (let t = 0; t < 8; t++) { tex[t] = []; for (let v = 0; v < 4; v++) tex[t].push(makeTileTex(t, v)); }
+  const trees = [treeSprite(0), treeSprite(1), treeSprite(2), treeSprite(3)];
+  const mts = [mountainSprite(0, false), mountainSprite(1, true)];
+  const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : tiles[y * w + x];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = tiles[y * w + x], v = Math.floor(hash2(x, y, 3) * 4);
+    g.drawImage(tex[t === 4 ? 3 : (t === 6 ? 5 : t)][v], x * T, y * T);
+    if (t <= 1) { // Schaum an der Küste
+      g.fillStyle = '#a7d8f7';
+      if (at(x, y - 1) >= 2) for (let i = 0; i < 16; i += 3) g.fillRect(x * T + i, y * T, 2, 1);
+      if (at(x, y + 1) >= 2) for (let i = 1; i < 16; i += 3) g.fillRect(x * T + i, y * T + 15, 2, 1);
+      if (at(x - 1, y) >= 2) for (let i = 0; i < 16; i += 3) g.fillRect(x * T, y * T + i, 1, 2);
+      if (at(x + 1, y) >= 2) for (let i = 1; i < 16; i += 3) g.fillRect(x * T + 15, y * T + i, 1, 2);
+    }
+    if (t === 2 && (at(x, y - 1) <= 1)) { g.fillStyle = '#f4e6b6'; g.fillRect(x * T, y * T, 16, 1); }
+  }
+  // Bäume und Berge in Lesereihenfolge (für Tiefe)
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = tiles[y * w + x];
+    if (t === 4) { const v = Math.floor(hash2(x, y, 9) * 4); g.drawImage(trees[v], x * T + 1 + Math.floor(hash2(x, y, 11) * 3) - 1, y * T - 2); }
+    if (t === 6 || t === 7) g.drawImage(mts[t === 7 ? 1 : 0], x * T - 1, y * T + 1);
+  }
+  return c;
+}
+function renderMini(map) {
+  const c = cnv(map.w, map.h), g = c.getContext('2d'), img = g.createImageData(map.w, map.h);
+  for (let i = 0; i < map.tiles.length; i++) { const col = MINI_COL[map.tiles[i]]; img.data[i * 4] = parseInt(col.slice(1, 3), 16); img.data[i * 4 + 1] = parseInt(col.slice(3, 5), 16); img.data[i * 4 + 2] = parseInt(col.slice(5, 7), 16); img.data[i * 4 + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  return c;
+}
+
+// =====================================================================
+//  SIMULATION
+// =====================================================================
+let W = null; // aktuelle Welt
+const DAYS = 360;
+
+function tileAtPx(x, y) { const tx = Math.floor(x / T), ty = Math.floor(y / T); if (tx < 0 || ty < 0 || tx >= W.map.w || ty >= W.map.h) return 0; return W.map.tiles[ty * W.map.w + tx]; }
+function tileAt(tx, ty) { if (tx < 0 || ty < 0 || tx >= W.map.w || ty >= W.map.h) return 0; return W.map.tiles[ty * W.map.w + tx]; }
+function year() { return W.cfg.startYear + Math.floor(W.day / DAYS); }
+function age(p) { return ((p.died != null ? p.died : W.day) - p.born) / DAYS; }
+function adultAge() { return W.cfg.immortal ? 18 : clamp(Math.round(W.cfg.lifespan * 0.22), 10, 18); }
+function isAdult(p) { return age(p) >= adultAge(); }
+function isElder(p) { return isFinite(p.L) && age(p) > p.L * 0.75; }
+function fullName(p) { return p.first + ' ' + p.last; }
+function nameAlias(p) { return p.alias ? `„${p.alias}“ (${p.first} ${p.last})` : fullName(p); }
+function getP(id) { return id == null ? null : W.people.get(id); }
+function town(p) { return W.towns[p.town]; }
+
+function genSurname(r) { return r.pick(SUR_A) + r.pick(SUR_B); }
+function genTownName(r) { let n; for (let i = 0; i < 20; i++) { n = r.pick(TOWN_A) + r.pick(TOWN_B); if (!W.towns.some(t => t.name === n)) break; } return n; }
+function genAlias(p) { const r = W.rng; const adj = POWERS[p.power].adj; return adj + r.pick(p.role === 'villain' ? VILLAIN_NOUNS : HERO_NOUNS); }
+
+function log(ic, text, o = {}) {
+  W.log.push({ d: W.day, i: ic, t: text, x: o.x, y: o.y, pid: o.pid });
+  if (W.log.length > 900) W.log.splice(0, W.log.length - 900);
+  UI.logDirty = true;
+  if (typeof toast === 'function' && SPEEDS[UI.speed] <= 10 && ['⚔️', '👑', '☄️', '🌋', '🔬', '🏕️', '🌑', '🦸', '🦹', '✨', '🕊️'].includes(ic) && document.querySelector('#game.show')) toast(ic + ' ' + text);
+}
+
+function newWorld(cfg) {
+  const map = genMap(cfg);
+  W = {
+    cfg, day: 0, nextId: 1, rng: new RNG(hashStr(cfg.seed) ^ 0x9e3779b9), map, people: new Map(), living: [], towns: [],
+    houses: new Map(), nextHouse: 1, graves: [], craters: [], log: [], stats: [], cur: { births: 0, deaths: 0, murders: 0, battles: 0 },
+    battles: [], wars: new Set(), flags: {}, records: { oldest: 0 }, wid: 'w' + Date.now().toString(36)
+  };
+  cfg.wid = W.wid;
+  prepareWorldGfx();
+  W.occ = new Int32Array(map.w * map.h);
+  initPopulation();
+  recountTowns();
+  for (const t of W.towns) chooseLeader(t, true);
+  log('🌍', `Die Welt ${cfg.name} erwacht. ${W.living.length} Menschen in ${W.towns.length} Stämmen beginnen ihre Geschichte.`);
+  if (cfg.powerPct > 0) log('⚡', `In dieser Welt tragen etwa ${cfg.powerPct}% der Menschen Superkräfte in sich.`);
+  if (cfg.law < 15) log('💀', 'Es gibt keine Gesetze. Jeder tut, was er will.');
+  if (cfg.immortal) log('♾️', 'Die Menschen dieser Welt altern nicht bis zum Tod.');
+  return W;
+}
+function prepareWorldGfx() {
+  W.map.canvas = renderMap(W.map);
+  W.map.mini = renderMini(W.map);
+}
+
+function findTownSpot(minDist) {
+  const r = W.rng, { w, h } = W.map; let best = null, bs = -1;
+  for (let i = 0; i < 400; i++) {
+    const x = r.int(3, w - 4), y = r.int(3, h - 4);
+    if (!BUILD[tileAt(x, y)] || W.occ[y * w + x]) continue;
+    let ok = true;
+    for (const t of W.towns) { const d = Math.hypot(t.x - x, t.y - y); if ((!t.dead && d < minDist) || d < 5) { ok = false; break; } }
+    if (!ok) continue;
+    let sc = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) sc += FARM[tileAt(x + dx, y + dy)];
+    let water = 0; for (let dy = -6; dy <= 6; dy += 2) for (let dx = -6; dx <= 6; dx += 2) if (tileAt(x + dx, y + dy) === 1) water++;
+    sc += Math.min(water, 4) * 2 + r.next() * 6;
+    if (sc > bs && sc > 30) { bs = sc; best = { x, y }; }
+  }
+  return best;
+}
+function foundTown(x, y, founder) {
+  const id = W.towns.length;
+  const t = {
+    id, name: genTownName(W.rng), x, y, color: TOWN_COLORS[id % TOWN_COLORS.length], founded: W.day, food: 30,
+    tech: founder ? Math.max(0, W.towns[founder.town].tech * 0.97) : W.cfg.startTech, dead: false, leader: null,
+    members: [], stat: { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0 }, over: false, cap: 0, lastFamine: -99999, drought: 0
+  };
+  W.occ[y * W.map.w + x] = -(id + 1);
+  W.towns.push(t);
+  t.cap = calcCap(t);
+  return t;
+}
+function calcCap(t) { let s = 0; for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) if (dx * dx + dy * dy <= 81) s += FARM[tileAt(t.x + dx, t.y + dy)]; return s * 0.32; }
+
+function buildHouse(t) {
+  if (!t || t.dead) return null;
+  const { w } = W.map, r = W.rng;
+  for (let rad = 1; rad <= 13; rad++) {
+    const cands = [];
+    for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+      if (dx % 4 === 0 || dy % 3 === 0) continue; // Straßen frei lassen
+      const x = t.x + dx, y = t.y + dy;
+      if (x < 1 || y < 1 || x >= W.map.w - 1 || y >= W.map.h - 1) continue;
+      if (!BUILD[tileAt(x, y)] || W.occ[y * w + x]) continue;
+      cands.push([x, y]);
+    }
+    if (cands.length) {
+      const [x, y] = r.pick(cands);
+      const h = { id: W.nextHouse++, x, y, town: t.id, lvl: Math.floor(t.tech), ab: null, built: W.day };
+      W.houses.set(h.id, h); W.occ[y * w + x] = h.id;
+      return h.id;
+    }
+  }
+  return null;
+}
+function homePos(p) {
+  const h = p.home != null ? W.houses.get(p.home) : null;
+  if (h) return { x: h.x * T + 8, y: h.y * T + 20 };
+  const t = W.towns[p.town] || W.towns[0];
+  return { x: t.x * T + 8, y: t.y * T + 22 };
+}
+function pickStyle(sex, skin) {
+  const r = W.rng; const af = skin >= 3 ? 2.2 : 0.25;
+  const w = sex === 'm' ? [5, 0.6, 1, 0.3, af, 0.3, 0.2, 1.5] : [1, 5, 0.05, 2, af, 0.1, 1.5, 1.5];
+  return STYLES[r.wpick(w)];
+}
+function pickCloth(tech) { return W.rng.pick(CLOTH[clamp(Math.floor(tech), 0, 4)]); }
+function pickPants(tech) { return W.rng.pick(PANTS[clamp(Math.floor(tech), 0, 4)]); }
+
+function makePerson(o) {
+  const r = W.rng, c = W.cfg, id = W.nextId++;
+  const sex = o.sex || (r.chance(0.5) ? 'm' : 'f');
+  const pa = (o.parents || []).filter(Boolean);
+  let skin;
+  if (pa.length === 2) skin = clamp(Math.round((pa[0].app.skin + pa[1].app.skin) / 2 + r.range(-0.75, 0.75)), 0, 5);
+  else if (pa.length === 1) skin = clamp(pa[0].app.skin + r.int(-1, 1), 0, 5);
+  else skin = r.wpick(c.skin);
+  let hair;
+  if (pa.length && r.chance(0.7)) hair = Math.min(r.pick(pa).app.hair, 5);
+  else hair = r.wpick(skin >= 3 ? [6, 3, 1, 0.3, 0.05, 0.05] : [2, 3, 3, 2, 2, 0.6]);
+  const t = W.towns[o.town] || W.towns[0];
+  const tech = t ? t.tech : 0;
+  const app = { skin, hair, style: pickStyle(sex, skin), shirt: pickCloth(tech), pants: pickPants(tech), dress: sex === 'f' && r.chance(0.45), beard: sex === 'm' && r.chance(0.3), cape: null };
+  // Superkraft
+  let power = null, plevel = 0;
+  const inh = pa.filter(q => q.power);
+  if (inh.length && r.chance(c.inherit / 100)) { const par = r.pick(inh); power = r.chance(0.7) ? par.power : r.pick(POWER_KEYS); plevel = clamp(Math.round(par.plevel + r.range(-2, 2)), 1, 10); }
+  else if (r.chance(c.powerPct / 100)) { power = r.pick(POWER_KEYS); plevel = r.wpick([5, 5, 4, 4, 3, 2, 2, 1, 1, 0.5]) + 1; }
+  const L = c.immortal ? Infinity : c.lifespan * r.range(0.82, 1.15) * (power === 'heal' ? 1.3 : 1);
+  const born = W.day - Math.round((o.age || 0) * DAYS);
+  const p = {
+    id, first: r.pick(sex === 'm' ? MN : FN), last: pa.length ? r.pick(pa).last : (o.last || genSurname(r)), sex, born, app,
+    power, plevel, role: null, roleDone: false, alias: null,
+    agg: clamp(r.next() * 0.75 + c.aggression / 100 * 0.55 - 0.2, 0, 1), kind: r.next(), wander: r.next(),
+    orient: r.chance(c.sameSex / 100) ? 'same' : 'hetero', partner: null, widow: null, parents: pa.map(q => q.id), kids: [], adopt: null, wantKids: 0,
+    home: null, town: t ? t.id : 0, x: 0, y: 0, tx: null, ty: null, wait: r.int(0, 120), state: 'idle', alive: true, died: null, cause: null,
+    fav: false, kills: 0, L, lastBirth: -99999, step: 0, flip: false, walking: false
+  };
+  for (const q of pa) q.kids.push(id);
+  if (pa.length) { const mom = pa.find(q => q.sex === 'f') || pa[0]; p.home = mom.home != null ? mom.home : pa[0].home; p.town = mom.town; }
+  const pos = homePos(p); p.x = pos.x + r.range(-10, 10); p.y = pos.y + r.range(-2, 10);
+  W.people.set(id, p); W.living.push(p);
+  if (isAdult(p)) assignRole(p);
+  return p;
+}
+function assignRole(p) {
+  p.roleDone = true;
+  if (!p.power) return;
+  const law = W.cfg.law / 100;
+  if (p.kind > 0.6 && p.agg < 0.65) p.role = 'hero';
+  else if (p.agg > 0.45 + law * 0.35 && p.kind < 0.55) p.role = 'villain';
+  if (p.role) {
+    p.alias = genAlias(p);
+    p.app.cape = W.rng.pick(p.role === 'hero' ? HERO_CAPES : VILLAIN_CAPES);
+    if (p.plevel >= 9 && !UI.fast()) log(p.role === 'hero' ? '🦸' : '🦹', `${p.role === 'hero' ? 'Ein neuer Superheld' : 'Ein gefährlicher Schurke'} erhebt sich in ${W.towns[p.town].name}: ${nameAlias(p)} (${POWERS[p.power].n}, Stufe ${p.plevel}).`, { pid: p.id });
+    else if (p.plevel >= 9) log(p.role === 'hero' ? '🦸' : '🦹', `${nameAlias(p)} erhebt sich als ${p.role === 'hero' ? 'Superheld' : 'Schurke'} (${POWERS[p.power].n}, Stufe ${p.plevel}).`, { pid: p.id });
+  }
+}
+
+function initPopulation() {
+  const c = W.cfg, r = W.rng;
+  for (let i = 0; i < c.tribes; i++) { const s = findTownSpot(14) || findTownSpot(7); if (s) foundTown(s.x, s.y, null); }
+  if (!W.towns.length) { // Notfall: irgendein Landfeld
+    for (let i = 0; i < W.map.tiles.length; i++) if (BUILD[W.map.tiles[i]]) { foundTown(i % W.map.w, Math.floor(i / W.map.w), null); break; }
+  }
+  const per = Math.max(2, Math.round(c.startPop / W.towns.length));
+  const aMin = adultAge(), aMax = c.immortal ? 60 : Math.max(aMin + 2, Math.min(c.lifespan * 0.6, 55));
+  for (const t of W.towns) {
+    let count = 0;
+    while (count < per) {
+      if (r.chance(0.65) && per - count >= 2) {
+        const ageA = r.range(aMin, aMax);
+        const same = r.chance(c.sameSex / 100);
+        const s1 = r.chance(0.5) ? 'm' : 'f', s2 = same ? s1 : (s1 === 'm' ? 'f' : 'm');
+        const a = makePerson({ town: t.id, age: ageA, sex: s1 });
+        const b = makePerson({ town: t.id, age: clamp(ageA + r.range(-6, 6), aMin, 999), sex: s2 });
+        if (same) { a.orient = 'same'; b.orient = 'same'; } else { a.orient = 'hetero'; b.orient = 'hetero'; }
+        marry(a, b, true); count += 2;
+        if (!same) {
+          const k = Math.min(per - count, r.wpick([3, 3, 3, 2, 1]), a.wantKids);
+          for (let i = 0; i < k; i++) {
+            const maxKid = Math.min(ageA - aMin, aMin - 1); if (maxKid < 0) break;
+            const mom = a.sex === 'f' ? a : b, dad = mom === a ? b : a;
+            makePerson({ town: t.id, age: r.range(0, maxKid), parents: [mom, dad] }); count++;
+          }
+        }
+      } else {
+        const p = makePerson({ town: t.id, age: r.range(aMin, aMax * 1.2) });
+        if (r.chance(0.5)) { const h = buildHouse(t); if (h) p.home = h; }
+        count++;
+      }
+    }
+  }
+  for (const p of W.living) { const pos = homePos(p); p.x = pos.x + r.range(-12, 12); p.y = pos.y + r.range(-4, 10); }
+}
+
+function related(a, b) {
+  if (a.parents.includes(b.id) || b.parents.includes(a.id)) return true;
+  for (const x of a.parents) if (b.parents.includes(x)) return true;
+  return false;
+}
+function occupants(hid) { return W.living.filter(q => q.alive && q.home === hid); }
+function ownHouseFor(p) {
+  if (p.home == null) return null; const h = W.houses.get(p.home); if (!h || h.ab != null) return null;
+  for (const q of occupants(p.home)) if (q !== p && isAdult(q) && !p.kids.includes(q.id)) return null;
+  return p.home;
+}
+function moveHome(p, hid) {
+  const old = p.home; p.home = hid;
+  const h = W.houses.get(hid); if (h) p.town = h.town;
+  for (const kid of p.kids) { const k = getP(kid); if (k && k.alive && !isAdult(k) && k.home === old) { k.home = hid; k.town = p.town; } }
+}
+function marry(a, b, silent) {
+  a.partner = b.id; b.partner = a.id; a.widow = null; b.widow = null;
+  const f = W.cfg.fertility / 50;
+  const w = [0.07, 0.13, 0.33, 0.25, 0.13, 0.09].map((v, i) => v * Math.pow(Math.max(f, 0.05), i === 0 ? -0.8 : (i - 1) * 0.6));
+  if (W.cfg.fertility <= 0) { w.fill(0); w[0] = 1; }
+  a.wantKids = b.wantKids = W.rng.wpick(w);
+  if (b.town !== a.town) { b.town = a.town; }
+  let home = ownHouseFor(a); if (home == null) home = ownHouseFor(b);
+  if (home == null) home = buildHouse(W.towns[a.town]);
+  if (home != null) { moveHome(a, home); moveHome(b, home); }
+  if (!silent) {
+    fx('icon', 'heart', (a.x + b.x) / 2, Math.min(a.y, b.y) - 26);
+    if (a.fav || b.fav) log('💞', `${fullName(a)} und ${fullName(b)} werden ein Paar.`, { pid: a.fav ? a.id : b.id });
+  }
+}
+function separate(a, b) {
+  const r = W.rng;
+  const leaver = r.chance(0.5) ? a : b, stay = leaver === a ? b : a;
+  a.partner = null; b.partner = null;
+  const h = buildHouse(W.towns[leaver.town]);
+  const oldHome = leaver.home;
+  leaver.home = h;
+  if (r.chance(0.35)) for (const id of leaver.kids) { const k = getP(id); if (k && k.alive && !isAdult(k) && k.home === oldHome) k.home = h; }
+  fx('icon', 'broken', leaver.x, leaver.y - 26);
+  if (a.fav || b.fav) log('💔', `${fullName(a)} und ${fullName(b)} trennen sich.`, { pid: a.fav ? a.id : b.id });
+}
+
+function kill(p, cause, killer) {
+  if (!p.alive) return;
+  p.alive = false; p.died = W.day; p.cause = cause; W.dirty = true; W.cur.deaths++;
+  const partner = getP(p.partner);
+  if (partner && partner.alive) { partner.partner = null; partner.widow = p.id; }
+  W.graves.push({ x: Math.round(p.x), y: Math.round(p.y), d: W.day }); if (W.graves.length > 350) W.graves.shift();
+  fx('icon', 'skull', p.x, p.y - 26);
+  if (killer) killer.kills++;
+  const t = W.towns[p.town]; if (t && t.leader === p.id) t.leader = null;
+  const a = age(p);
+  if (a > W.records.oldest) { W.records.oldest = a; W.records.oldestName = fullName(p); if (a >= 100 && !W.cfg.immortal) log('🎂', `${fullName(p)} stirbt mit ${Math.floor(a)} Jahren – älter als jeder Mensch zuvor.`, { pid: p.id }); }
+  if (p.fav) log('🪦', `${nameAlias(p)} ist gestorben (${Math.floor(a)} Jahre, ${cause}).`, { pid: p.id });
+  else if (p.role && p.plevel >= 7) log('🪦', `${p.role === 'hero' ? 'Der Held' : 'Der Schurke'} ${nameAlias(p)} ist tot (${cause}).`, { pid: p.id });
+  if (UI.sel && UI.sel.type === 'p' && UI.sel.id === p.id) UI.selDirty = true;
+}
+
+// ----- Monatliche Entscheidungen einer Person -----
+function monthly(p) {
+  const c = W.cfg, r = W.rng, t = W.towns[p.town], a = age(p);
+  // Tod
+  if (!c.immortal) {
+    const L = p.L; let pd = 0.00035;
+    if (a < 1) pd += 0.003 * (1 - (t ? t.tech : 0) * 0.18);
+    if (a > 0.72 * L) { const k = (a - 0.72 * L) / (0.28 * L); pd += 0.008 + k * k * 0.09; }
+    if (a > L * 1.06) pd = Math.max(pd, 0.3);
+    if (t && t.stat.healers) pd *= Math.max(0.5, 1 - t.stat.healers * 0.08);
+    if (r.chance(pd)) { kill(p, a > 0.6 * L ? 'Altersschwäche' : 'Krankheit'); return; }
+  } else if (r.chance(0.00004)) { kill(p, 'Unfall'); return; }
+  const adult = a >= adultAge();
+  if (adult && !p.roleDone) assignRole(p);
+  if (!adult || !t) return;
+  // Partnerschaft & Familie
+  const partner = getP(p.partner);
+  if (!partner || !partner.alive) {
+    if (partner && !partner.alive) p.partner = null;
+    const young = a < Math.min(p.L, 120) * 0.62;
+    if (r.chance(young ? 0.12 : 0.015)) findPartner(p, t);
+  } else {
+    if (p.sex === 'f' && partner.sex === 'm') tryBirth(p, partner, a, t);
+    if (p.sex === partner.sex && p.id < partner.id) tryAdopt(p, partner, t);
+    if (p.id < partner.id && r.chance(c.divorce / 100 * 0.0035)) separate(p, partner);
+  }
+  if (p.home == null || (W.houses.get(p.home) || {}).ab != null) tryHouse(p, t);
+  crime(p, t);
+  if (t.over && a < 45 && r.chance(0.02)) migrate(p);
+}
+function findPartner(p, t) {
+  const pa = age(p), maxDiff = Math.max(8, Math.min(p.L, 200) * 0.15);
+  const scan = pool => {
+    const cands = [];
+    for (const q of pool.members) {
+      if (q === p || !q.alive || q.partner != null || !isAdult(q)) continue;
+      if (Math.abs(age(q) - pa) > maxDiff) continue;
+      const same = q.sex === p.sex;
+      if (p.orient === 'same' ? (!same || q.orient !== 'same') : (same || q.orient === 'same')) continue;
+      if (related(p, q)) continue;
+      cands.push(q); if (cands.length > 14) break;
+    }
+    return cands;
+  };
+  let cands = scan(t);
+  if (!cands.length) { // in der eigenen Stadt niemand frei: Nachbarstädte durchsuchen
+    const near = W.towns.filter(o => !o.dead && o !== t && Math.hypot(o.x - t.x, o.y - t.y) < 45 && !atWar(o.id, t.id));
+    if (near.length) cands = scan(W.rng.pick(near));
+  }
+  if (cands.length) {
+    const q = W.rng.pick(cands);
+    if (q.town !== p.town) { // wer zieht um? Der mit weniger Familie vor Ort
+      if (W.rng.chance(0.5)) { q.town = p.town; q.home = null; } else { p.town = q.town; p.home = null; }
+    }
+    marry(p, q);
+  }
+}
+function tryBirth(mom, dad, a, t) {
+  const c = W.cfg;
+  const fertileMax = c.immortal ? Infinity : (c.lifespan <= 120 ? Math.min(mom.L * (mom.L < 60 ? 0.75 : 0.58), 47) : mom.L * 0.5);
+  if (a > fertileMax || W.day - mom.lastBirth < DAYS * 0.9) return;
+  const shared = mom.kids.filter(id => dad.kids.includes(id)).length;
+  if (shared >= mom.wantKids) return;
+  if (W.living.length >= c.maxPop) return;
+  let pb = 0.07 * (c.fertility / 50); if (t.over) pb *= 0.3;
+  if (!W.rng.chance(pb)) return;
+  const kid = makePerson({ town: mom.town, age: 0, parents: [mom, dad] });
+  mom.lastBirth = W.day; W.cur.births++;
+  fx('icon', 'baby', mom.x, mom.y - 26);
+  if (W.rng.chance(0.015) && W.living.length < c.maxPop) { const tw = makePerson({ town: mom.town, age: 0, parents: [mom, dad] }); if (mom.fav || dad.fav) log('👶', `Zwillinge! ${fullName(mom)} und ${fullName(dad)} bekommen ${kid.first} und ${tw.first}.`, { pid: kid.id }); }
+  else if (mom.fav || dad.fav) log('👶', `${fullName(mom)} und ${fullName(dad)} bekommen ein Kind: ${kid.first}.`, { pid: kid.id });
+  if (!W.flags.firstBirth) { W.flags.firstBirth = 1; log('👶', `Das erste Kind der neuen Zeit wird geboren: ${fullName(kid)} in ${t.name}.`, { pid: kid.id }); }
+  if (kid.power && kid.plevel >= 10) log('✨', `In ${t.name} wird ein Kind mit gewaltiger Kraft geboren: ${fullName(kid)} (${POWERS[kid.power].n}).`, { pid: kid.id });
+}
+function isOrphan(k) { return !isAdult(k) && !k.adopt && !k.parents.some(id => { const q = getP(id); return q && q.alive; }); }
+function tryAdopt(a, b, t) {
+  const shared = a.kids.filter(id => b.kids.includes(id)).length;
+  if (shared >= Math.max(1, a.wantKids) || !W.rng.chance(0.02)) return;
+  const orphan = t.members.find(k => k.alive && isOrphan(k));
+  if (!orphan) return;
+  orphan.adopt = [a.id, b.id]; a.kids.push(orphan.id); b.kids.push(orphan.id); orphan.home = a.home;
+  fx('icon', 'heart', a.x, a.y - 26);
+  if (a.fav || b.fav || orphan.fav) log('🏡', `${fullName(a)} und ${fullName(b)} adoptieren das Waisenkind ${orphan.first}.`, { pid: orphan.id });
+}
+function tryHouse(p, t) {
+  const partner = getP(p.partner);
+  if (partner && partner.alive) { const h = buildHouse(t); if (h != null) { moveHome(p, h); moveHome(partner, h); } }
+  else if (age(p) > adultAge() + 5 && W.rng.chance(0.05)) { const h = buildHouse(t); if (h != null) moveHome(p, h); }
+}
+function strength(p) { return 1 + (W.towns[p.town] ? W.towns[p.town].tech * 0.35 : 0) + p.agg * 0.6 + (p.power ? p.plevel * (p.power === 'strength' ? 2.4 : 1.4) : 0) + (p.role ? 1 : 0) + (isElder(p) ? -0.5 : 0); }
+function duel(a, b, why) {
+  const sa = strength(a), sb = strength(b);
+  const win = W.rng.chance(sa / (sa + sb)) ? a : b, lose = win === a ? b : a;
+  fxProj(win, lose);
+  const dieP = lose.power === 'shield' ? 0.15 : (lose.power === 'heal' ? 0.4 : 0.55);
+  const died = W.rng.chance(dieP);
+  if (died) kill(lose, why === 'Krieg' ? `gefallen im Kampf gegen ${fullName(win)}` : `getötet von ${win.alias || fullName(win)}`, win);
+  else lose.agg *= 0.85;
+  if (why === 'Held' && (win.role === 'hero' && lose.role === 'villain' || win.role === 'villain' && lose.role === 'hero')) {
+    if (win.fav || lose.fav || Math.max(win.plevel, lose.plevel) >= 6 || W.rng.chance(0.25))
+      log(win.role === 'hero' ? '🦸' : '🦹', `${nameAlias(win)} besiegt ${nameAlias(lose)}${died ? ' – für immer' : ''}.`, { pid: win.id });
+  }
+  return { win, lose, died };
+}
+function crime(p, t) {
+  const c = W.cfg, lawless = 1 - c.law / 100;
+  let pm = 0.0009 * Math.pow(lawless, 1.6) * (0.2 + p.agg * 1.6) * (0.4 + c.aggression / 100 * 1.2);
+  if (p.role === 'villain') pm = Math.max(pm, 0.0016) * (1.4 - c.law / 100);
+  if (p.kind > 0.8) pm *= 0.2;
+  if (!W.rng.chance(pm)) return;
+  // Helden greifen ein
+  const H = t.stat.heroes.filter(h => h.alive && h !== p);
+  if (H.length && W.rng.chance(Math.min(0.85, H.length * 0.3))) { const h = W.rng.pick(H); duel(h, p, 'Held'); return; }
+  let v = null;
+  for (let i = 0; i < 6; i++) { const q = W.rng.pick(t.members); if (q && q.alive && q !== p && q.id !== p.partner && !p.kids.includes(q.id)) { v = q; break; } }
+  if (!v) return;
+  if (v.power === 'shield' && W.rng.chance(0.7)) return;
+  fx('icon', 'sword', p.x, p.y - 26);
+  kill(v, `ermordet von ${p.alias || fullName(p)}`, p); W.cur.murders++;
+  if (!W.flags.firstMurder) { W.flags.firstMurder = 1; log('🗡️', `Der erste Mord der Geschichte: ${fullName(p)} tötet ${fullName(v)} in ${t.name}.`, { pid: p.id }); }
+  else if (p.fav || v.fav) log('🗡️', `${nameAlias(p)} ermordet ${nameAlias(v)}.`, { pid: p.fav ? p.id : v.id });
+  else if (p.kills === 5 || p.kills === 15 || p.kills === 50) log('🩸', `${nameAlias(p)} aus ${t.name} hat bereits ${p.kills} Menschen getötet.`, { pid: p.id });
+  // Strafe in Welten mit Gesetzen
+  if (c.law > 40 && W.rng.chance(c.law / 100 * 0.6) && p.role !== 'villain') {
+    if (W.rng.chance(0.5)) kill(p, 'hingerichtet für Mord'); else banish(p);
+  }
+}
+function banish(p) {
+  const others = W.towns.filter(t => !t.dead && t.id !== p.town);
+  if (!others.length) return;
+  const t = W.rng.pick(others);
+  p.partner && getP(p.partner) && (getP(p.partner).partner = null);
+  p.partner = null; p.town = t.id; p.home = null; p.state = 'travel';
+  const pos = homePos(p); p.tx = pos.x; p.ty = pos.y;
+  if (p.fav) log('🚪', `${fullName(p)} wird verbannt und zieht nach ${t.name}.`, { pid: p.id });
+}
+function migrate(p) {
+  const from = W.towns[p.town];
+  if (p.parents.some(id => { const q = getP(id); return q && q.alive && q.home === p.home; }) && p.partner == null) return;
+  const fam = [p];
+  const partner = getP(p.partner); if (partner && partner.alive) fam.push(partner);
+  for (const id of p.kids) { const k = getP(id); if (k && k.alive && !isAdult(k) && k.home === p.home) fam.push(k); }
+  let target = null, founded = false;
+  const live = W.towns.filter(t => !t.dead);
+  const maxTowns = Math.max(4, Math.floor(W.map.w * W.map.h / 520));
+  const others = live.filter(t => t.id !== p.town && !t.over && !atWar(t.id, p.town));
+  if (others.length && W.rng.chance(0.45)) target = others.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
+  else if (live.length < maxTowns) { const s = findTownSpot(12); if (s) { target = foundTown(s.x, s.y, p); founded = true; } }
+  if (!target) return;
+  const h = buildHouse(target);
+  for (const q of fam) { q.town = target.id; q.home = h; q.state = 'travel'; const pos = homePos(q); q.tx = pos.x + W.rng.range(-8, 8); q.ty = pos.y + W.rng.range(-2, 6); q.wait = 0; }
+  if (founded) log('🏕️', `${fullName(p)} verlässt ${from.name} ${fam.length > 1 ? `mit ${fam.length - 1} Angehörigen ` : ''}und gründet die Siedlung ${target.name}.`, { x: target.x * T, y: target.y * T });
+  else if (p.fav) log('🧳', `${fullName(p)} zieht von ${from.name} nach ${target.name}.`, { pid: p.id });
+}
+
+// ----- Städte -----
+function recountTowns() {
+  for (const t of W.towns) { t.members = []; t.stat = { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0 }; }
+  for (const p of W.living) {
+    if (!p.alive) continue; const t = W.towns[p.town]; if (!t) continue;
+    t.members.push(p); t.stat.pop++;
+    if (isAdult(p)) { t.stat.adults++; if (!isElder(p)) t.stat.workers++; }
+    if (p.role === 'hero') t.stat.heroes.push(p); else if (p.role === 'villain') t.stat.villains.push(p);
+    if (p.power === 'heal') t.stat.healers++;
+  }
+}
+function chooseLeader(t, silent) {
+  const cands = t.members.filter(p => p.alive && isAdult(p));
+  if (!cands.length) { t.leader = null; return; }
+  const lawless = W.cfg.law < 30; let best = null, bs = -1;
+  for (const p of cands) {
+    const a = age(p);
+    const s = lawless ? p.agg * 2 + (p.power ? p.plevel * 0.3 : 0) + p.kills * 0.3 + W.rng.next() * 0.4
+      : p.kind + Math.min(a, 60) / 60 + (p.role === 'hero' ? 0.8 : 0) + W.rng.next() * 0.6 - (p.role === 'villain' ? 1 : 0);
+    if (s > bs) { bs = s; best = p; }
+  }
+  t.leader = best.id;
+  if (!silent && t.stat.pop >= 8) log('👑', `${nameAlias(best)} wird ${leaderTitle(t, best)} von ${t.name}.`, { pid: best.id });
+}
+function leaderTitle(t, p) { if (W.cfg.law < 30) return p.sex === 'm' ? 'Kriegsherr' : 'Kriegsherrin'; return LEADER[clamp(Math.floor(t.tech), 0, 4)][p.sex === 'm' ? 0 : 1]; }
+function townsMonthly() {
+  recountTowns();
+  const c = W.cfg;
+  for (const t of W.towns) {
+    if (t.dead) continue;
+    if (t.stat.pop === 0) { t.dead = true; W.occ[t.y * W.map.w + t.x] = 0; log('🏚️', `${t.name} ist verlassen. Nur Ruinen bleiben.`, { x: t.x * T, y: t.y * T }); endWarsOf(t.id); continue; }
+    const capT = t.cap * (1 + t.tech * 0.55);
+    const landF = Math.min(1, capT / Math.max(1, t.stat.pop));
+    let prod = (t.stat.workers * 2.5 * (0.35 + 0.65 * landF) + t.stat.pop * 0.3) * Math.sqrt(c.resources / 100) * (1 + t.tech * 0.15);
+    if (t.drought > 0) { prod *= 0.3; t.drought--; }
+    t.food += prod - t.stat.pop;
+    if (t.food > t.stat.pop * 6) t.food = t.stat.pop * 6;
+    if (t.food < 0) {
+      const n = Math.min(t.stat.pop - 1, Math.ceil(-t.food * 0.06)); t.food = 0;
+      for (let i = 0; i < n; i++) { const v = W.rng.pick(t.members); if (v && v.alive) kill(v, 'Hunger'); }
+      if (n > 0 && W.day - t.lastFamine > DAYS * 8) { t.lastFamine = W.day; log('🌾', `Hungersnot in ${t.name}! Die Felder reichen nicht für alle.`, { x: t.x * T, y: t.y * T }); }
+    }
+    t.over = t.stat.pop > capT * 0.9 || t.food < t.stat.pop * 0.4;
+    const before = Math.floor(t.tech);
+    t.tech = Math.min(4.999, t.tech + c.progress * 0.00045 * (0.4 + Math.min(t.stat.pop, 80) / 80));
+    if (Math.floor(t.tech) > before) log('🔬', `${t.name} erreicht ein neues Zeitalter: ${ERA[Math.floor(t.tech)]}!`, { x: t.x * T, y: t.y * T });
+    if (t.leader == null || !(getP(t.leader) || {}).alive) chooseLeader(t);
+  }
+  warsMonthly();
+}
+// ----- Kriege -----
+const wkey = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+function atWar(a, b) { return W.wars.has(wkey(a, b)); }
+function endWarsOf(id) { for (const k of [...W.wars]) { const [a, b] = k.split('-').map(Number); if (a === id || b === id) W.wars.delete(k); } }
+function warsMonthly() {
+  const c = W.cfg, live = W.towns.filter(t => !t.dead);
+  const lawF = 1 - c.law / 100 * 0.85, aggF = c.aggression / 100;
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const a = live[i], b = live[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d > 48) continue;
+    if (atWar(a.id, b.id)) {
+      if (W.rng.chance(0.02 + c.law / 100 * 0.03)) { W.wars.delete(wkey(a.id, b.id)); log('🕊️', `${a.name} und ${b.name} schließen Frieden.`, { x: (a.x + b.x) / 2 * T, y: (a.y + b.y) / 2 * T }); }
+      else if (W.rng.chance(0.3) && !W.battles.some(bt => wkey(bt.a, bt.b) === wkey(a.id, b.id))) startBattle(a, b);
+    } else {
+      let p = 0.0007 * lawF * (0.15 + aggF * 1.9);
+      if (a.stat.villains.length + b.stat.villains.length) p *= 1.6;
+      if (a.stat.adults > 3 && b.stat.adults > 3 && W.rng.chance(p)) {
+        W.wars.add(wkey(a.id, b.id));
+        const [att, def] = W.rng.chance(0.5) ? [a, b] : [b, a];
+        log('⚔️', c.law < 25 ? `Die Leute aus ${att.name} überfallen ${def.name}!` : `${att.name} erklärt ${def.name} den Krieg!`, { x: def.x * T, y: def.y * T });
+      }
+    }
+  }
+}
+function startBattle(a, b) {
+  const pickF = t => {
+    const cand = t.members.filter(p => p.alive && isAdult(p) && !isElder(p) && p.state !== 'travel');
+    cand.sort((x, y) => (y.power ? y.plevel : 0) + y.agg - ((x.power ? x.plevel : 0) + x.agg));
+    return cand.slice(0, clamp(Math.round(cand.length * 0.3), 1, 12));
+  };
+  const fa = pickF(a), fb = pickF(b); if (!fa.length || !fb.length) return;
+  const def = W.rng.chance(0.5) ? b : a, att = def === a ? b : a;
+  const bx = lerp(att.x, def.x, 0.7) * T + 8, by = lerp(att.y, def.y, 0.7) * T + 8;
+  const bt = { a: a.id, b: b.id, x: bx, y: by, t: 0, fa: fa.map(p => p.id), fb: fb.map(p => p.id) };
+  for (const p of [...fa, ...fb]) { p.state = 'battle'; p.tx = bx + W.rng.range(-30, 30); p.ty = by + W.rng.range(-20, 20); p.wait = 0; }
+  W.battles.push(bt); W.cur.battles++;
+}
+function battleTick(bt) {
+  bt.t++;
+  if (bt.t > 60 && bt.t % 7 === 0 && !UI.fast()) {
+    const A = bt.fa.map(getP).filter(p => p && p.alive), B = bt.fb.map(getP).filter(p => p && p.alive);
+    if (A.length && B.length) { const x = W.rng.pick(A), y = W.rng.pick(B); fxProj(W.rng.chance(0.5) ? x : y, W.rng.chance(0.5) ? y : x, true); }
+  }
+  if (bt.t < 200) return false;
+  const A = bt.fa.map(getP).filter(p => p && p.alive), B = bt.fb.map(getP).filter(p => p && p.alive);
+  const before = [A.length, B.length];
+  const rounds = Math.max(A.length, B.length);
+  for (let k = 0; k < rounds; k++) { const x = A[k % A.length], y = B[k % B.length]; if (x && y && x.alive && y.alive) duel(x, y, 'Krieg'); }
+  const la = before[0] - A.filter(p => p.alive).length, lb = before[1] - B.filter(p => p.alive).length;
+  for (const p of [...A, ...B]) if (p.alive) { p.state = 'idle'; p.tx = null; p.wait = W.rng.int(10, 60); }
+  const ta = W.towns[bt.a], tb = W.towns[bt.b];
+  if (la + lb > 0) log('⚔️', `Schlacht zwischen ${ta.name} und ${tb.name}: ${ta.name} verliert ${la}, ${tb.name} verliert ${lb}.`, { x: bt.x, y: bt.y });
+  recountTowns();
+  for (const [win, lose] of [[ta, tb], [tb, ta]]) if (!win.dead && !lose.dead && lose.stat.adults <= 2 && win.stat.adults > 3) conquer(win, lose);
+  return true;
+}
+function conquer(win, lose) {
+  for (const p of lose.members) if (p.alive) p.town = win.id;
+  for (const h of W.houses.values()) if (h.town === lose.id) h.town = win.id;
+  lose.dead = true; lose.conquered = win.id; W.occ[lose.y * W.map.w + lose.x] = 0;
+  endWarsOf(lose.id);
+  log('👑', `${win.name} erobert ${lose.name}! Die Überlebenden müssen sich unterwerfen.`, { x: lose.x * T, y: lose.y * T });
+}
+
+// ----- Jährliches -----
+function yearly() {
+  const live = W.towns.filter(t => !t.dead);
+  W.stats.push({ y: year() - 1, pop: W.living.length, pw: W.living.filter(p => p.power).length, tw: live.length, b: W.cur.births, d: W.cur.deaths, m: W.cur.murders, bt: W.cur.battles });
+  if (W.stats.length > 1600) W.stats = W.stats.filter((_, i) => i % 2 === 0 || i > W.stats.length - 200);
+  W.lastYear = W.cur; W.cur = { births: 0, deaths: 0, murders: 0, battles: 0 };
+  // Häuser verfallen oder werden modernisiert
+  const occ = new Map(); for (const p of W.living) if (p.alive && p.home != null) occ.set(p.home, (occ.get(p.home) || 0) + 1);
+  for (const h of [...W.houses.values()]) {
+    if (!occ.get(h.id)) { if (h.ab == null) h.ab = W.day; else if (W.day - h.ab > DAYS * 35) { W.houses.delete(h.id); W.occ[h.y * W.map.w + h.x] = 0; } }
+    else { h.ab = null; const t = W.towns[h.town]; if (t && h.lvl < Math.floor(t.tech) && W.rng.chance(0.12)) h.lvl++; }
+  }
+  // Alte Tote vergessen (Speicher sparen)
+  if (Math.floor(W.day / DAYS) % 10 === 0) for (const [id, p] of W.people) if (!p.alive && !p.fav && W.day - p.died > DAYS * 70) W.people.delete(id);
+  if (W.graves.length) W.graves = W.graves.filter(g => W.day - g.d < DAYS * 25);
+  W.craters = W.craters.filter(c => W.day - c.d < DAYS * 60);
+  disasters();
+  // Meilensteine
+  const pop = W.living.length;
+  for (const m of [100, 250, 500, 1000]) if (pop >= m && !W.flags['pop' + m]) { W.flags['pop' + m] = 1; log('📈', `Die Weltbevölkerung erreicht ${m} Menschen!`); }
+  const yrs = Math.floor(W.day / DAYS);
+  if ([100, 250, 500, 1000, 2500, 5000, 10000].includes(yrs)) log('⏳', `${yrs} Jahre sind seit dem Erwachen der Welt vergangen.`);
+  if (pop === 0 && !W.flags.extinct) { W.flags.extinct = 1; log('🌑', 'Die Menschheit ist ausgestorben. Die Welt ist still.'); }
+}
+function disasters() {
+  const c = W.cfg, r = W.rng;
+  if (!r.chance(c.disasters / 100 * 0.22)) return;
+  const live = W.towns.filter(t => !t.dead && t.stat.pop > 0); if (!live.length) return;
+  const t = r.pick(live);
+  const heroes = t.stat.heroes.filter(h => h.alive);
+  const save = Math.max(0.3, 1 - heroes.length * 0.15);
+  const heroTxt = heroes.length ? ` ${nameAlias(r.pick(heroes))} rettet viele Leben.` : '';
+  const killN = (frac, cause) => { const n = Math.round(t.stat.pop * frac * save); for (let i = 0; i < n; i++) { const v = r.pick(t.members); if (v && v.alive && !(v.power === 'shield')) kill(v, cause); } return n; };
+  const pos = { x: t.x * T + 8, y: t.y * T + 8 };
+  let type = r.wpick([3, 2, 2, 1, 2]);
+  if (type === 2) { let water = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (tileAt(t.x + dx, t.y + dy) <= 1) water++; if (water < 8) type = 4; }
+  if (type === 0) { const n = killN(r.range(0.05, 0.22) * Math.max(0.4, 1 - t.stat.healers * 0.1), 'Seuche'); log('☠️', `Eine Seuche wütet in ${t.name}: ${n} Tote.${heroTxt}`, pos); fx('flash', '#7dff7d', pos.x, pos.y, { life: 80, r: 120 }); }
+  else if (type === 1) { const n = killN(r.range(0.02, 0.1), 'Erdbeben'); let d = 0; for (const h of W.houses.values()) if (h.town === t.id && r.chance(0.2)) { h.ab = W.day - DAYS * 30; d++; } log('🌋', `Ein Erdbeben erschüttert ${t.name}: ${n} Tote, ${d} Häuser zerstört.${heroTxt}`, pos); UI.shake = 40; }
+  else if (type === 2) { const n = killN(r.range(0.03, 0.1), 'Flut'); log('🌊', `Eine Flut überschwemmt ${t.name}: ${n} Tote.${heroTxt}`, pos); fx('flash', '#4aa8ff', pos.x, pos.y, { life: 80, r: 140 }); }
+  else if (type === 3) {
+    const mx = t.x + r.int(-10, 10), my = t.y + r.int(-10, 10); const px = mx * T + 8, py = my * T + 8; let n = 0;
+    for (const p of W.living) if (p.alive && Math.hypot(p.x - px, p.y - py) < 3.5 * T) { kill(p, 'Meteoriteneinschlag'); n++; }
+    W.craters.push({ x: px, y: py, d: W.day });
+    log('☄️', `Ein Meteorit schlägt bei ${t.name} ein${n ? `: ${n} Tote` : ''}.`, { x: px, y: py }); fx('flash', '#ffb347', px, py, { life: 90, r: 90 }); UI.shake = 30;
+  } else { t.drought = 12; log('🏜️', `Eine Dürre trifft ${t.name}. Die Ernte bleibt aus.`, pos); }
+}
+
+// ----- Bewegung -----
+function speedOf(p) {
+  if (p.state === 'travel') return 1.1; if (p.state === 'battle') return 1.0;
+  if (p.power === 'flight') return 0.8; const a = age(p);
+  if (a < adultAge()) return 0.4; if (isElder(p)) return 0.28; return 0.45;
+}
+function pickTarget(p) {
+  const base = homePos(p), r = W.rng;
+  const rad = (isAdult(p) ? 2 + p.wander * 5 : 2.2) * T;
+  for (let i = 0; i < 6; i++) {
+    const x = base.x + r.range(-rad, rad), y = base.y + r.range(-rad * 0.8, rad * 0.8);
+    if (p.power === 'flight' || WALK[tileAtPx(x, y)]) {
+      if (p.power === 'teleport' && r.chance(0.12)) { fx('icon', 'spark', p.x, p.y - 12, { life: 25 }); p.x = x; p.y = y; fx('icon', 'spark', x, y - 12, { life: 25 }); p.wait = r.int(40, 160); return; }
+      p.tx = x; p.ty = y; return;
+    }
+  }
+}
+function move(p) {
+  if (p.tx == null) {
+    if (p.wait > 0) { p.wait--; p.walking = false; return; }
+    if (p.state === 'battle') { p.walking = false; return; }
+    pickTarget(p);
+    if (p.tx == null) { p.wait = W.rng.int(30, 90); return; }
+  }
+  const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = speedOf(p);
+  if (d <= sp) {
+    p.x = p.tx; p.y = p.ty; p.tx = null; p.walking = false;
+    if (p.state === 'travel') p.state = 'idle';
+    p.wait = p.state === 'battle' ? 0 : W.rng.int(40, 220);
+    return;
+  }
+  p.x += dx / d * sp; p.y += dy / d * sp; p.walking = true; p.step++;
+  if (Math.abs(dx) > 0.5) p.flip = dx < 0;
+}
+
+// ----- Ein Tag der Simulation -----
+function tick() {
+  W.day++;
+  const slot = W.day % 30, L = W.living;
+  for (let i = 0; i < L.length; i++) {
+    const p = L[i]; if (!p.alive) continue;
+    move(p);
+    if (p.id % 30 === slot) monthly(p);
+  }
+  if (slot === 0) townsMonthly();
+  if (W.day % DAYS === 0) yearly();
+  if (W.battles.length) W.battles = W.battles.filter(bt => !battleTick(bt));
+  if (W.dirty) { W.living = W.living.filter(p => p.alive); W.dirty = false; }
+}
+
+// =====================================================================
+//  EFFEKTE
+// =====================================================================
+let FX = [];
+function fx(kind, a, x, y, o = {}) { if (FX.length > 350) return; if (UI.fast() && kind !== 'flash') return; FX.push(Object.assign({ kind, a, x, y, life: 70, max: o.life || 70 }, o)); }
+function fxProj(from, to, quiet) {
+  if (UI.fast()) return;
+  const col = from.power ? POWERS[from.power].c : '#e8e8e8';
+  FX.push({ kind: 'proj', x: from.x, y: from.y - 12, x2: to.x, y2: to.y - 10, c: col, pw: from.power, life: 22, max: 22 });
+}
+
+// =====================================================================
+//  DARSTELLUNG
+// =====================================================================
+const cam = { x: 0, y: 0, z: 2 };
+let VIEW, VCTX, frameNo = 0;
+function viewSize() { return { w: VIEW.width / cam.z, h: VIEW.height / cam.z }; }
+function clampCam() {
+  const { w, h } = viewSize(), mw = W.map.w * T, mh = W.map.h * T;
+  cam.x = w >= mw ? (mw - w) / 2 : clamp(cam.x, 0, mw - w);
+  cam.y = h >= mh ? (mh - h) / 2 : clamp(cam.y, 0, mh - h);
+}
+function centerOn(x, y) { const { w, h } = viewSize(); cam.x = x - w / 2; cam.y = y - h / 2; clampCam(); }
+function render() {
+  const g = VCTX, z = cam.z;
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#0b1424'; g.fillRect(0, 0, VIEW.width, VIEW.height);
+  clampCam();
+  let sx = 0, sy = 0; if (UI.shake > 0) { UI.shake--; sx = (Math.random() - 0.5) * 6; sy = (Math.random() - 0.5) * 6; }
+  g.save(); g.scale(z, z); g.translate(Math.round(-cam.x * z) / z + sx, Math.round(-cam.y * z) / z + sy);
+  g.drawImage(W.map.canvas, 0, 0);
+  const { w: vw, h: vh } = viewSize();
+  const x0 = cam.x - 32, y0 = cam.y - 32, x1 = cam.x + vw + 32, y1 = cam.y + vh + 40;
+  // Wasser glitzert
+  const tx0 = Math.max(0, Math.floor(x0 / T)), ty0 = Math.max(0, Math.floor(y0 / T)), tx1 = Math.min(W.map.w - 1, Math.floor(x1 / T)), ty1 = Math.min(W.map.h - 1, Math.floor(y1 / T));
+  g.fillStyle = 'rgba(200,235,255,0.55)';
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const t = W.map.tiles[ty * W.map.w + tx]; if (t > 1) continue;
+    const hsh = hash2(tx, ty, 77); if (hsh > 0.35) continue;
+    const ph = (frameNo / 25 + hsh * 40) % 16; if (ph > 10) continue;
+    g.fillRect(tx * T + ((hsh * 97) | 0) % 12 + (ph | 0) % 4, ty * T + ((hsh * 53) | 0) % 14, 2, 1);
+  }
+  // Krater & Gräber
+  for (const c of W.craters) { g.fillStyle = 'rgba(40,25,15,0.55)'; g.beginPath(); g.ellipse(c.x, c.y, 26, 16, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(80,50,30,0.6)'; g.beginPath(); g.ellipse(c.x, c.y, 15, 9, 0, 0, Math.PI * 2); g.fill(); }
+  for (const gr of W.graves) { if (gr.x < x0 || gr.x > x1 || gr.y < y0 || gr.y > y1) continue; g.fillStyle = '#5b5866'; g.fillRect(gr.x - 2, gr.y - 6, 5, 6); g.fillStyle = '#8d8a99'; g.fillRect(gr.x - 1, gr.y - 5, 3, 4); g.fillStyle = '#5b5866'; g.fillRect(gr.x, gr.y - 5, 1, 3); }
+  // Alles mit Tiefe sortieren
+  const D = [];
+  for (const h of W.houses.values()) { const px = h.x * T, py = h.y * T; if (px < x0 || px > x1 || py < y0 || py > y1) continue; D.push({ y: py + 16, k: 0, o: h }); }
+  for (const t of W.towns) { if (t.dead) continue; const px = t.x * T, py = t.y * T; if (px < x0 - 60 || px > x1 + 60 || py < y0 || py > y1) continue; D.push({ y: py + 16, k: 1, o: t }); }
+  for (const p of W.living) { if (!p.alive || p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue; D.push({ y: p.y, k: 2, o: p }); }
+  D.sort((a, b) => a.y - b.y);
+  for (const d of D) {
+    if (d.k === 0) { const h = d.o, t = W.towns[h.town]; g.drawImage(houseSprite(h.lvl, t ? t.color : '#888888', h.ab != null), h.x * T - 1, h.y * T - 3); }
+    else if (d.k === 1) { const t = d.o; g.drawImage(centerSprite(Math.floor(t.tech), t.color, (frameNo >> 4) & 1), t.x * T - 1, t.y * T - 7); }
+    else drawPerson(g, d.o);
+  }
+  // Effekte
+  for (const f of FX) {
+    const k = 1 - f.life / f.max;
+    if (f.kind === 'icon') { const ic = icon(f.a); g.globalAlpha = Math.min(1, f.life / 20); g.drawImage(ic, Math.round(f.x - ic.width / 2), Math.round(f.y - k * 12)); g.globalAlpha = 1; }
+    else if (f.kind === 'proj') {
+      const px = lerp(f.x, f.x2, k), py = lerp(f.y, f.y2, k);
+      g.fillStyle = f.c; g.strokeStyle = f.c;
+      if (f.pw === 'bolt') { g.lineWidth = 1; g.beginPath(); g.moveTo(f.x, f.y); for (let i = 1; i <= 5; i++) g.lineTo(lerp(f.x, f.x2, i / 5) + (Math.random() - 0.5) * 6, lerp(f.y, f.y2, i / 5) + (Math.random() - 0.5) * 6); g.stroke(); }
+      else if (f.pw) { g.fillRect(px - 2, py - 2, 4, 4); g.globalAlpha = 0.5; g.fillRect(lerp(f.x, f.x2, k - 0.1) - 1, lerp(f.y, f.y2, k - 0.1) - 1, 3, 3); g.globalAlpha = 1; }
+      else { g.fillStyle = '#ffffff'; g.fillRect(f.x2 - 3 + k * 6, f.y2 - 3 + k * 6, 2, 2); g.fillRect(f.x2 + 3 - k * 6, f.y2 - 3 + k * 6, 2, 2); }
+    } else if (f.kind === 'flash') { g.globalAlpha = (f.life / f.max) * 0.45; g.fillStyle = f.a; g.beginPath(); g.arc(f.x, f.y, f.r * (0.4 + k * 0.6), 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+    f.life--;
+  }
+  FX = FX.filter(f => f.life > 0);
+  // Schlachtfeld
+  for (const bt of W.battles) if (bt.t > 30) { g.drawImage(icon('sword'), bt.x - 3, bt.y - 40 + Math.sin(frameNo / 6) * 2); }
+  g.restore();
+  // Stadtnamen (in Bildschirm-Koordinaten, damit sie beim Zoomen lesbar bleiben)
+  g.textAlign = 'center'; g.font = 'bold 12px "Lucida Console",monospace';
+  for (const t of W.towns) {
+    if (t.dead) continue;
+    const px = (t.x * T + 8 - cam.x) * z, py = (t.y * T - 9 - cam.y) * z;
+    if (px < -80 || px > VIEW.width + 80 || py < -20 || py > VIEW.height + 20) continue;
+    const label = `${t.name} · ${t.stat.pop}`, tw = g.measureText(label).width + 10;
+    g.fillStyle = 'rgba(10,8,20,0.78)'; g.fillRect(px - tw / 2, py - 13, tw, 17); g.fillStyle = t.color; g.fillRect(px - tw / 2, py + 3, tw, 2);
+    g.fillStyle = '#ffffff'; g.fillText(label, px, py);
+  }
+  if (UI.names && z >= 2) {
+    g.font = 'bold 10px "Lucida Console",monospace';
+    for (const p of W.living) {
+      if (!p.alive) continue; const px = (p.x - cam.x) * z, py = (p.y - cam.y) * z + 11;
+      if (px < -40 || px > VIEW.width + 40 || py < 0 || py > VIEW.height + 10) continue;
+      const n = p.alias || p.first; g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillText(n, px + 1, py + 1); g.fillStyle = p.fav ? '#ffcc4d' : '#ffffff'; g.fillText(n, px, py);
+    }
+  }
+  // Jahreszeiten-Tönung
+  const season = Math.floor((W.day % DAYS) / 90);
+  if (season === 3) { g.fillStyle = 'rgba(210,230,255,0.13)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  else if (season === 2) { g.fillStyle = 'rgba(255,140,40,0.06)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  else if (season === 1) { g.fillStyle = 'rgba(255,240,150,0.04)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  // Name beim Darüberfahren
+  if (UI.hover && UI.hover.alive) {
+    const p = UI.hover, sx2 = (p.x - cam.x) * z, sy2 = (p.y - cam.y) * z - 22 * z - 6;
+    const txt = `${p.alias ? p.alias + ' · ' : ''}${fullName(p)}, ${Math.floor(age(p))} J.`;
+    g.font = 'bold 12px "Lucida Console",monospace'; g.textAlign = 'center';
+    const tw = g.measureText(txt).width + 10;
+    g.fillStyle = 'rgba(10,8,20,0.85)'; g.fillRect(sx2 - tw / 2, sy2 - 14, tw, 18); g.fillStyle = '#ffcc4d'; g.fillText(txt, sx2, sy2);
+  }
+}
+function drawPerson(g, p) {
+  const st = !isAdult(p) ? 0 : (isElder(p) ? 2 : 1);
+  const fr = p.walking ? 1 + ((p.step >> 3) & 1) : 0;
+  const spr = personSprite(p.app, fr, st);
+  const x = Math.round(p.x - spr.width / 2), yb = Math.round(p.y);
+  let fly = 0;
+  if (p.power === 'flight' && (p.walking || p.state === 'battle')) fly = 7 + Math.round(Math.sin((frameNo + p.id * 7) * 0.12) * 1.5);
+  g.fillStyle = 'rgba(0,0,0,0.28)'; g.fillRect(x + 3, yb - 1, spr.width - 6, 2);
+  const onWater = !fly && tileAtPx(p.x, p.y - 2) <= 1;
+  const invis = p.power === 'invis' && ((Math.floor(W.day / 120) + p.id) % 3 === 0);
+  if (invis) g.globalAlpha = 0.3;
+  if (p.power && p.plevel >= 6 && cam.z >= 2 && (frameNo + p.id) % 30 < 15) { g.fillStyle = POWERS[p.power].c; g.globalAlpha = invis ? 0.15 : 0.55; g.fillRect(x - 1 + ((frameNo + p.id) % 5), yb - fly - spr.height + 4 + ((frameNo >> 2) + p.id) % 9, 1, 1); g.fillRect(x + spr.width - ((frameNo + p.id) % 4), yb - fly - 8 - ((frameNo >> 3) + p.id) % 7, 1, 1); g.globalAlpha = invis ? 0.3 : 1; }
+  if (p.flip) { g.save(); g.translate(x + spr.width, yb - spr.height - fly); g.scale(-1, 1); g.drawImage(spr, 0, 0); g.restore(); }
+  else g.drawImage(spr, x, yb - spr.height - fly);
+  g.globalAlpha = 1;
+  if (onWater) { g.fillStyle = '#6b4423'; g.fillRect(x - 2, yb - 6, spr.width + 4, 4); g.fillStyle = '#8a5a33'; g.fillRect(x - 1, yb - 6, spr.width + 2, 1); g.fillStyle = '#4a2e17'; g.fillRect(x, yb - 3, spr.width, 2); }
+  if (p.fav) g.drawImage(icon('star'), Math.round(p.x - 4), yb - spr.height - fly - 9);
+  const t = W.towns[p.town]; if (t && t.leader === p.id && cam.z >= 2) g.drawImage(icon('crown'), Math.round(p.x - 4), yb - spr.height - fly - (p.fav ? 15 : 7));
+  if (UI.sel && UI.sel.type === 'p' && UI.sel.id === p.id) {
+    g.fillStyle = '#ffcc4d'; const bx = x - 2, by = yb - spr.height - fly - 2, bw = spr.width + 4, bh = spr.height + 4;
+    g.fillRect(bx, by, 3, 1); g.fillRect(bx, by, 1, 3); g.fillRect(bx + bw - 3, by, 3, 1); g.fillRect(bx + bw - 1, by, 1, 3);
+    g.fillRect(bx, by + bh - 1, 3, 1); g.fillRect(bx, by + bh - 3, 1, 3); g.fillRect(bx + bw - 3, by + bh - 1, 3, 1); g.fillRect(bx + bw - 1, by + bh - 3, 1, 3);
+  }
+}
+function renderMinimap() {
+  const c = $('#mini'), g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  g.imageSmoothingEnabled = false; g.drawImage(W.map.mini, 0, 0, w, h);
+  const sx = w / (W.map.w * T), sy = h / (W.map.h * T);
+  for (const t of W.towns) { if (t.dead) continue; g.fillStyle = '#000'; g.fillRect((t.x * T) * sx - 3, (t.y * T) * sy - 3, 6, 6); g.fillStyle = t.color; g.fillRect((t.x * T) * sx - 2, (t.y * T) * sy - 2, 4, 4); }
+  for (const bt of W.battles) { g.fillStyle = frameNo % 20 < 10 ? '#ff3030' : '#ffffff'; g.fillRect(bt.x * sx - 2, bt.y * sy - 2, 4, 4); }
+  const { w: vw, h: vh } = viewSize();
+  g.strokeStyle = '#ffcc4d'; g.lineWidth = 1; g.strokeRect(cam.x * sx + 0.5, cam.y * sy + 0.5, vw * sx, vh * sy);
+}
+
+// =====================================================================
+//  OBERFLÄCHE
+// =====================================================================
+const SPEEDS = [0, 1, 3, 10, 30, 100];
+const UI = {
+  speed: 1, names: false, tab: 'log', sel: null, hover: null, logDirty: true, selDirty: true, shake: 0, lastAutosave: 0,
+  fast() { return SPEEDS[this.speed] >= 30; }
+};
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('show')); $('#' + id).classList.add('show'); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3200); }
+function yearLabel(y) { return y < 0 ? `${-y} v. Z.` : `Jahr ${y}`; }
+
+// ----- Logo -----
+function drawLogo() {
+  const c = $('#logo'), g = c.getContext('2d');
+  g.fillStyle = '#120f1d'; g.fillRect(0, 0, 240, 40);
+  const R = new RNG(42);
+  for (let i = 0; i < 60; i++) { g.fillStyle = R.pick(['#ffffff', '#ffcc4d', '#6fd3ff', '#9d93c9']); g.fillRect(R.int(0, 239), R.int(0, 39), 1, 1); }
+  g.font = 'bold 22px "Lucida Console",monospace'; g.textAlign = 'center';
+  g.fillStyle = '#3b2a6b'; g.fillText('WELTENWÄCHTER', 121, 28); g.fillStyle = '#ffcc4d'; g.fillText('WELTENWÄCHTER', 120, 27);
+  const demo = [{ skin: 1, hair: 4, style: 'lang', shirt: '#3a86ff', pants: '#1d3557', dress: true }, { skin: 4, hair: 0, style: 'afro', shirt: '#e63946', pants: '#2b2d42', cape: '#d62828' }, { skin: 2, hair: 1, style: 'kurz', shirt: '#06d6a0', pants: '#3d405b', beard: true }];
+  demo.forEach((a, i) => { g.drawImage(personSprite(a, 0, 1), 4 + i * 13, 18); g.drawImage(personSprite(demo[2 - i], 0, 1), 198 + i * 13, 18); });
+}
+
+// ----- Menü & Spielstände -----
+function saveIndex() { try { return JSON.parse(localStorage.getItem('ww_index') || '[]'); } catch (e) { return []; } }
+function renderMenu() {
+  const list = saveIndex().sort((a, b) => b.date - a.date);
+  const el = $('#saveList');
+  if (!list.length) { el.innerHTML = '<div class="hint" style="text-align:center">Noch keine gespeicherten Welten.</div>'; return; }
+  el.innerHTML = '<h3>Deine Welten</h3>' + list.map(s => `<div class="saveRow"><div class="info"><b>${esc(s.name)}</b><br><span class="hint">${yearLabel(s.year)} · ${s.pop} Menschen · ${s.towns} Städte · gespeichert ${new Date(s.date).toLocaleString('de-DE')}</span></div>
+    <button data-load="${s.wid}">▶ Spielen</button><button data-export="${s.wid}" title="Als Datei speichern">⬇</button><button class="danger" data-del="${s.wid}" title="Löschen">🗑</button></div>`).join('');
+  el.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.load); if (d) loadWorld(JSON.parse(d)); else alert('Spielstand nicht gefunden.'); });
+  el.querySelectorAll('[data-export]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.export); if (d) downloadText(d, (JSON.parse(d).cfg.name || 'welt') + '.json'); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Diese Welt wirklich löschen?')) return; localStorage.removeItem('ww_save_' + b.dataset.del); localStorage.setItem('ww_index', JSON.stringify(saveIndex().filter(s => s.wid !== b.dataset.del))); renderMenu(); });
+}
+function downloadText(text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name.replace(/[^\wäöüÄÖÜß\- .]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function serialize() {
+  const people = [];
+  for (const p of W.people.values()) { const q = Object.assign({}, p); delete q.walking; if (q.state === 'battle') { q.state = 'idle'; q.tx = null; } if (!isFinite(q.L)) q.L = -1; people.push(q); }
+  return JSON.stringify({
+    v: 1, cfg: W.cfg, wid: W.wid, day: W.day, nextId: W.nextId, nextHouse: W.nextHouse, rng: W.rng.s, people,
+    towns: W.towns.map(t => { const q = Object.assign({}, t); delete q.members; delete q.stat; return q; }),
+    houses: [...W.houses.values()], graves: W.graves, craters: W.craters, log: W.log, stats: W.stats, cur: W.cur, lastYear: W.lastYear,
+    wars: [...W.wars], flags: W.flags, records: W.records, cam: { x: cam.x, y: cam.y, z: cam.z }
+  });
+}
+function saveWorld(silent) {
+  if (!W) return;
+  const data = serialize();
+  try {
+    localStorage.setItem('ww_save_' + W.wid, data);
+    const idx = saveIndex().filter(s => s.wid !== W.wid);
+    idx.push({ wid: W.wid, name: W.cfg.name, year: year(), pop: W.living.length, towns: W.towns.filter(t => !t.dead).length, date: Date.now() });
+    localStorage.setItem('ww_index', JSON.stringify(idx));
+    if (!silent) toast('💾 Welt gespeichert');
+  } catch (e) {
+    if (!silent) { if (confirm('Der Browser-Speicher ist voll. Soll die Welt stattdessen als Datei gespeichert werden?')) downloadText(data, W.cfg.name + '.json'); }
+  }
+  UI.lastAutosave = performance.now();
+}
+function loadWorld(d) {
+  try {
+    const cfg = Object.assign(defaultCfg(), d.cfg);
+    const map = genMap(cfg);
+    W = {
+      cfg, day: d.day, nextId: d.nextId, nextHouse: d.nextHouse || 1, rng: new RNG(d.rng), map, people: new Map(), living: [], towns: d.towns || [],
+      houses: new Map(), graves: d.graves || [], craters: d.craters || [], log: d.log || [], stats: d.stats || [], cur: d.cur || { births: 0, deaths: 0, murders: 0, battles: 0 }, lastYear: d.lastYear,
+      battles: [], wars: new Set(d.wars || []), flags: d.flags || {}, records: d.records || { oldest: 0 }, wid: d.wid || cfg.wid || ('w' + Date.now().toString(36))
+    };
+    prepareWorldGfx();
+    W.occ = new Int32Array(map.w * map.h);
+    for (const p of d.people) { if (p.L === -1 || p.L == null) p.L = Infinity; p.walking = false; W.people.set(p.id, p); if (p.alive) W.living.push(p); }
+    for (const t of W.towns) { t.members = []; t.stat = { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0 }; if (!t.dead) W.occ[t.y * map.w + t.x] = -(t.id + 1); }
+    for (const h of (d.houses || [])) { W.houses.set(h.id, h); W.occ[h.y * map.w + h.x] = h.id; }
+    recountTowns();
+    startGame();
+    if (d.cam) { cam.z = d.cam.z; cam.x = d.cam.x; cam.y = d.cam.y; }
+    toast(`🌍 ${cfg.name} geladen – ${yearLabel(year())}`);
+  } catch (e) { console.error(e); alert('Diese Datei konnte nicht geladen werden: ' + e.message); }
+}
+
+// ----- Welt-Erstellung -----
+let CFG = null;
+function buildCreateForm() {
+  CFG = defaultCfg();
+  $('#presetBtns').innerHTML = Object.keys(PRESETS).map(k => `<button data-p="${k}">${k}</button>`).join('') + '<button data-p="random">🎲 Zufällig</button>';
+  $('#presetBtns').querySelectorAll('button').forEach(b => b.onclick = () => applyPreset(b.dataset.p));
+  const groups = {};
+  for (const s of SETTINGS) (groups[s.g] = groups[s.g] || []).push(s);
+  let html = '';
+  for (const [g, list] of Object.entries(groups)) html += `<div class="group"><h3>${g}</h3>${list.map(s => settingRow(s, 'c_')).join('')}</div>`;
+  html += `<div class="group"><h3>Aussehen der Bevölkerung</h3><div class="hint" style="margin-bottom:8px">Wie die Hautfarben am Anfang verteilt sind. Kinder mischen später die Farben ihrer Eltern. (Das ist nur das Aussehen – alle Menschen haben die gleichen Chancen.)</div>
+    <div class="f"><label>Vorlage</label><select id="skinPreset"><option value="gemischt">Bunt gemischt</option><option value="hell">Überwiegend hell</option><option value="dunkel">Überwiegend dunkel</option><option value="mittel">Überwiegend mittel</option><option value="hellUndDunkel">Hell und dunkel</option><option value="eigene">Eigene</option></select></div>
+    ${SKIN.map((c, i) => `<div class="skinRow"><span class="sw" style="background:${c}"></span><input type="range" min="0" max="10" step="0.1" id="skin${i}"><span class="val" id="skinv${i}"></span></div>`).join('')}</div>`;
+  $('#formGroups').innerHTML = html;
+  bindSettingRows($('#formGroups'), CFG, 'c_', s => { if (s.map) updatePreview(); });
+  $('#skinPreset').onchange = e => { if (e.target.value !== 'eigene') { CFG.skin = SKIN_PRESETS[e.target.value].slice(); CFG.skinPreset = e.target.value; syncForm(); } };
+  SKIN.forEach((_, i) => { $('#skin' + i).oninput = e => { CFG.skin[i] = +e.target.value; CFG.skinPreset = 'eigene'; $('#skinPreset').value = 'eigene'; syncForm(); }; });
+  $('#cfgName').oninput = e => CFG.name = e.target.value;
+  $('#cfgSeed').oninput = e => { CFG.seed = e.target.value; updatePreview(); };
+  $('#cfgYear').oninput = e => CFG.startYear = parseInt(e.target.value) || 0;
+  syncForm(); updatePreview();
+}
+function settingRow(s, pre) {
+  const id = pre + s.k;
+  let ctrl;
+  if (s.type === 'select') ctrl = `<select id="${id}">${s.opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+  else if (s.type === 'check') ctrl = `<input type="checkbox" id="${id}" style="width:20px;height:20px">`;
+  else ctrl = `<input type="range" id="${id}" min="${s.min}" max="${s.max}" step="${s.step || 1}">`;
+  return `<div class="row"><div class="lbl">${s.label}${s.desc ? `<small>${s.desc}</small>` : ''}</div>${ctrl}<div class="val" id="${id}_v"></div></div>`;
+}
+function fmtSetting(s, v) {
+  if (s.type === 'select') { const o = s.opts.find(o => String(o[0]) === String(v)); return o ? '' : ''; }
+  if (s.type === 'check') return v ? 'Ja' : 'Nein';
+  if (s.k === 'lifespan') return v + ' J.'; if (['powerPct', 'inherit', 'sameSex'].includes(s.k)) return v + '%';
+  if (s.k === 'law' && v === 0) return 'Keine'; return v;
+}
+function bindSettingRows(root, cfg, pre, onChange) {
+  for (const s of SETTINGS) {
+    const el = root.querySelector('#' + pre + s.k); if (!el) continue;
+    const ev = s.type === 'select' || s.type === 'check' ? 'onchange' : 'oninput';
+    el[ev] = () => {
+      let v = s.type === 'check' ? el.checked : (s.type === 'select' ? el.value : +el.value);
+      if (s.k === 'startTech') v = +v;
+      cfg[s.k] = v; const vl = root.querySelector('#' + pre + s.k + '_v'); if (vl) vl.textContent = fmtSetting(s, v);
+      onChange && onChange(s, v);
+    };
+  }
+}
+function syncRows(root, cfg, pre) {
+  for (const s of SETTINGS) {
+    const el = root.querySelector('#' + pre + s.k); if (!el) continue;
+    if (s.type === 'check') el.checked = !!cfg[s.k]; else el.value = cfg[s.k];
+    const vl = root.querySelector('#' + pre + s.k + '_v'); if (vl) vl.textContent = fmtSetting(s, cfg[s.k]);
+  }
+}
+function syncForm() {
+  syncRows($('#formGroups'), CFG, 'c_');
+  $('#cfgName').value = CFG.name; $('#cfgSeed').value = CFG.seed; $('#cfgYear').value = CFG.startYear;
+  $('#skinPreset').value = CFG.skinPreset || 'eigene';
+  SKIN.forEach((_, i) => { $('#skin' + i).value = CFG.skin[i]; const tot = CFG.skin.reduce((a, b) => a + b, 0) || 1; $('#skinv' + i).textContent = Math.round(CFG.skin[i] / tot * 100) + '%'; });
+}
+function applyPreset(k) {
+  if (k === 'random') {
+    for (const s of SETTINGS) { if (s.type === 'select' || s.map || s.k === 'maxPop') continue; if (s.type === 'check') CFG[s.k] = Math.random() < 0.15; else CFG[s.k] = Math.round((s.min + Math.random() * (s.max - s.min)) / (s.step || 1)) * (s.step || 1); }
+    CFG.lifespan = [30, 50, 80, 80, 120, 300][Math.floor(Math.random() * 6)];
+    CFG.startTech = Math.floor(Math.random() * 5);
+    const sk = Object.keys(SKIN_PRESETS); CFG.skinPreset = sk[Math.floor(Math.random() * sk.length)]; CFG.skin = SKIN_PRESETS[CFG.skinPreset].slice();
+    CFG.startYear = [0, 0, -3000, 1200, 2025, 3000][Math.floor(Math.random() * 6)];
+    CFG.name = randomWorldName();
+  } else {
+    const base = defaultCfg(); const keep = { name: CFG.name, seed: CFG.seed, startYear: CFG.startYear, skin: CFG.skin, skinPreset: CFG.skinPreset, size: CFG.size, land: CFG.land, tribes: CFG.tribes, startPop: CFG.startPop };
+    Object.assign(CFG, base, keep, PRESETS[k]);
+  }
+  syncForm(); updatePreview(); toast('Vorlage: ' + (k === 'random' ? 'Zufall' : k));
+}
+function updatePreview() {
+  const m = genMap(CFG), c = $('#previewMap');
+  c.width = m.w; c.height = m.h;
+  c.getContext('2d').drawImage(renderMini(m), 0, 0);
+}
+
+// ----- Spiel starten -----
+function startGame() {
+  show('game');
+  FX = []; UI.sel = null; UI.hover = null; UI.logDirty = true; UI.speed = 1;
+  $('#worldNameTxt').innerHTML = `🌍 <b>${esc(W.cfg.name)}</b>`;
+  resize();
+  const t = W.towns.find(t => !t.dead) || W.towns[0];
+  cam.z = 2; if (t) centerOn(t.x * T + 8, t.y * T + 8);
+  buildSpeedBtns(); setTab('log');
+  UI.lastAutosave = performance.now();
+}
+function buildSpeedBtns() {
+  const labels = ['⏸', '1×', '3×', '10×', '30×', '100×'];
+  $('#speedBtns').innerHTML = labels.map((l, i) => `<button data-s="${i}" title="Tempo (Taste ${i + 1})">${l}</button>`).join(' ');
+  $('#speedBtns').querySelectorAll('button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
+  setSpeed(UI.speed);
+}
+function setSpeed(i) { UI.speed = i; $('#speedBtns').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === i)); }
+function resize() {
+  if (!VIEW) return; const r = $('#viewWrap').getBoundingClientRect();
+  VIEW.width = Math.max(100, Math.floor(r.width)); VIEW.height = Math.max(100, Math.floor(r.height));
+  const mini = $('#mini'); const mw = $('#side').clientWidth; mini.width = mw; mini.height = Math.round(mw * (W ? W.map.h / W.map.w : 0.66));
+}
+
+// ----- Seitenleiste -----
+function setTab(t) { UI.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); UI.logDirty = true; UI.selDirty = true; renderTab(true); }
+function renderTab(force) {
+  const el = $('#tabBody');
+  if (UI.tab === 'log') { if (!UI.logDirty && !force) return; UI.logDirty = false; renderLog(el); }
+  else if (UI.tab === 'stats') { if (force) delete el.dataset.ok; renderStats(el); }
+  else if (UI.tab === 'sel') { if (!UI.selDirty && !force && frameNo % 30) return; UI.selDirty = false; renderSel(el); }
+  else if (UI.tab === 'world' && force) renderWorldTab(el);
+}
+function renderLog(el) {
+  const items = W.log.slice(-250).reverse();
+  el.innerHTML = '<div class="hint" style="margin-bottom:6px">Klicke auf einen Eintrag, um hinzuspringen. ⭐ Personen, die du anpasst, werden zu Favoriten – ihr ganzes Leben erscheint hier.</div>' +
+    items.map((e, i) => `<div class="logE" data-i="${W.log.length - 1 - i}"><span class="y">${yearLabel(W.cfg.startYear + Math.floor(e.d / DAYS))}</span>${e.i} ${esc(e.t)}</div>`).join('');
+  el.querySelectorAll('.logE').forEach(d => d.onclick = () => {
+    const e = W.log[+d.dataset.i]; if (!e) return;
+    if (e.pid != null) { const p = getP(e.pid); if (p) { select({ type: 'p', id: p.id }); if (p.alive) centerOn(p.x, p.y); return; } }
+    if (e.x != null) centerOn(e.x, e.y);
+  });
+}
+function renderStats(el) {
+  if (frameNo % 20 && el.dataset.ok) return; el.dataset.ok = 1;
+  const live = W.towns.filter(t => !t.dead), pop = W.living.length, ly = W.lastYear || W.cur;
+  const powered = W.living.filter(p => p.power).length, heroes = W.living.filter(p => p.role === 'hero').length, vill = W.living.filter(p => p.role === 'villain').length;
+  const fams = new Set(); let kids = 0; for (const p of W.living) { if (!isAdult(p)) kids++; if (p.home != null) fams.add(p.home); }
+  el.innerHTML = `<canvas id="chart" width="310" height="140" style="width:100%;border:2px solid var(--line);background:#0f0c19"></canvas>
+   <div class="hint" style="margin:4px 0 10px 0"><span style="color:#6fd3ff">■ Bevölkerung</span> &nbsp; <span style="color:#ffcc4d">■ mit Superkräften</span></div>
+   <div class="kv"><span>Bevölkerung</span><b>${pop}</b></div><div class="kv"><span>davon Kinder</span><b>${kids}</b></div>
+   <div class="kv"><span>Haushalte</span><b>${fams.size}</b></div>
+   <div class="kv"><span>Superkräfte</span><b>${powered} (${pop ? Math.round(powered / pop * 100) : 0}%)</b></div>
+   <div class="kv"><span>Helden / Schurken</span><b>${heroes} / ${vill}</b></div>
+   <div class="kv"><span>Geburten letztes Jahr</span><b>${ly.births}</b></div><div class="kv"><span>Todesfälle letztes Jahr</span><b>${ly.deaths}</b></div>
+   <div class="kv"><span>Morde letztes Jahr</span><b>${ly.murders}</b></div><div class="kv"><span>Kriege gerade</span><b>${W.wars.size}</b></div>
+   <div class="kv"><span>Ältester Mensch je</span><b>${W.records.oldestName ? esc(W.records.oldestName) + ' (' + Math.floor(W.records.oldest) + ')' : '–'}</b></div>
+   <h3 style="margin-top:14px">Städte</h3>
+   ${live.sort((a, b) => b.stat.pop - a.stat.pop).map(t => `<div class="logE" data-t="${t.id}"><span style="color:${t.color}">■</span> <b>${esc(t.name)}</b> · ${t.stat.pop} Ew. · ${ERA[Math.floor(t.tech)]}${[...W.wars].some(k => k.split('-').map(Number).includes(t.id)) ? ' · ⚔️' : ''}</div>`).join('')}`;
+  el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { const t = W.towns[+d.dataset.t]; select({ type: 't', id: t.id }); centerOn(t.x * T + 8, t.y * T + 8); });
+  drawChart($('#chart'));
+}
+function drawChart(c) {
+  const g = c.getContext('2d'), w = c.width, h = c.height, S = W.stats;
+  g.fillStyle = '#0f0c19'; g.fillRect(0, 0, w, h);
+  if (S.length < 2) { g.fillStyle = '#9d93c9'; g.font = '11px monospace'; g.fillText('Daten nach dem ersten Jahr…', 10, 70); return; }
+  const max = Math.max(10, ...S.map(s => s.pop));
+  g.strokeStyle = '#2c2550'; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
+  for (const [k, col] of [['pop', '#6fd3ff'], ['pw', '#ffcc4d']]) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); S.forEach((s, i) => { const x = i / (S.length - 1) * (w - 4) + 2, y = h - 4 - s[k] / max * (h - 18); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  g.fillStyle = '#9d93c9'; g.font = '10px monospace'; g.fillText(String(max), 4, 11); g.fillText(yearLabel(S[0].y), 4, h - 6); g.textAlign = 'right'; g.fillText(yearLabel(S[S.length - 1].y), w - 4, h - 6); g.textAlign = 'left';
+}
+function personLink(id, extra = '') { const q = getP(id); if (!q) return '<span class="hint">(vergessen)</span>'; return `<span class="link" data-pid="${q.id}">${esc(q.first)} ${esc(q.last)}</span>${q.alive ? ` <span class="hint">${Math.floor(age(q))} J.</span>` : ' <span class="hint">✝</span>'}${extra}`; }
+function familyDesc(p) {
+  const partner = getP(p.partner);
+  const kids = p.kids.map(getP).filter(k => k && k.alive && !isAdult(k));
+  if (!isAdult(p)) { const ps = [...p.parents, ...(p.adopt || [])].map(getP).filter(q => q && q.alive); return ps.length === 0 ? 'Waisenkind' : ps.length === 1 ? 'lebt bei einem Elternteil' : (p.adopt ? 'adoptiert' : 'lebt bei den Eltern'); }
+  if (partner && partner.alive) return kids.length ? `Paar mit ${kids.length} ${kids.length === 1 ? 'Kind' : 'Kindern'}` : (p.kids.length ? 'Paar, Kinder sind erwachsen' : 'Paar ohne Kinder');
+  if (kids.length) return `alleinerziehend mit ${kids.length} ${kids.length === 1 ? 'Kind' : 'Kindern'}`;
+  if (p.widow) return 'verwitwet'; return 'single';
+}
+function renderSel(el) {
+  const s = UI.sel;
+  if (!s) { el.innerHTML = '<div class="hint">Klicke auf eine Person oder eine Stadt.<br><br><b>Rechtsklick</b> auf eine Person öffnet das Anpassen-Fenster (Name, Aussehen, Superkraft).</div>'; return; }
+  if (s.type === 't') {
+    const t = W.towns[s.id]; if (!t) return;
+    const L = getP(t.leader), wars = [...W.wars].map(k => k.split('-').map(Number)).filter(([a, b]) => a === t.id || b === t.id).map(([a, b]) => W.towns[a === t.id ? b : a].name);
+    el.innerHTML = `<h3 style="color:${t.color}">🏘 ${esc(t.name)}</h3>
+      <div class="kv"><span>Status</span><b>${t.dead ? (t.conquered != null ? 'erobert von ' + esc(W.towns[t.conquered].name) : 'verlassen') : 'bewohnt'}</b></div>
+      <div class="kv"><span>Einwohner</span><b>${t.stat.pop}</b></div><div class="kv"><span>Zeitalter</span><b>${ERA[Math.floor(t.tech)]} (${Math.floor((t.tech % 1) * 100)}%)</b></div>
+      <div class="kv"><span>Gegründet</span><b>${yearLabel(W.cfg.startYear + Math.floor(t.founded / DAYS))}</b></div>
+      <div class="kv"><span>Vorräte</span><b>${t.food > t.stat.pop * 2 ? 'reichlich' : t.food > t.stat.pop * 0.5 ? 'genug' : 'knapp'}</b></div>
+      <div class="kv"><span>Überfüllt</span><b>${t.over ? 'ja' : 'nein'}</b></div>
+      <div class="kv"><span>Anführer</span><b>${L ? leaderTitle(t, L) + ' ' + personLink(L.id) : '–'}</b></div>
+      <div class="kv"><span>Helden / Schurken</span><b>${t.stat.heroes.length} / ${t.stat.villains.length}</b></div>
+      <div class="kv"><span>Krieg mit</span><b>${wars.length ? wars.map(esc).join(', ') : 'niemandem'}</b></div>`;
+  } else {
+    const p = getP(s.id); if (!p) { UI.sel = null; return renderSel(el); }
+    const t = W.towns[p.town], a = Math.floor(age(p));
+    const sib = new Set(); for (const pid of p.parents) { const par = getP(pid); if (par) for (const k of par.kids) if (k !== p.id) sib.add(k); }
+    el.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><canvas id="selSpr" width="70" height="90" style="image-rendering:pixelated;background:#2f5a28;border:2px solid var(--line)"></canvas>
+       <div><h3 style="margin:0">${p.fav ? '⭐ ' : ''}${esc(p.first)} ${esc(p.last)}</h3>${p.alias ? `<div style="color:var(--acc)">„${esc(p.alias)}“</div>` : ''}
+       <div class="hint">${p.sex === 'm' ? 'Mann' : 'Frau'} · ${a} Jahre${p.alive ? '' : ' · ✝ ' + esc(p.cause || '')}</div>
+       <div style="margin-top:6px;display:flex;gap:4px"><button id="btnCust">✏ Anpassen</button><button id="btnFollow">🎥 Folgen</button></div></div></div>
+      <div style="margin-top:10px"></div>
+      <div class="kv"><span>Wohnort</span><b>${t ? esc(t.name) : '–'}</b></div>
+      <div class="kv"><span>Familie</span><b>${familyDesc(p)}</b></div>
+      ${p.power ? `<div class="kv"><span>Superkraft</span><b style="color:${POWERS[p.power].c}">${POWERS[p.power].n} (Stufe ${p.plevel})</b></div>` : ''}
+      ${p.role ? `<div class="kv"><span>Rolle</span><b>${p.role === 'hero' ? '🦸 Held(in)' : '🦹 Schurk(in)'}</b></div>` : ''}
+      <div class="kv"><span>Charakter</span><b>${p.kind > 0.7 ? 'gütig' : p.kind < 0.3 ? 'kaltherzig' : 'normal'}, ${p.agg > 0.7 ? 'aggressiv' : p.agg < 0.3 ? 'friedlich' : 'ausgeglichen'}</b></div>
+      ${p.kills ? `<div class="kv"><span>Getötet</span><b>${p.kills}</b></div>` : ''}
+      ${t && t.leader === p.id ? `<div class="kv"><span>Amt</span><b>👑 ${leaderTitle(t, p)}</b></div>` : ''}
+      <h3 style="margin-top:12px">Familie</h3>
+      <div class="kv"><span>Partner(in)</span><b>${p.partner != null ? personLink(p.partner) : (p.widow != null ? 'verwitwet von ' + personLink(p.widow) : '–')}</b></div>
+      <div class="kv"><span>Eltern</span><b>${p.parents.length ? p.parents.map(id => personLink(id)).join(', ') : '–'}</b></div>
+      ${p.adopt ? `<div class="kv"><span>Adoptiveltern</span><b>${p.adopt.map(id => personLink(id)).join(', ')}</b></div>` : ''}
+      <div class="kv"><span>Geschwister</span><b>${sib.size ? [...sib].slice(0, 8).map(id => personLink(id)).join(', ') : '–'}</b></div>
+      <div style="padding:4px 0"><span class="hint">Kinder:</span><br>${p.kids.length ? p.kids.map(id => '• ' + personLink(id)).join('<br>') : '<span class="hint">keine</span>'}</div>`;
+    const sc = $('#selSpr').getContext('2d'); sc.imageSmoothingEnabled = false; const spr = personSprite(p.app, 0, !isAdult(p) ? 0 : isElder(p) ? 2 : 1);
+    sc.drawImage(spr, 35 - spr.width * 2, 86 - spr.height * 4, spr.width * 4, spr.height * 4);
+    $('#btnCust').onclick = () => openCustomize(p);
+    $('#btnFollow').onclick = () => { UI.follow = UI.follow === p.id ? null : p.id; toast(UI.follow ? `🎥 Kamera folgt ${p.first}` : 'Kamera frei'); };
+  }
+  el.querySelectorAll('[data-pid]').forEach(l => l.onclick = () => { const q = getP(+l.dataset.pid); if (q) { select({ type: 'p', id: q.id }); if (q.alive) centerOn(q.x, q.y); } });
+}
+function renderWorldTab(el) {
+  const c = W.cfg;
+  el.innerHTML = `<h3>⚙ Weltgesetze</h3><div class="hint" style="margin-bottom:8px">Als Gott darfst du die Regeln jederzeit ändern. Die Welt reagiert ab sofort darauf.</div>
+    ${SETTINGS.filter(s => s.live).map(s => settingRow(s, 'w_')).join('').replace(/grid-template-columns:210px/g, '')}
+    <h3 style="margin-top:12px">Über diese Welt</h3>
+    <div class="kv"><span>Seed</span><b>${esc(c.seed)}</b></div><div class="kv"><span>Startjahr</span><b>${yearLabel(c.startYear)}</b></div>
+    <div class="kv"><span>Start-Zeitalter</span><b>${ERA[c.startTech]}</b></div><div class="kv"><span>Größe</span><b>${W.map.w}×${W.map.h}</b></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button id="btnExport">⬇ Als Datei speichern</button></div>`;
+  el.querySelectorAll('.row').forEach(r => r.style.gridTemplateColumns = '1fr 110px 52px');
+  syncRows(el, c, 'w_');
+  bindSettingRows(el, c, 'w_');
+  $('#btnExport').onclick = () => downloadText(serialize(), `${c.name}_${yearLabel(year())}.json`);
+}
+function select(s) { UI.sel = s; UI.selDirty = true; if (UI.tab !== 'sel') setTab('sel'); else renderTab(true); }
+
+// ----- Anpassen-Dialog (Rechtsklick) -----
+function openCustomize(p) {
+  const prevSpeed = UI.speed; setSpeed(0);
+  const a = Object.assign({}, p.app);
+  const st = !isAdult(p) ? 0 : isElder(p) ? 2 : 1;
+  const box = $('#dlgBox');
+  const sw = (arr, sel, name) => `<div class="swatches">${arr.map((c, i) => `<span class="sw ${i === sel ? 'sel' : ''}" data-${name}="${i}" style="background:${c}" title="${name === 'skin' ? SKIN_NAMES[i] : HAIR_NAMES[i]}"></span>`).join('')}</div>`;
+  box.innerHTML = `<h2>✏ ${esc(p.first)} ${esc(p.last)} anpassen</h2><div class="hint" style="margin-bottom:10px">Angepasste Personen werden ⭐ Favoriten: Alles, was ihnen passiert, erscheint in der Chronik.</div>
+   <div class="custGrid"><div><canvas id="custPrev" width="150" height="200"></canvas></div><div>
+    <div class="f" style="display:flex;gap:6px"><div style="flex:1"><label>Vorname</label><input id="cuFirst" style="width:100%" value="${esc(p.first)}"></div><div style="flex:1"><label>Nachname</label><input id="cuLast" style="width:100%" value="${esc(p.last)}"></div></div>
+    <div class="f"><label>Spitzname / Heldenname</label><input id="cuAlias" style="width:100%" value="${esc(p.alias || '')}" placeholder="z. B. Sturmfalke"></div>
+    <div class="f"><label>Hautfarbe</label>${sw(SKIN, a.skin, 'skin')}</div>
+    <div class="f"><label>Haarfarbe</label>${sw(HAIR, a.hair, 'hair')}</div>
+    <div class="f" style="display:flex;gap:8px;flex-wrap:wrap"><div><label>Frisur</label><select id="cuStyle">${STYLES.map(s => `<option value="${s}" ${s === a.style ? 'selected' : ''}>${STYLE_NAMES[s]}</option>`).join('')}</select></div>
+      <div><label>Oberteil</label><input type="color" id="cuShirt" value="${a.shirt}"></div><div><label>Hose</label><input type="color" id="cuPants" value="${a.pants}"></div>
+      <div><label>Umhang</label><input type="color" id="cuCape" value="${a.cape || '#d62828'}"></div></div>
+    <div class="f" style="display:flex;gap:14px;flex-wrap:wrap">
+      <label><input type="checkbox" id="cuCapeOn" ${a.cape ? 'checked' : ''}> Umhang</label><label><input type="checkbox" id="cuDress" ${a.dress ? 'checked' : ''}> Kleid</label><label><input type="checkbox" id="cuBeard" ${a.beard ? 'checked' : ''}> Bart</label></div>
+    <div class="f" style="display:flex;gap:8px;flex-wrap:wrap"><div><label>Superkraft</label><select id="cuPower"><option value="">keine</option>${POWER_KEYS.map(k => `<option value="${k}" ${k === p.power ? 'selected' : ''}>${POWERS[k].n}</option>`).join('')}</select></div>
+      <div><label>Stärke (1–10)</label><input type="number" id="cuLevel" min="1" max="10" value="${p.plevel || 5}" style="width:70px"></div>
+      <div><label>Rolle</label><select id="cuRole"><option value="">Normalbürger</option><option value="hero" ${p.role === 'hero' ? 'selected' : ''}>Held(in)</option><option value="villain" ${p.role === 'villain' ? 'selected' : ''}>Schurk(in)</option></select></div></div>
+    <div class="f"><label><input type="checkbox" id="cuFav" ${p.fav || true ? 'checked' : ''}> ⭐ Favorit (Leben in der Chronik verfolgen)</label></div>
+   </div></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="cuCancel">Abbrechen</button><button id="cuOk" class="on">✔ Übernehmen</button></div>`;
+  $('#dlg').classList.add('show');
+  const prev = () => {
+    a.style = $('#cuStyle').value; a.shirt = $('#cuShirt').value; a.pants = $('#cuPants').value;
+    a.cape = $('#cuCapeOn').checked ? $('#cuCape').value : null; a.dress = $('#cuDress').checked; a.beard = $('#cuBeard').checked;
+    const g = $('#custPrev').getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#3a6b30'; g.fillRect(0, 0, 150, 200);
+    for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#457d39' : '#335f2a'; g.fillRect((i * 37) % 150, (i * 53) % 200, 6, 6); }
+    const spr = personSprite(a, Math.floor(Date.now() / 300) % 3, st), sc = 7;
+    g.drawImage(spr, 75 - spr.width * sc / 2, 190 - spr.height * sc, spr.width * sc, spr.height * sc);
+  };
+  box.querySelectorAll('[data-skin]').forEach(s => s.onclick = () => { a.skin = +s.dataset.skin; box.querySelectorAll('[data-skin]').forEach(x => x.classList.toggle('sel', x === s)); prev(); });
+  box.querySelectorAll('[data-hair]').forEach(s => s.onclick = () => { a.hair = +s.dataset.hair; box.querySelectorAll('[data-hair]').forEach(x => x.classList.toggle('sel', x === s)); prev(); });
+  box.querySelectorAll('input,select').forEach(i => i.addEventListener('input', prev));
+  const anim = setInterval(prev, 300); prev();
+  const close = () => { clearInterval(anim); $('#dlg').classList.remove('show'); setSpeed(prevSpeed); };
+  $('#cuCancel').onclick = close;
+  $('#cuOk').onclick = () => {
+    p.first = $('#cuFirst').value.trim() || p.first; p.last = $('#cuLast').value.trim() || p.last;
+    p.alias = $('#cuAlias').value.trim() || null;
+    p.app = Object.assign({}, a);
+    const pw = $('#cuPower').value || null;
+    if (pw !== p.power) { p.power = pw; if (pw === 'heal' && isFinite(p.L)) p.L *= 1.3; }
+    p.plevel = p.power ? clamp(parseInt($('#cuLevel').value) || 5, 1, 10) : 0;
+    p.role = $('#cuRole').value || null; p.roleDone = true;
+    if (p.role && !p.app.cape && !$('#cuCapeOn').checked) { /* Rolle ohne Umhang erlaubt */ }
+    if (p.role && !p.alias && p.power) p.alias = genAlias(p);
+    p.fav = $('#cuFav').checked;
+    log('✨', `Ein Gott berührt das Schicksal von ${nameAlias(p)}.`, { pid: p.id });
+    close(); UI.selDirty = true; select({ type: 'p', id: p.id });
+  };
+}
+
+// ----- Eingabe -----
+function screenToWorld(sx, sy) { return { x: sx / cam.z + cam.x, y: sy / cam.z + cam.y }; }
+function personAt(wx, wy) {
+  let best = null, bd = 1e9;
+  for (const p of W.living) {
+    if (!p.alive) continue; const st = !isAdult(p) ? 0 : 1; const h = st ? 20 : 15;
+    const fly = p.power === 'flight' && p.walking ? 7 : 0;
+    if (wx < p.x - 7 || wx > p.x + 7 || wy < p.y - h - fly || wy > p.y + 2) continue;
+    const d = Math.abs(wx - p.x) + Math.abs(wy - (p.y - h / 2)); if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+function townAt(wx, wy) { for (const t of W.towns) if (!t.dead && Math.abs(wx - (t.x * T + 8)) < 12 && wy > t.y * T - 14 && wy < t.y * T + 18) return t; return null; }
+function setupInput() {
+  VIEW = $('#view'); VCTX = VIEW.getContext('2d');
+  let drag = null;
+  VIEW.addEventListener('mousedown', e => { if (e.button !== 0) return; drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; VIEW.style.cursor = 'grabbing'; });
+  window.addEventListener('mousemove', e => {
+    if (!W || !$('#game').classList.contains('show')) return;
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; UI.follow = null; } }
+    const r = VIEW.getBoundingClientRect();
+    if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) { const w = screenToWorld(e.clientX - r.left, e.clientY - r.top); UI.hover = personAt(w.x, w.y); } else UI.hover = null;
+  });
+  window.addEventListener('mouseup', e => {
+    if (!drag) return; const d = drag; drag = null; VIEW.style.cursor = 'grab';
+    if (d.moved || e.button !== 0) return;
+    const r = VIEW.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+    const p = personAt(w.x, w.y); if (p) { select({ type: 'p', id: p.id }); return; }
+    const t = townAt(w.x, w.y); if (t) select({ type: 't', id: t.id });
+  });
+  VIEW.addEventListener('contextmenu', e => {
+    e.preventDefault(); const r = VIEW.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+    const p = personAt(w.x, w.y); if (p) { select({ type: 'p', id: p.id }); openCustomize(p); }
+  });
+  VIEW.addEventListener('wheel', e => {
+    e.preventDefault(); const r = VIEW.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const before = screenToWorld(mx, my); const nz = clamp(cam.z + (e.deltaY < 0 ? 1 : -1), 1, 5); if (nz === cam.z) return;
+    cam.z = nz; cam.x = before.x - mx / cam.z; cam.y = before.y - my / cam.z; clampCam();
+  }, { passive: false });
+  $('#mini').addEventListener('click', e => { const r = e.target.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * W.map.w * T, (e.clientY - r.top) / r.height * W.map.h * T); UI.follow = null; });
+  window.addEventListener('keydown', e => {
+    if (!W || !$('#game').classList.contains('show') || $('#dlg').classList.contains('show') || e.target.tagName === 'INPUT') return;
+    const step = 40 / cam.z;
+    if (e.key === ' ') { e.preventDefault(); setSpeed(UI.speed === 0 ? (UI.prevSpeed || 1) : (UI.prevSpeed = UI.speed, 0)); }
+    else if (e.key >= '1' && e.key <= '6') setSpeed(+e.key - 1);
+    else if (['ArrowLeft', 'a', 'A'].includes(e.key)) { cam.x -= step; UI.follow = null; }
+    else if (['ArrowRight', 'd', 'D'].includes(e.key)) { cam.x += step; UI.follow = null; }
+    else if (['ArrowUp', 'w', 'W'].includes(e.key)) { cam.y -= step; UI.follow = null; }
+    else if (['ArrowDown', 's', 'S'].includes(e.key)) { cam.y += step; UI.follow = null; }
+    else if (e.key === '+') { const c = screenToWorld(VIEW.width / 2, VIEW.height / 2); cam.z = clamp(cam.z + 1, 1, 5); centerOn(c.x, c.y); }
+    else if (e.key === '-') { const c = screenToWorld(VIEW.width / 2, VIEW.height / 2); cam.z = clamp(cam.z - 1, 1, 5); centerOn(c.x, c.y); }
+  });
+  window.addEventListener('resize', () => { if (W) resize(); });
+  window.addEventListener('beforeunload', () => { if (W && $('#game').classList.contains('show')) saveWorld(true); });
+}
+
+// ----- Hauptschleife -----
+function loop() {
+  frameNo++;
+  if (W && $('#game').classList.contains('show')) {
+    const n = SPEEDS[UI.speed];
+    const t0 = performance.now();
+    for (let i = 0; i < n; i++) { tick(); if (performance.now() - t0 > 28) break; }
+    if (UI.follow) { const p = getP(UI.follow); if (p && p.alive) centerOn(p.x, p.y); else UI.follow = null; }
+    render();
+    if (frameNo % 6 === 0) renderMinimap();
+    if (frameNo % 10 === 0) {
+      const y = year(), live = W.towns.filter(t => !t.dead).length;
+      $('#yearTxt').textContent = yearLabel(y); $('#seasonTxt').textContent = SEASON[Math.floor((W.day % DAYS) / 90)];
+      $('#popTxt').textContent = W.living.length; $('#townTxt').textContent = live;
+      $('#powTxt').textContent = W.living.filter(p => p.power).length; $('#warTxt').textContent = W.wars.size;
+      renderTab(false);
+    }
+    if (performance.now() - UI.lastAutosave > 180000) saveWorld(true);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ----- Start -----
+function init() {
+  drawLogo(); renderMenu(); setupInput();
+  $('#btnNew').onclick = () => { buildCreateForm(); show('create'); };
+  $('#btnBack').onclick = () => { show('menu'); renderMenu(); };
+  $('#btnSeed').onclick = () => { CFG.seed = String(Math.floor(Math.random() * 1e9)); syncForm(); updatePreview(); };
+  $('#btnCreate').onclick = () => { CFG.name = CFG.name.trim() || randomWorldName(); newWorld(JSON.parse(JSON.stringify(CFG))); startGame(); saveWorld(true); };
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => loadWorld(JSON.parse(t))).catch(err => alert('Fehler: ' + err.message)); e.target.value = ''; };
+  $('#btnSave').onclick = () => saveWorld(false);
+  $('#btnMenu').onclick = () => { saveWorld(true); show('menu'); renderMenu(); };
+  $('#btnNames').onclick = () => { UI.names = !UI.names; $('#btnNames').classList.toggle('on', UI.names); };
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>
