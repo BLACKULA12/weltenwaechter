@@ -623,6 +623,8 @@ function initPopulation() {
   for (const p of W.living) { const pos = homePos(p); p.x = pos.x + r.range(-12, 12); p.y = pos.y + r.range(-4, 10); }
 }
 
+// Pionierzeit: solange die Welt klein ist, finden Menschen schneller zueinander und bekommen mehr Kinder
+function pioneer() { const n = W.living.length; return n < 60 ? 2.2 : n < 200 ? 1.7 : n < 500 ? 1.25 : 1; }
 function related(a, b) {
   if (a.parents.includes(b.id) || b.parents.includes(a.id)) return true;
   for (const x of a.parents) if (b.parents.includes(x)) return true;
@@ -644,7 +646,7 @@ function marry(a, b, silent) {
   const f = W.cfg.fertility / 50;
   const w = [0.07, 0.13, 0.33, 0.25, 0.13, 0.09].map((v, i) => v * Math.pow(Math.max(f, 0.05), i === 0 ? -0.8 : (i - 1) * 0.6));
   if (W.cfg.fertility <= 0) { w.fill(0); w[0] = 1; }
-  a.wantKids = b.wantKids = W.rng.wpick(w);
+  a.wantKids = b.wantKids = W.rng.wpick(w) + (W.cfg.fertility > 0 && W.living.length < 300 ? W.rng.int(1, 3) : 0); // junge Welten wachsen schneller
   if (b.town !== a.town) { b.town = a.town; }
   let home = ownHouseFor(a); if (home == null) home = ownHouseFor(b);
   if (home == null) home = buildHouse(W.towns[a.town]);
@@ -707,7 +709,7 @@ function monthly(p) {
   if (!partner || !partner.alive) {
     if (partner && !partner.alive) p.partner = null;
     const young = a < Math.min(p.L, 120) * 0.62;
-    if (r.chance(young ? 0.12 : 0.015)) findPartner(p, t);
+    if (r.chance((young ? 0.12 : 0.015) * pioneer())) findPartner(p, t);
   } else {
     if (p.sex === 'f' && partner.sex === 'm') tryBirth(p, partner, a, t);
     if (p.sex === partner.sex && p.id < partner.id) tryAdopt(p, partner, t);
@@ -802,7 +804,7 @@ function tryBirth(mom, dad, a, t) {
   const shared = mom.kids.filter(id => dad.kids.includes(id)).length;
   if (shared >= mom.wantKids) return;
   if (W.living.length >= c.maxPop) return;
-  let pb = 0.07 * (c.fertility / 50) * W.fate.kids; if (t.over) pb *= 0.3;
+  let pb = 0.07 * (c.fertility / 50) * W.fate.kids * pioneer(); if (t.over) pb *= 0.3;
   if (!W.rng.chance(pb)) return;
   const kid = makePerson({ town: mom.town, age: 0, parents: [mom, dad] });
   mom.lastBirth = W.day; W.cur.births++;
@@ -1027,8 +1029,8 @@ function yearly() {
   if ([100, 250, 500, 1000, 2500, 5000, 10000, 20000, 30000, 40000, 50000, 75000, 100000].includes(yrs)) log('⏳', `${yrs.toLocaleString('de-DE')} Jahre sind seit dem Erwachen der Welt vergangen.`);
   if (W.day >= W.fate.until) rollFate();
   // Wanderer: In kleinen Welten kommen ab und zu Fremde aus fernen Ländern – sonst gäbe es nach Adam & Eva nur Geschwister
-  if (pop > 0 && pop < 40 && W.rng.chance(pop < 12 ? 0.25 : 0.08)) {
-    const n = 1;
+  if (pop > 0 && pop < 150 && W.rng.chance(pop < 12 ? 0.6 : pop < 40 ? 0.4 : pop < 80 ? 0.2 : 0.08)) {
+    const n = pop < 40 ? W.rng.int(1, 3) : 1;
     for (let i = 0; i < n; i++) { const p = spawnHuman({}); if (p) log('🚶', `${fullName(p)} kommt als Fremde${p.sex === 'm' ? 'r' : ''} aus der Wildnis nach ${W.towns[p.town].name}.`, { pid: p.id }); }
   }
   // Rückschläge: Wissen kann verloren gehen (dunkles Zeitalter)

@@ -1,7 +1,7 @@
 // Weltenwächter – Offline-Speicher: Das Spiel läuft nach dem ersten Öffnen auch ohne Internet.
 // Bei jedem Update wird CACHE hochgezählt; der Launcher lädt dann alles neu. Spielstände liegen
 // im localStorage und werden dabei NIE gelöscht.
-const CACHE = 'weltenwaechter-v4';
+const CACHE = 'weltenwaechter-v5';
 const FILES = ['./', './index.html', './game.html', './version.json', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',
   './js/powers.js', './js/world.js', './js/art.js', './js/combat.js', './js/chat.js', './js/events.js', './js/music.js'];
 
