@@ -1,51 +1,65 @@
 # 🌍 Weltenwächter – Gott-Simulation
 
-Ein Pixel-Art-Simulationsspiel, in dem du **Gott** bist: Du erschaffst eine Welt, legst ihre Gesetze fest und schaust dann zu, wie die Menschen leben, lieben, Familien gründen, Städte bauen, Kriege führen und Geschichte schreiben – vom Startjahr bis in die Unendlichkeit.
+Ein Pixel-Art-Simulationsspiel, in dem du **Gott** bist: Du erschaffst eine Welt, stellst die **Chancen** ein – und schaust zu, wie die Menschen leben, lieben, glauben, Städte bauen, Kriege führen und sich von der Steinzeit bis zur **Transzendenz** entwickeln. Die Zeit läuft endlos – bis ins Jahr 50.000 und weiter.
 
-## ▶ So startest du das Spiel
+## 📱 Auf dem iPhone installieren
 
-1. Lade die Datei **`index.html`** herunter (oder das ganze Repository als ZIP).
-2. **Doppelklick** auf `index.html` → das Spiel öffnet sich im Browser (Chrome, Edge oder Firefox).
-3. Kein Installieren, kein Internet nötig.
+1. Die Spiel-Adresse (GitHub Pages) in **Safari** öffnen.
+2. Unten auf den **Teilen-Knopf ⬆** tippen → **„Zum Home-Bildschirm“**.
+3. Fertig – Weltenwächter liegt jetzt als App auf dem Home-Bildschirm und läuft auch ohne Internet.
 
-## 🛠 Was du beim Erschaffen einstellen kannst
+Steuerung am iPhone: Wischen = Karte bewegen · Zwei Finger = Zoomen · Tippen = Person/Stadt ansehen · Lange drücken = Anpassen · 💬 = mit der Person sprechen
 
-| Bereich | Einstellungen |
-|---|---|
-| Landkarte | Größe, Landmasse (Inseln ↔ Kontinent), Anzahl Start-Stämme, Start-Bevölkerung, Seed |
-| Zeit | **Startjahr** (auch negativ), Start-Zeitalter (Steinzeit → Zukunft), Fortschritts-Tempo |
-| Leben & Familie | Lebenserwartung (20–1000 Jahre) oder **unsterblich**, Kinderwunsch, gleichgeschlechtliche Paare, Trennungen |
-| Gesellschaft | **Gesetze** (0 = Welt ohne Gesetze), Aggressivität |
-| Superkräfte | **Anteil mit Superkräften** (z. B. 50 %), Vererbung an Kinder |
-| Natur | Nahrung & Rohstoffe, Katastrophen |
-| Bevölkerung | Verteilung der **Hautfarben** (gemischt, überwiegend hell, überwiegend dunkel, eigene) |
+## 💻 Am PC
 
-Vorlagen: Wie die Erde · Superhelden-Welt · Ohne Gesetze · Unsterbliche · Kurzes Leben · Utopie · Postapokalypse · Chaos pur · Zufällig
+Doppelklick auf `index.html` – fertig. (Oder die GitHub-Pages-Adresse im Browser öffnen.)
 
-## 👀 Was in der Welt passiert
+## 🎲 Du stellst Chancen ein – nicht Anteile
 
-- **Familien:** Paare finden sich, bekommen Kinder (oder auch nicht), trennen sich, werden verwitwet. Es gibt Alleinerziehende, Waisen und Adoptionen.
-- **Superkräfte:** Feuer, Eis, Blitz, Fliegen, Superstärke, Heilung, Teleportation, Unsichtbarkeit, Telekinese, Unverwundbarkeit. Manche werden **Helden** (mit Umhang), manche **Schurken**.
-- **Städte** wachsen, gründen neue Siedlungen, haben Anführer (Häuptling, König, Präsident, Kriegsherr…) und entwickeln sich durch die Zeitalter – die Häuser verändern ihr Aussehen.
-- **Kriege, Morde, Eroberungen** – je nach Gesetzen und Aggressivität.
-- **Katastrophen:** Seuchen, Erdbeben, Fluten, Meteoriten, Dürren.
-- Jahreszeiten, Boote auf dem Wasser, Gräber, Krater.
+Alle Regler sind **Wahrscheinlichkeiten** („nie“, „selten“, „manchmal“, „oft“, „sehr oft“) – nicht feste Prozentzahlen. Wie oft etwas wirklich passiert, entscheidet das **Schicksal**: Alle paar Jahrzehnte würfelt die Welt neu, ob eine Epoche friedlich, kriegerisch, fromm, zweifelnd oder erfinderisch wird.
 
-## 🎮 Steuerung
+- **Lebenserwartung:** Du wählst den Durchschnitt – wann genau jemand stirbt, ist Zufall.
+- **Katastrophen & Kriege:** Du stellst die Chance ein. Ob und wann es Seuchen, Fluten, Meteoriten oder sogar **Weltkatastrophen** (Weltseuche, Eiszeit, Riesenmeteor, Supervulkan, Weltkrieg) gibt, entscheidet niemand.
+- Superkräfte, Liebe, Trennungen, Kinder, Glaube – alles nur Chancen.
+
+## 🚀 Zeitalter
+
+Steinzeit → Mittelalter → Industriezeit → Moderne → Zukunft → Raumfahrt-Zeitalter → Sternenzeitalter → Kosmische Ära → Transzendenz
+
+Spätere Zeitalter brauchen immer länger. Wissen verbreitet sich durch Handel, kann aber in dunklen Zeiten auch verloren gehen. Häuser, Kleidung, Anführer-Titel und Berufe ändern sich mit jedem Zeitalter. Mit **⏭ 100 J.** und den Tempos **500×/2000×** springst du schnell durch die Jahrtausende.
+
+## 💬 Mit Menschen sprechen – Glaube & Propheten
+
+Tippe auf eine Person → **💬 Sprechen**. Du redest als Gott (deinen Götternamen wählst du beim Erschaffen). Frag zum Beispiel:
+
+- „Glaubst du an mich?“ – Gläubige, Zweifler und Ungläubige antworten ganz unterschiedlich. Manche verehren alte Götter wie die Sonne oder die Ahnen, in modernen Zeiten glauben manche nur an die Wissenschaft.
+- „Ich zeige dir ein Wunder!“ – ein Licht erscheint, alle in der Nähe sehen es.
+- „Ich segne dich“, „Wie geht es dir?“, „Erzähl von deiner Familie“, „Wovor hast du Angst?“ …
+- **„Sei mein Prophet!“** – wer stark genug glaubt, wird dein Bote (weißes Gewand, Heiligenschein), predigt in seiner Stadt, wandert in andere Städte und verbreitet den Glauben an dich. In ungläubigen, gesetzlosen Städten kann es gefährlich für ihn werden.
+
+Manchmal haben Menschen auch von selbst Visionen, oder ein Prophet steht ganz ohne dich auf.
+
+## 👀 Was sonst in der Welt passiert
+
+- **Familien:** Paare, Kinder, Trennungen, Witwen, Alleinerziehende, Waisen, Adoptionen.
+- **Superkräfte:** Feuer, Eis, Blitz, Fliegen, Superstärke, Heilung, Teleportation, Unsichtbarkeit, Telekinese, Unverwundbarkeit – mit **Helden** und **Schurken**.
+- **Städte** wachsen, gründen Siedlungen, haben Anführer, führen Kriege und erobern einander.
+- Detaillierte Pixel-Figuren mit Augenbrauen, Wangen, Gürteln, Kragen und Kleidung passend zum Zeitalter.
+
+## 🎮 Steuerung am PC
 
 | Aktion | Steuerung |
 |---|---|
 | Karte bewegen | Ziehen mit der Maus oder WASD / Pfeiltasten |
 | Zoomen | Mausrad oder + / − |
 | Person oder Stadt ansehen | Linksklick |
-| **Name & Aussehen ändern** | **Rechtsklick auf eine Person** |
+| Name & Aussehen ändern | Rechtsklick auf eine Person |
+| Mit einer Person sprechen | Person anklicken → 💬 Sprechen |
 | Pause | Leertaste |
-| Tempo | Tasten 1–6 (Pause, 1×, 3×, 10×, 30×, 100×) |
-
-Angepasste Personen werden ⭐ **Favoriten** – ihr ganzes Leben erscheint in der Chronik. Im Tab **⚙ Welt** kannst du die Weltgesetze auch während des Spiels ändern.
+| Tempo | Tasten 1–8 (Pause, 1×, 3×, 10×, 30×, 100×, 500×, 2000×) |
 
 ## 💾 Speichern
 
 - 💾-Knopf oben links; außerdem speichert das Spiel alle 3 Minuten automatisch.
-- Im Hauptmenü siehst du alle Welten und kannst sie fortsetzen.
-- Mit ⬇ kannst du eine Welt als `.json`-Datei sichern und später über „Welt-Datei importieren“ wieder laden (z. B. auf einem anderen PC).
+- Im Hauptmenü siehst du alle Welten und kannst sie fortsetzen. Alte Spielstände funktionieren weiter.
+- Mit ⬇ kannst du eine Welt als `.json`-Datei sichern und später wieder laden (z. B. vom PC aufs iPhone).
