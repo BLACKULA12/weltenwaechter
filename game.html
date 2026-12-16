@@ -77,6 +77,14 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
 #dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
 #dlg.show{display:flex}
 #dlgBox{background:var(--panel);border:3px solid var(--acc);padding:18px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 0 #000}
+#askBox{position:fixed;inset:0;background:#000b;display:none;align-items:center;justify-content:center;z-index:40}#askBox.show{display:flex}
+.askCard{background:var(--panel);border:3px solid var(--acc);padding:18px;width:min(420px,92vw);max-height:86vh;overflow:auto;box-shadow:0 8px 0 #000;text-align:center}
+.askTxt{font-size:15px;line-height:1.5;margin-bottom:14px}.askBtns{display:flex;gap:10px;justify-content:center}.askBtns button{flex:1;padding:12px;font-size:15px}
+.askList{display:flex;flex-direction:column;gap:6px}.askList button{padding:10px;text-align:left}
+button.danger{background:#7a1f2b;border-color:#ff6b6b;color:#fff}
+#godBar{position:absolute;left:0;right:0;bottom:0;display:none;gap:4px;padding:6px;background:#0d0a18e6;border-top:2px solid var(--line);overflow-x:auto;align-items:center;z-index:6}
+#godBar button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:20px;padding:4px 6px}#godBar small{font-size:9px;margin-top:2px;white-space:nowrap}
+#godBar span{flex:1;font-size:13px}
 .custGrid{display:grid;grid-template-columns:160px 1fr;gap:16px}
 #custPrev{width:150px;height:200px;image-rendering:pixelated;background:#3a6b30;border:2px solid var(--line)}
 .f{margin:6px 0}.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
@@ -127,6 +135,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
   <div style="margin:10px 0 30px 0;display:flex;gap:8px">
     <button onclick="location.href='index.html'">🚀 Zum Launcher</button>
     <button id="btnImport">📂 Welt-Datei importieren</button>
+    <button id="btnLang" onclick="toggleLang()">🌐</button>
     <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
   </div>
   <div class="hint" style="max-width:640px;text-align:center;margin-bottom:30px">
@@ -179,6 +188,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
     <span class="sep"></span>
     <button id="btnNames" title="Namen anzeigen">🏷</button>
     <button id="btnMusic" title="Musik an/aus">🔊</button>
+    <button id="btnGod" title="Gottes-Werkzeuge">🪄</button>
   </div>
   <div id="main">
     <div id="viewWrap"><canvas id="view"></canvas><div id="toast"></div></div>
@@ -197,6 +207,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
 
 <div id="dlg"><div id="dlgBox"></div></div>
 
+<script src="js/i18n.js"></script>
 <script src="js/powers.js"></script>
 <script src="js/world.js"></script>
 <script src="js/art.js"></script>
@@ -204,6 +215,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
 <script src="js/chat.js"></script>
 <script src="js/events.js"></script>
 <script src="js/music.js"></script>
+<script src="js/god.js"></script>
 <script>
 "use strict";
 /* =====================================================================
@@ -299,6 +311,7 @@ const LEADER = [['Häuptling', 'Häuptlingin'], ['König', 'Königin'], ['Fürst
 // ---------- Welt-Einstellungen ----------
 const SETTINGS = [
   { g: 'Landkarte', k: 'size', label: 'Größe der Welt', type: 'select', opts: [['klein', 'Klein'], ['mittel', 'Mittel'], ['gross', 'Groß'], ['riesig', 'Riesig']], def: 'gross', map: true },
+  { g: 'Landkarte', k: 'shape', label: 'Form der Welt', type: 'select', opts: [['kontinente', 'Kontinente'], ['pangaea', 'Ein Riesenkontinent'], ['zwei', 'Zwei Kontinente'], ['inseln', 'Inselwelt'], ['ring', 'Ringwelt mit Innenmeer'], ['flach', 'Flachland (kaum Berge)']], def: 'kontinente', map: true },
   { g: 'Landkarte', k: 'land', label: 'Landmasse', desc: 'wenig = Inselwelt, viel = Kontinent', min: 0, max: 100, def: 50, map: true },
   { g: 'Landkarte', k: 'tribes', label: 'Start-Siedlungen', desc: 'Wie viele Orte es am Anfang gibt', min: 1, max: 8, def: 1 },
   { g: 'Landkarte', k: 'startPop', label: 'Erste Menschen', desc: '1 oder 2 = wie Adam & Eva. Die ersten 6 kannst du unten gestalten', min: 1, max: 200, def: 2, step: 1 },
@@ -333,10 +346,20 @@ const PRESETS = {
   '🙏 Welt der Gläubigen': { faith: 95, law: 70, aggression: 20, progress: 2 },
   '🚀 Bis in die Zukunft': { progress: 8, disasters: 15, aggression: 25, lifespan: 90 },
   '☢️ Postapokalypse': { resources: 50, disasters: 80, law: 10, aggression: 65, startTech: 3, progress: 1 },
-  '🔥 Chaos pur': { powerPct: 85, inherit: 80, law: 0, aggression: 95, disasters: 70 }
+  '🔥 Chaos pur': { powerPct: 85, inherit: 80, law: 0, aggression: 95, disasters: 70 },
+  '🌀 Anime-Welt': { powerPct: 60, inherit: 70, aggression: 60, events: 90, law: 50, shape: 'kontinente' },
+  '🩸 Blutige Welt': { law: 0, aggression: 100, disasters: 45, events: 100, powerPct: 25, divorce: 40 },
+  '⚔️ Ewiger Krieg': { aggression: 100, law: 20, fertility: 80, powerPct: 10 },
+  '🏝️ Inselreich': { shape: 'inseln', land: 45 },
+  '🌍 Pangäa': { shape: 'pangaea', land: 55 },
+  '🌗 Zwei Kontinente': { shape: 'zwei', aggression: 55 },
+  '💍 Ringwelt': { shape: 'ring' },
+  '🌾 Flaches Paradies': { shape: 'flach', fertility: 75, law: 85, aggression: 10, disasters: 5 },
+  '❄️ Eiszeit': { lifespan: 55, disasters: 55, fertility: 70, land: 60 },
+  '👑 Königreiche': { tribes: 6, aggression: 55, law: 60, startPop: 30, startTech: 1 }
 };
 function defaultCfg() {
-  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt', godName: 'World Watcher', mapV: 3 };
+  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt', godName: 'World Watcher', mapV: 4 };
   for (const s of SETTINGS) c[s.k] = s.def;
   c.founders = [defaultFounder(0, 'Adam'), defaultFounder(1, 'Eva')];
   return c;
@@ -435,6 +458,8 @@ function fateWord() {
 }
 function godName() { return W.cfg.godName || 'World Watcher'; }
 function prepareWorldGfx() {
+  W.edits = W.edits || {}; // von Menschen oder dir veränderte Kacheln (abgetragene Berge usw.)
+  for (const k in W.edits) { W.map.tiles[+k] = W.edits[k]; if (W.map.elev && W.edits[k] >= 2 && W.edits[k] !== 6 && W.edits[k] !== 7) W.map.elev[+k] = Math.min(W.map.elev[+k], 0.6); }
   W.map.canvas = renderMap(W.map);
   W.map.mini = renderMini(W.map);
 }
@@ -544,6 +569,7 @@ function makePerson(o) {
     home: null, town: t ? t.id : 0, x: 0, y: 0, tx: null, ty: null, wait: r.int(0, 120), state: 'idle', alive: true, died: null, cause: null,
     fav: false, kills: 0, L, lastBirth: -99999, step: 0, flip: false, walking: false
   };
+  if (power) powerAwaken(p);
   for (const q of pa) q.kids.push(id);
   if (pa.length) { const mom = pa.find(q => q.sex === 'f') || pa[0]; p.home = mom.home != null ? mom.home : pa[0].home; p.town = mom.town; }
   const pos = homePos(p); p.x = pos.x + r.range(-10, 10); p.y = pos.y + r.range(-2, 10);
@@ -988,7 +1014,7 @@ function warsMonthly() {
   const lawF = 1 - c.law / 100 * 0.85, aggF = c.aggression / 100;
   for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
     const a = live[i], b = live[j], d = Math.hypot(a.x - b.x, a.y - b.y);
-    if (d > 48) continue;
+    if (d > 75) continue;
     if (atWar(a.id, b.id)) {
       if (W.rng.chance(0.02 + c.law / 100 * 0.03)) { W.wars.delete(wkey(a.id, b.id)); log('🕊️', `${a.name} und ${b.name} schließen Frieden.`, { x: (a.x + b.x) / 2 * T, y: (a.y + b.y) / 2 * T }); }
       else if (W.rng.chance(0.3) && !W.battles.some(bt => wkey(bt.a, bt.b) === wkey(a.id, b.id))) startBattle(a, b);
@@ -1007,6 +1033,7 @@ function warsMonthly() {
 
 // ----- Jährliches -----
 function yearly() {
+  godYearly();
   const live = W.towns.filter(t => !t.dead);
   W.stats.push({ y: year() - 1, pop: W.living.length, pw: W.living.filter(p => p.power).length, tw: live.length, b: W.cur.births, d: W.cur.deaths, m: W.cur.murders, bt: W.cur.battles });
   if (W.stats.length > 1600) W.stats = W.stats.filter((_, i) => i % 2 === 0 || i > W.stats.length - 200);
@@ -1132,10 +1159,12 @@ function move(p) {
   if (p.tx == null) {
     if (p.wait > 0) { p.wait--; p.walking = false; return; }
     if (p.state === 'battle') { p.walking = false; return; }
+    if (p.id === UI.possess) { p.walking = false; return; } // du steuerst diese Person
     pickTarget(p);
     if (p.tx == null) { p.wait = W.rng.int(30, 90); return; }
   }
-  const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = speedOf(p);
+  const flies = p.power === 'flight' || p.power === 'wind' || p.power === 'gravity';
+  const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = speedOf(p) * (flies ? 1 : TERRAIN_SPEED[tileAtPx(p.x, p.y)] || 1);
   if (d <= sp) {
     p.x = p.tx; p.y = p.ty; p.tx = null; p.walking = false;
     if (p.state === 'travel') p.state = 'idle';
@@ -1187,6 +1216,7 @@ function clampCam() {
 }
 function centerOn(x, y) { const { w, h } = viewSize(); cam.x = x - w / 2; cam.y = y - h / 2; clampCam(); }
 function render() {
+  flushMapPatch();
   const g = VCTX, z = cam.z;
   g.imageSmoothingEnabled = false;
   g.fillStyle = '#0b1424'; g.fillRect(0, 0, VIEW.width, VIEW.height);
@@ -1315,9 +1345,9 @@ function renderMenu() {
   if (!list.length) { el.innerHTML = '<div class="hint" style="text-align:center">Noch keine gespeicherten Welten.</div>'; return; }
   el.innerHTML = '<h3>Deine Welten</h3>' + list.map(s => `<div class="saveRow"><div class="info"><b>${esc(s.name)}</b><br><span class="hint">${yearLabel(s.year)} · ${s.pop} Menschen · ${s.towns} Städte · gespeichert ${new Date(s.date).toLocaleString('de-DE')}</span></div>
     <button data-load="${s.wid}">▶ Spielen</button><button data-export="${s.wid}" title="Als Datei speichern">⬇</button><button class="danger" data-del="${s.wid}" title="Löschen">🗑</button></div>`).join('');
-  el.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.load); if (d) loadWorld(JSON.parse(d)); else alert('Spielstand nicht gefunden.'); });
+  el.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.load); if (d) loadWorld(JSON.parse(d)); else info('Spielstand nicht gefunden.'); });
   el.querySelectorAll('[data-export]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.export); if (d) downloadText(d, (JSON.parse(d).cfg.name || 'welt') + '.json'); });
-  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Diese Welt wirklich löschen?')) return; localStorage.removeItem('ww_save_' + b.dataset.del); localStorage.setItem('ww_index', JSON.stringify(saveIndex().filter(s => s.wid !== b.dataset.del))); renderMenu(); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => ask('Diese Welt wirklich löschen?', () => { localStorage.removeItem('ww_save_' + b.dataset.del); localStorage.setItem('ww_index', JSON.stringify(saveIndex().filter(s => s.wid !== b.dataset.del))); renderMenu(); }, '🗑 Löschen', 'Behalten'));
 }
 function downloadText(text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name.replace(/[^\wäöüÄÖÜß\- .]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function serialize() {
@@ -1327,7 +1357,7 @@ function serialize() {
     v: 1, cfg: W.cfg, wid: W.wid, day: W.day, nextId: W.nextId, nextHouse: W.nextHouse, rng: W.rng.s, people,
     towns: W.towns.map(t => { const q = Object.assign({}, t); delete q.members; delete q.stat; return q; }),
     houses: [...W.houses.values()], graves: W.graves, craters: W.craters, log: W.log, stats: W.stats, cur: W.cur, lastYear: W.lastYear,
-    wars: [...W.wars], flags: W.flags, records: W.records, fate: W.fate, cam: { x: cam.x, y: cam.y, z: cam.z }
+    wars: [...W.wars], flags: W.flags, records: W.records, fate: W.fate, edits: W.edits, cam: { x: cam.x, y: cam.y, z: cam.z }
   });
 }
 function saveWorld(silent) {
@@ -1340,7 +1370,7 @@ function saveWorld(silent) {
     localStorage.setItem('ww_index', JSON.stringify(idx));
     if (!silent) toast('💾 Welt gespeichert');
   } catch (e) {
-    if (!silent) { if (confirm('Der Browser-Speicher ist voll. Soll die Welt stattdessen als Datei gespeichert werden?')) downloadText(data, W.cfg.name + '.json'); }
+    if (!silent) { ask('Der Speicher ist voll. Soll die Welt stattdessen als Datei gespeichert werden?', () => downloadText(data, W.cfg.name + '.json'), 'Als Datei speichern', 'Nein', false); }
   }
   UI.lastAutosave = performance.now();
 }
@@ -1352,7 +1382,7 @@ function loadWorld(d) {
     W = {
       cfg, day: d.day, nextId: d.nextId, nextHouse: d.nextHouse || 1, rng: new RNG(d.rng), map, people: new Map(), living: [], towns: d.towns || [],
       houses: new Map(), graves: d.graves || [], craters: d.craters || [], log: d.log || [], stats: d.stats || [], cur: d.cur || { births: 0, deaths: 0, murders: 0, battles: 0 }, lastYear: d.lastYear,
-      battles: [], wars: new Set(d.wars || []), flags: d.flags || {}, records: d.records || { oldest: 0 }, wid: d.wid || cfg.wid || ('w' + Date.now().toString(36))
+      battles: [], wars: new Set(d.wars || []), flags: d.flags || {}, records: d.records || { oldest: 0 }, edits: d.edits || {}, wid: d.wid || cfg.wid || ('w' + Date.now().toString(36))
     };
     W.fate = d.fate || null; if (!W.fate) rollFate(true);
     prepareWorldGfx();
@@ -1369,7 +1399,7 @@ function loadWorld(d) {
     startGame();
     if (d.cam) { cam.z = d.cam.z; cam.x = d.cam.x; cam.y = d.cam.y; }
     toast(`🌍 ${cfg.name} geladen – ${yearLabel(year())}`);
-  } catch (e) { console.error(e); alert('Diese Datei konnte nicht geladen werden: ' + e.message); }
+  } catch (e) { console.error(e); info('Diese Datei konnte nicht geladen werden: ' + esc(e.message)); }
 }
 
 // ----- Welt-Erstellung -----
@@ -1568,7 +1598,7 @@ function drawChart(c) {
   const max = Math.max(10, ...S.map(s => s.pop));
   g.strokeStyle = '#2c2550'; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
   for (const [k, col] of [['pop', '#6fd3ff'], ['pw', '#ffcc4d']]) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); S.forEach((s, i) => { const x = i / (S.length - 1) * (w - 4) + 2, y = h - 4 - s[k] / max * (h - 18); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
-  g.fillStyle = '#9d93c9'; g.font = '10px monospace'; g.fillText(String(max), 4, 11); g.fillText(yearLabel(S[0].y), 4, h - 6); g.textAlign = 'right'; g.fillText(yearLabel(S[S.length - 1].y), w - 4, h - 6); g.textAlign = 'left';
+  g.fillStyle = '#9d93c9'; g.font = '10px monospace'; g.fillText(String(max), 4, 11); g.fillText(tr(yearLabel(S[0].y)), 4, h - 6); g.textAlign = 'right'; g.fillText(tr(yearLabel(S[S.length - 1].y)), w - 4, h - 6); g.textAlign = 'left';
 }
 function personLink(id, extra = '') { const q = getP(id); if (!q) return '<span class="hint">(vergessen)</span>'; return `<span class="link" data-pid="${q.id}">${esc(q.first)} ${esc(q.last)}</span>${q.alive ? ` <span class="hint">${Math.floor(age(q))} J.</span>` : ' <span class="hint">✝</span>'}${extra}`; }
 function familyDesc(p) {
@@ -1604,7 +1634,7 @@ function renderSel(el) {
        <div><h3 style="margin:0">${p.fav ? '⭐ ' : ''}${esc(p.first)} ${esc(p.last)}</h3>${p.alias ? `<div style="color:var(--acc)">„${esc(p.alias)}“</div>` : ''}
        <div class="hint">${p.sex === 'm' ? 'Mann' : 'Frau'} · ${a} Jahre${p.alive ? '' : ' · ✝ ' + esc(p.cause || '')}</div>
        <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${p.alive ? '<button id="btnChat" class="on">💬 Sprechen</button>' : ''}<button id="btnCust">✏ Anpassen</button><button id="btnFollow">🎥 Folgen</button></div>
-       ${p.alive ? '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><button id="btnSmite" class="danger" title="Göttlicher Blitz – tötet diese Person">⚡ Blitz</button><button id="btnHeal" title="Heilen und länger leben lassen">💚 Heilen</button></div>' : ''}</div></div>
+       ${p.alive ? '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><button id="btnSmite" class="danger" title="Göttlicher Blitz – tötet diese Person">⚡ Blitz</button><button id="btnHeal" title="Heilen und länger leben lassen">💚 Heilen</button><button id="btnPossess" class="on">👁️ Körper übernehmen</button><button id="btnGive">💫 Kraft geben</button></div>' : ''}</div></div>
       ${p.mission ? `<div class="kv"><span>Auftrag</span><b>${p.mission.type === 'love' ? '💘 ' : '😠 '}${personLink(p.mission.target)}</b></div>` : ''}
       ${p.grudge && getP(p.grudge) && getP(p.grudge).alive ? `<div class="kv"><span>Will Rache an</span><b>${personLink(p.grudge)}</b></div>` : ''}
       <div style="margin-top:10px"></div>
@@ -1613,6 +1643,7 @@ function renderSel(el) {
       <div class="kv"><span>Wohnort</span><b>${t ? esc(t.name) : '–'}</b></div>
       <div class="kv"><span>Familie</span><b>${familyDesc(p)}</b></div>
       ${p.power ? `<div class="kv"><span>Superkraft</span><b style="color:${POWERS[p.power].c}">${POWERS[p.power].n} (Stufe ${p.plevel})</b></div>` : ''}
+      ${p.spirit ? `<div class="kv"><span>Geist-Gefährte</span><b style="color:${p.spirit.c}">「${esc(p.spirit.n)}」</b></div><div class="hint">${esc(p.spirit.s)}: ${esc(p.spirit.d)}</div>` : ''}
       ${p.role ? `<div class="kv"><span>Rolle</span><b>${p.role === 'hero' ? '🦸 Held(in)' : '🦹 Schurk(in)'}</b></div>` : ''}
       <div class="kv"><span>Charakter</span><b>${p.kind > 0.7 ? 'gütig' : p.kind < 0.3 ? 'kaltherzig' : 'normal'}, ${p.agg > 0.7 ? 'aggressiv' : p.agg < 0.3 ? 'friedlich' : 'ausgeglichen'}</b></div>
       ${p.kills ? `<div class="kv"><span>Getötet</span><b>${p.kills}</b></div>` : ''}
@@ -1626,7 +1657,9 @@ function renderSel(el) {
     const sc = $('#selSpr').getContext('2d'); sc.imageSmoothingEnabled = false; const spr = personSprite(p.app, 0, !isAdult(p) ? 0 : isElder(p) ? 2 : 1);
     sc.drawImage(spr, 35 - spr.width * 2, 86 - spr.height * 4, spr.width * 4, spr.height * 4);
     $('#btnCust').onclick = () => openCustomize(p);
-    if ($('#btnSmite')) { $('#btnSmite').onclick = () => { if (confirm(`${p.first} mit einem Blitz erschlagen?`)) { godSmite(p); UI.selDirty = true; renderTab(true); } }; $('#btnHeal').onclick = () => { godHeal(p); UI.selDirty = true; renderTab(true); }; }
+    if ($('#btnSmite')) { $('#btnSmite').onclick = () => ask(`⚡ Willst du wirklich einen Blitz auf <b>${esc(fullName(p))}</b> schleudern?`, () => { godSmite(p); UI.selDirty = true; renderTab(true); }, '⚡ Ja, Blitz!', 'Nein');
+      if ($('#btnPossess')) $('#btnPossess').onclick = () => possess(p);
+      if ($('#btnGive')) $('#btnGive').onclick = () => givePowerMenu(p); $('#btnHeal').onclick = () => { godHeal(p); UI.selDirty = true; renderTab(true); }; }
     if ($('#btnChat')) $('#btnChat').onclick = () => openChat(p);
     $('#btnFollow').onclick = () => { UI.follow = UI.follow === p.id ? null : p.id; toast(UI.follow ? `🎥 Kamera folgt ${p.first}` : 'Kamera frei'); };
   }
@@ -1708,7 +1741,7 @@ function openCustomize(p) {
     p.alias = $('#cuAlias').value.trim() || null;
     p.app = Object.assign({}, a);
     const pw = $('#cuPower').value || null;
-    if (pw !== p.power) { p.power = pw; if (pw === 'heal' && isFinite(p.L)) p.L *= 1.3; }
+    if (pw !== p.power) { p.power = pw; p.spirit = null; if (pw) powerAwaken(p); if (pw === 'heal' && isFinite(p.L)) p.L *= 1.3; }
     p.plevel = p.power ? clamp(parseInt($('#cuLevel').value) || 5, 1, 10) : 0;
     p.role = $('#cuRole').value || null; p.roleDone = true;
     if (p.role && !p.app.cape && !$('#cuCapeOn').checked) { /* Rolle ohne Umhang erlaubt */ }
@@ -1741,6 +1774,7 @@ function setupInput() {
   const local = e => { const r = VIEW.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
   const tapAt = (sx, sy, long) => {
     const w = screenToWorld(sx, sy), p = personAt(w.x, w.y);
+    if (!long && godTap(w.x, w.y, p)) return;
     if (p) { select({ type: 'p', id: p.id }); if (long) openCustomize(p); return; }
     const t = townAt(w.x, w.y); if (t) select({ type: 't', id: t.id });
   };
@@ -1843,7 +1877,7 @@ function init() {
   $('#btnSeed').onclick = () => { CFG.seed = String(Math.floor(Math.random() * 1e9)); syncForm(); updatePreview(); };
   $('#btnCreate').onclick = () => { CFG.name = CFG.name.trim() || randomWorldName(); newWorld(JSON.parse(JSON.stringify(CFG))); startGame(); saveWorld(true); };
   $('#btnImport').onclick = () => $('#fileImport').click();
-  $('#fileImport').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => loadWorld(JSON.parse(t))).catch(err => alert('Fehler: ' + err.message)); e.target.value = ''; };
+  $('#fileImport').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => loadWorld(JSON.parse(t))).catch(err => info('Fehler: ' + esc(err.message))); e.target.value = ''; };
   { const pend = localStorage.getItem('ww_pending_import'); if (pend) { localStorage.removeItem('ww_pending_import'); setTimeout(() => { try { loadWorld(JSON.parse(pend)); } catch (e) { } }, 50); } }
   $('#btnSave').onclick = () => saveWorld(false);
   $('#btnJump').onclick = () => {
@@ -1855,6 +1889,7 @@ function init() {
   $('#btnMenu').onclick = () => { saveWorld(true); show('menu'); renderMenu(); };
   $('#btnNames').onclick = () => { UI.names = !UI.names; $('#btnNames').classList.toggle('on', UI.names); };
   const musicBtn = () => { $('#btnMusic').textContent = MUSIC.on ? '🔊' : '🔇'; };
+  $('#btnGod').onclick = () => { toggleGodBar(); $('#btnGod').classList.toggle('on', !!UI.godOpen); };
   $('#btnMusic').onclick = () => { MUSIC.toggle(); musicBtn(); }; musicBtn();
   document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
   requestAnimationFrame(loop);

@@ -353,6 +353,57 @@ function mountainSprite(v, snowy) {
   for (let y = ph + 2; y < H2 - 4; y++) { const x = peak + Math.round((y - ph) * 0.15); set(x, y, snowy && y - ph < 12 ? '#e4ecf5' : '#8e8a9e'); }
   return PLANT[key] = gridToCanvas(W2, H2, cells, true, '#262033');
 }
+// ----- Große Berge: ein Gebirge wird aus wenigen großen Massiven gezeichnet, nicht aus vielen kleinen -----
+function mountainPeaks(map, x0, y0, x1, y1) {
+  const { w, h, tiles, elev } = map, isM = t => t === 6 || t === 7, cand = [];
+  const M = 5; // auch Gipfel knapp außerhalb, damit Ausschnitte zusammenpassen
+  for (let y = Math.max(0, y0 - M); y <= Math.min(h - 1, y1 + M); y++) for (let x = Math.max(0, x0 - M); x <= Math.min(w - 1, x1 + M); x++) {
+    const t = tiles[y * w + x]; if (!isM(t)) continue;
+    cand.push({ x, y, e: (elev ? elev[y * w + x] : 0.7) + (t === 7 ? 0.1 : 0) + hash2(x, y, 61) * 0.03, t });
+  }
+  cand.sort((a, b) => b.e - a.e);
+  const placed = [], out = [];
+  for (const c of cand) {
+    let n = 0; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const xx = c.x + dx, yy = c.y + dy; if (xx >= 0 && yy >= 0 && xx < w && yy < h && isM(tiles[yy * w + xx])) n++; }
+    const size = n >= 50 ? 3 : n >= 26 ? 2 : n >= 10 ? 1 : 0, rad = [3, 5, 7.5, 10][size];
+    if (placed.some(p => Math.hypot(p.x - c.x, (p.y - c.y) * 1.3) < Math.max(rad, p.rad) * 0.95)) continue;
+    placed.push({ x: c.x, y: c.y, rad });
+    out.push({ kind: 'peak', x: c.x * T + 8, y: c.y * T + 18 + size * 9, size, v: (c.x * 7 + c.y * 13) % 3, snow: c.t === 7 || c.e > 0.8 });
+  }
+  return out.filter(o => o.x >= (x0 - 2) * T && o.x <= (x1 + 3) * T && o.y >= (y0 - 2) * T && o.y <= (y1 + 8) * T);
+}
+function bigMountainSprite(size, v, snowy) {
+  const key = 'big' + size + v + snowy; if (PLANT[key]) return PLANT[key];
+  const Wd = [60, 110, 170, 230][size], Hd = Math.round(Wd * (size >= 2 ? 0.55 : 0.68)), { cells, set } = makeGrid(Wd, Hd), R = new RNG(size * 977 + v * 131 + (snowy ? 7 : 0));
+  const cx = Wd / 2, rx = Wd / 2 - 1;
+  // Unterkante als flacher Bogen – kein eckiger Sockel
+  const bottom = x => { const k = (x - cx) / rx; return Hd - 1 - (1 - Math.sqrt(Math.max(0, 1 - k * k))) * Hd * 0.32; };
+  // Hauptgipfel + Nebengipfel; die Hänge laufen bis zum Rand aus
+  const main = { x: cx + R.range(-0.1, 0.1) * Wd, y: 1 };
+  const peaks = [main];
+  for (let i = 0; i < 1 + size * 2; i++) peaks.push({ x: R.range(Wd * 0.12, Wd * 0.88), y: R.range(Hd * 0.12, Hd * 0.42) });
+  const prof = new Float32Array(Wd), side = new Int8Array(Wd);
+  for (let x = 0; x < Wd; x++) {
+    let top = Hd, bestP = main;
+    for (const p of peaks) { const edge = x < p.x ? p.x : Wd - 1 - p.x, sl = (bottom(x < p.x ? 0 : Wd - 1) - p.y) / Math.max(1, edge) * (p === main ? 1 : 2.1); const tp = p.y + Math.abs(x - p.x) * sl; if (tp < top) { top = tp; bestP = p; } }
+    side[x] = Math.abs(x - bestP.x) < 2 ? 1 : x < bestP.x ? 2 : 0; // links vom Gipfel = Licht
+    prof[x] = top + (vnoise(x / 5, v * 3.7, 77 + size) - 0.5) * Hd * 0.1 + (vnoise(x / 1.7, v, 78) - 0.5) * 2.5; // gezackter Grat
+  }
+  const snowLine = Hd * (snowy ? 0.4 : 0.18);
+  for (let x = 0; x < Wd; x++) {
+    const b = bottom(x);
+    for (let y = Math.floor(prof[x]); y <= b; y++) {
+      const lit = side[x], n = hash2(x, y, size * 7 + v), depth = y - prof[x];
+      let col = lit === 2 ? (n < 0.15 ? '#c8c4d2' : '#b2aec0') : lit === 1 ? (n < 0.15 ? '#9a96a8' : '#8a8698') : (n < 0.15 ? '#6a6678' : '#5c586a');
+      if ((y + Math.round(x * 0.4)) % 7 === 0 && depth > 3) col = shade(col, -0.12);
+      const foot = (y - (b - Hd * 0.22)) / (Hd * 0.22); if (foot > 0) col = mixHex(col, '#5f8a42', Math.min(0.85, foot * 0.9)); // grüner Fuß
+      if (y < snowLine + (hash2(x, 3, v) - 0.5) * 6 && depth < Hd * 0.55) col = lit === 2 ? '#ffffff' : lit === 1 ? '#e2eaf4' : '#b8c6da';
+      set(x, y, col);
+    }
+  }
+  for (const p of peaks) for (let y = Math.ceil(p.y) + 2; y < p.y + Hd * 0.3; y++) { const x = Math.round(p.x + (y - p.y) * 0.35); if (cells.has(y * Wd + x)) set(x, y, y < snowLine ? '#cad6e6' : '#4c4858'); }
+  return PLANT[key] = gridToCanvas(Wd, Hd, cells, true, '#262033');
+}
 // Bäume, die auf baubarem Land stehen: dort werden keine Häuser gebaut
 function isLoneTree(x, y, t) {
   if (!W || !W.map) return false;
@@ -396,9 +447,12 @@ function buildTextures() {
 // =====================================================================
 //  KARTE ZEICHNEN: weiche Grenzen, Relief-Schatten, Küsten mit Schaum, Klippen, Pflanzen je Biom
 // =====================================================================
-function renderMap(map) {
+// rect (in Kacheln) = nur einen Ausschnitt neu zeichnen, z. B. nachdem ein Berg abgetragen wurde
+function renderMap(map, rect, target) {
   const { w, h, tiles } = map, W2 = w * T, H2 = h * T;
-  const c = cnv(W2, H2), g = c.getContext('2d');
+  const c = target || cnv(W2, H2), g = c.getContext('2d');
+  const RX0 = rect ? Math.max(0, rect.x0 * T) : 0, RY0 = rect ? Math.max(0, rect.y0 * T) : 0, RX1 = rect ? Math.min(W2, (rect.x1 + 1) * T) : W2, RY1 = rect ? Math.min(H2, (rect.y1 + 1) * T) : H2;
+  const MX0 = Math.max(0, RX0 - 14), MY0 = Math.max(0, RY0 - 14), MX1 = Math.min(W2, RX1 + 14), MY1 = Math.min(H2, RY1 + 14);
   const tex = buildTextures();
   const at = (x, y) => (x < 0 || y < 0 || x >= w || y >= h) ? 0 : tiles[y * w + x];
   const elev = map.elev;
@@ -408,26 +462,26 @@ function renderMap(map) {
     return lerp(lerp(elev[y0 * w + x0], elev[y0 * w + x1], tx), lerp(elev[y1 * w + x0], elev[y1 * w + x1], tx), ty);
   };
   // 1) Gelände pro Pixel mit welligen (nicht eckigen) Grenzen
-  const terr = new Uint8Array(W2 * H2);
-  const JG = 4, jw = Math.ceil(W2 / JG) + 2, jh = Math.ceil(H2 / JG) + 2, jx = new Float32Array(jw * jh), jy = new Float32Array(jw * jh);
-  for (let y = 0; y < jh; y++) for (let x = 0; x < jw; x++) { jx[y * jw + x] = (vnoise(x / 3.2, y / 3.2, 71) - 0.5) * 12; jy[y * jw + x] = (vnoise(x / 3.2 + 40, y / 3.2, 72) - 0.5) * 12; }
-  for (let py = 0; py < H2; py++) {
+  const MW = MX1 - MX0, terr = new Uint8Array(MW * (MY1 - MY0)); // nur der benötigte Ausschnitt
+  const JG = 4, jw = Math.ceil(W2 / JG) + 2, jh = Math.ceil(H2 / JG) + 2, jit = map._jit || (map._jit = { jx: new Float32Array(jw * jh), jy: new Float32Array(jw * jh), done: false }), jx = jit.jx, jy = jit.jy;
+  if (!jit.done) { jit.done = true; for (let y = 0; y < jh; y++) for (let x = 0; x < jw; x++) { jx[y * jw + x] = (vnoise(x / 3.2, y / 3.2, 71) - 0.5) * 12; jy[y * jw + x] = (vnoise(x / 3.2 + 40, y / 3.2, 72) - 0.5) * 12; } }
+  for (let py = MY0; py < MY1; py++) {
     const gy = py / JG, gy0 = Math.floor(gy), fy = gy - gy0;
-    for (let px = 0; px < W2; px++) {
+    for (let px = MX0; px < MX1; px++) {
       const gx = px / JG, gx0 = Math.floor(gx), fx = gx - gx0, i00 = gy0 * jw + gx0;
       const ox = lerp(lerp(jx[i00], jx[i00 + 1], fx), lerp(jx[i00 + jw], jx[i00 + jw + 1], fx), fy);
       const oy = lerp(lerp(jy[i00], jy[i00 + 1], fx), lerp(jy[i00 + jw], jy[i00 + jw + 1], fx), fy);
       const own = tiles[(py >> 4) * w + (px >> 4)];
       let t = at(Math.floor((px + ox) / T), Math.floor((py + oy) / T));
       if (own === 14 || t === 14) t = own; // Flüsse bleiben schmal und klar
-      terr[py * W2 + px] = t;
+      terr[(py - MY0) * MW + (px - MX0)] = t;
     }
   }
   // 2) Farben
-  const img = g.createImageData(W2, H2), D = img.data;
-  const T_ = (x, y) => (x < 0 || y < 0 || x >= W2 || y >= H2) ? 0 : terr[y * W2 + x];
-  for (let py = 0; py < H2; py++) for (let px = 0; px < W2; px++) {
-    const i = py * W2 + px, t = terr[i], o = i * 4, tx = tex[t], so = ((py & 31) * 32 + (px & 31)) * 4;
+  const IW = RX1 - RX0, img = g.createImageData(IW, RY1 - RY0), D = img.data;
+  const T_ = (x, y) => (x < MX0 || y < MY0 || x >= MX1 || y >= MY1) ? (x < 0 || y < 0 || x >= W2 || y >= H2 ? 0 : at(x >> 4, y >> 4)) : terr[(y - MY0) * MW + (x - MX0)];
+  for (let py = RY0; py < RY1; py++) for (let px = RX0; px < RX1; px++) {
+    const t = terr[(py - MY0) * MW + (px - MX0)], o = ((py - RY0) * IW + (px - RX0)) * 4, tx = tex[t], so = ((py & 31) * 32 + (px & 31)) * 4;
     let r = tx[so], gg = tx[so + 1], b = tx[so + 2];
     if (isWaterT(t)) {
       // Tiefe: näher an Land = heller; Schaum direkt an der Küste
@@ -456,12 +510,15 @@ function renderMap(map) {
     }
     D[o] = r; D[o + 1] = gg; D[o + 2] = b; D[o + 3] = 255;
   }
-  g.putImageData(img, 0, 0);
+  g.putImageData(img, RX0, RY0);
   // 3) Pflanzen, Felsen, Berge – nach Tiefe sortiert
   const objs = [];
   const add = (kind, x, y) => objs.push({ kind, x, y });
   const v3 = (map.ver || 1) >= 3;
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+  const TX0 = Math.max(0, (RX0 >> 4) - 3), TY0 = Math.max(0, (RY0 >> 4) - 3), TX1 = Math.min(w - 1, (RX1 >> 4) + 3), TY1 = Math.min(h - 1, (RY1 >> 4) + 5);
+  const peaks = mountainPeaks(map, TX0, TY0, TX1, TY1);
+  for (const pk of peaks) objs.push(pk);
+  for (let y = TY0; y <= TY1; y++) for (let x = TX0; x <= TX1; x++) {
     const t = tiles[y * w + x], bx = x * T, by = y * T, R = new RNG((x * 73856093) ^ (y * 19349663) ^ 77), hv = hash2(x, y, 23);
     const nearW = isWaterT(at(x - 1, y)) || isWaterT(at(x + 1, y)) || isWaterT(at(x, y - 1)) || isWaterT(at(x, y + 1));
     const lone = isLoneTree(x, y, t);
@@ -469,7 +526,7 @@ function renderMap(map) {
     else if (t === 11) { const n = 2 + (hv < 0.5 ? 1 : 0); for (let i = 0; i < n; i++) add(v3 && W && false ? 'pine' : (map.temp && map.temp[y * w + x] < 0.15 ? 'snowpine' : 'pine'), bx + R.int(0, 15), by + R.int(4, 16)); }
     else if (t === 10) { add('jungle', bx + R.int(2, 13), by + R.int(8, 16)); if (R.chance(0.6)) add(R.chance(0.5) ? 'palm' : 'bush', bx + R.int(0, 15), by + R.int(4, 16)); }
     else if (t === 13) { if (hv < 0.45) add('swamp', bx + R.int(2, 13), by + R.int(8, 16)); for (let i = 0; i < 2; i++) add('reed', bx + R.int(0, 14), by + R.int(4, 16)); if (R.chance(0.2)) add('deadtree', bx + R.int(2, 12), by + R.int(8, 16)); }
-    else if (t === 6 || t === 7) { if ((x + y) % 2 === 0 || hv < 0.4) add(t === 7 || (elev && elev[y * w + x] > 0.74) ? 'mt1' : 'mt0', bx + 8 + R.int(-3, 3), by + 18 + R.int(-2, 2)); }
+    else if (t === 6 || t === 7) { if (hv < 0.18) add(t === 7 ? 'snowrock' : 'rock', bx + R.int(2, 12), by + R.int(6, 15)); }
     else {
       if (lone) add(t === 9 ? 'acacia' : t === 8 ? 'cactus' : t === 12 ? 'snowpine' : t === 2 ? 'palm' : 'oak', bx + 8, by + 14);
       else if ((t === 3 || t === 2) && nearW && hv < 0.45) { add('reed', bx + R.int(0, 12), by + R.int(6, 15)); }
@@ -488,16 +545,17 @@ function renderMap(map) {
     }
   }
   objs.sort((a, b) => a.y - b.y);
-  const mts = [mountainSprite(0, false), mountainSprite(1, true), mountainSprite(2, false), mountainSprite(3, true)];
+  g.save(); if (rect) { g.beginPath(); g.rect(RX0, RY0, RX1 - RX0, RY1 - RY0); g.clip(); }
   for (const o of objs) {
     let s;
-    if (o.kind === 'mt0' || o.kind === 'mt1') { s = mts[(o.kind === 'mt1' ? 1 : 0) + ((o.x * 7 + o.y) % 2) * 2]; }
+    if (o.kind === 'peak') s = bigMountainSprite(o.size, o.v, o.snow);
     else s = plantSprite(o.kind);
     if (!s) continue;
     const big = s.height > 12;
     if (big) { g.fillStyle = 'rgba(10,25,20,0.28)'; g.beginPath(); g.ellipse(o.x + 2, o.y - 1, s.width * 0.38, 2.6, 0, 0, Math.PI * 2); g.fill(); }
     g.drawImage(s, Math.round(o.x - s.width / 2), Math.round(o.y - s.height + 1));
   }
+  g.restore();
   return c;
 }
 
@@ -508,7 +566,7 @@ function drawPerson(g, p) {
   const st = !isAdult(p) ? 0 : (isElder(p) ? 2 : 1);
   const fr = p.walking ? 1 + ((p.step >> 3) & 1) : 0;
   const spr = personSprite(p.app, fr, st);
-  const scale = p.power === 'giant' && st ? 1.45 : 1, sw = spr.width * scale, sh = spr.height * scale;
+  const scale = (p.power === 'giant' || p.power === 'titan') && st ? 1.45 : p.power === 'beastform' && st ? 1.2 : 1, sw = spr.width * scale, sh = spr.height * scale;
   const x = Math.round(p.x - sw / 2), yb = Math.round(p.y);
   let fly = 0;
   if ((p.power === 'flight' || p.power === 'wind' || p.power === 'gravity') && (p.walking || p.state === 'battle')) fly = 7 + Math.round(Math.sin((frameNo + p.id * 7) * 0.12) * 1.5);
@@ -518,6 +576,16 @@ function drawPerson(g, p) {
   if (invis) g.globalAlpha = 0.3;
   if (p.power && p.plevel >= 6 && cam.z >= 2 && (frameNo + p.id) % 30 < 15) { g.fillStyle = POWERS[p.power].c; g.globalAlpha = invis ? 0.15 : 0.6; g.fillRect(x - 1 + ((frameNo + p.id) % 5), yb - fly - sh + 4 + ((frameNo >> 2) + p.id) % 9, 1, 1); g.fillRect(x + sw - ((frameNo + p.id) % 4), yb - fly - 8 - ((frameNo >> 3) + p.id) % 7, 1, 1); g.globalAlpha = invis ? 0.3 : 1; }
   const top = yb - sh - fly;
+  // Domäne: dunkle Kuppel um den Kämpfer
+  if (p.power === 'domain' && p.state === 'battle' && st) { g.save(); g.globalAlpha = 0.22 + Math.sin(frameNo / 10) * 0.05; g.fillStyle = POWERS.domain.c; g.beginPath(); g.arc(p.x, yb - 8, 46, 0, Math.PI * 2); g.fill(); g.globalAlpha = 0.6; g.strokeStyle = '#e0aaff'; g.lineWidth = 1; g.stroke(); g.restore(); }
+  // Geist-Gefährte schwebt hinter der Person (im Kampf, wenn ausgewählt oder ab und zu)
+  if (p.spirit && st && (p.state === 'battle' || p.state === 'hunt' || p.atk > 0 || (UI.sel && UI.sel.id === p.id) || (frameNo + p.id * 13) % 600 < 90)) {
+    const ss = personSprite({ skin: 2, hair: 0, style: 'irokese', shirt: p.spirit.c, pants: shade(p.spirit.c, -0.3), beard: false, era: 4 }, p.atk > 0 ? 1 + (frameNo >> 2) % 2 : 0, 1);
+    const sx = p.flip ? x + sw * 0.35 : x - sw * 0.35, sy = top - 9 + Math.sin(frameNo / 14 + p.id) * 2;
+    g.save(); g.globalAlpha = 0.55; if (p.flip) { g.translate(sx + ss.width * 1.25, sy); g.scale(-1, 1); g.drawImage(ss, 0, 0, ss.width * 1.25, ss.height * 1.25); } else g.drawImage(ss, sx, sy, ss.width * 1.25, ss.height * 1.25);
+    if (p.atk > 0) { g.globalAlpha = 0.9; g.fillStyle = p.spirit.c; for (let k = 0; k < 6; k++) g.fillRect(p.x + (p.flip ? -1 : 1) * (8 + ((frameNo * 7 + k * 5) % 12)), top + 6 + ((k * 5 + frameNo) % 12), 3, 3); }
+    g.restore();
+  }
   if (p.flip) { g.save(); g.translate(x + sw, top); g.scale(-1, 1); g.drawImage(spr, 0, 0, sw, sh); g.restore(); }
   else g.drawImage(spr, x, top, sw, sh);
   // Waffe im Kampf (schwingt beim Angriff)
@@ -548,7 +616,7 @@ function drawBubble(g, x, y, text) { BUBBLES.push([x, y, text]); }
 function flushBubbles(g) {
   if (!BUBBLES.length) return;
   g.save(); g.font = 'bold 11px "Lucida Console",monospace'; g.textAlign = 'center';
-  for (const [x, y, text0] of BUBBLES) {
+  for (const [x, y, text00] of BUBBLES) { const text0 = tr(text00);
     const text = text0.length > 26 ? text0.slice(0, 25) + '…' : text0;
     const sx = Math.round((x - cam.x) * cam.z), sy = Math.round((y - cam.y) * cam.z) - 6;
     const tw = Math.ceil(g.measureText(text).width) + 10, bx = sx - (tw >> 1), by = sy - 18;
@@ -592,7 +660,7 @@ function drawRegionLabels(g) {
     if (!r || r.size < 60) continue;
     const px = (r.x * T + 8 - cam.x) * cam.z, py = (r.y * T + 8 - cam.y) * cam.z;
     if (px < -100 || px > VIEW.width + 100 || py < -20 || py > VIEW.height + 20) continue;
-    g.fillStyle = 'rgba(20,12,30,0.55)'; g.fillText(r.name, px + 1, py + 1); g.fillStyle = 'rgba(255,248,225,0.92)'; g.fillText(r.name, px, py);
+    const rn = trRegion(r.name); g.fillStyle = 'rgba(20,12,30,0.55)'; g.fillText(rn, px + 1, py + 1); g.fillStyle = 'rgba(255,248,225,0.92)'; g.fillText(rn, px, py);
   }
   g.restore();
 }

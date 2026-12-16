@@ -6,7 +6,9 @@
 // Kacheltypen (0–7 wie in alten Spielständen, 8+ neu):
 // 0 Tiefsee, 1 Wasser, 2 Strand, 3 Wiese, 4 Laubwald, 5 Hügel, 6 Berg, 7 Schneegipfel,
 // 8 Wüste, 9 Savanne, 10 Dschungel, 11 Nadelwald, 12 Tundra, 13 Sumpf, 14 Fluss, 15 Blumenwiese
-const WALK = [0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1, 1, 1, 0, 1];
+// Berge und Flüsse sind begehbar (Pässe und Furten), aber langsam
+const WALK = [0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1];
+const TERRAIN_SPEED = [1, 1, 0.9, 1, 0.8, 0.75, 0.45, 0.3, 0.85, 1, 0.65, 0.8, 0.8, 0.55, 0.5, 1];
 const BUILD = [0, 0, 1, 1, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 1];
 const FARM = [0, 0, 0.35, 1, 0.75, 0.6, 0.05, 0, 0.12, 0.7, 0.8, 0.45, 0.2, 0.4, 0, 1.05];
 const TILE_NAMES = ['Tiefsee', 'Meer', 'Strand', 'Wiese', 'Wald', 'Hügel', 'Gebirge', 'Gipfel', 'Wüste', 'Savanne', 'Dschungel', 'Nadelwald', 'Tundra', 'Sumpf', 'Fluss', 'Blumenwiese'];
@@ -23,7 +25,23 @@ function genMap(cfg) {
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const nx = x / w - 0.5, ny = y / h - 0.5, d = Math.sqrt(nx * nx + ny * ny) * 2;
     let e;
-    if (ver >= 3) {
+    if (ver >= 4) {
+      // Weltformen: kein großer Berg mehr in der Mitte, Gebirge nur als schmale Ketten mit Lücken
+      const shape = cfg.shape || 'kontinente', edge = Math.max(Math.abs(nx), Math.abs(ny)) * 2, fall = Math.pow(Math.max(0, edge - 0.62), 2) * 2.2;
+      const detail = fbm(x / (14 * sc), y / (14 * sc), s, 5), cont = fbm(x / (30 * sc), y / (30 * sc), s + 3, 3);
+      if (shape === 'pangaea') e = detail * 0.45 + 0.4 - d * d * 0.3 - fall * 0.6;
+      else if (shape === 'inseln') e = fbm(x / (8 * sc), y / (8 * sc), s + 5, 4) * 0.85 + detail * 0.25 - 0.13 - fall;
+      else if (shape === 'zwei') { const dl = Math.hypot(nx + 0.24, ny * 1.15), dr = Math.hypot(nx - 0.24, ny * 1.15); e = detail * 0.5 + 0.46 - Math.pow(Math.min(dl, dr) * 2.1, 2) * 0.55 - fall; }
+      else if (shape === 'ring') { const rr = Math.abs(d - 0.62); e = detail * 0.5 + 0.5 - Math.pow(rr * 3.2, 2) * 0.5 - fall; }
+      else if (shape === 'flach') e = detail * 0.4 + cont * 0.3 + 0.17 - fall;
+      else e = detail * 0.55 + cont * 0.5 - 0.06 - fall; // kontinente
+      e += bias;
+      if (e > 0.6) e = 0.6 + (e - 0.6) * 0.35; // Hochebenen werden Hügel – echte Berge entstehen nur in schmalen Ketten
+      const ridge = 1 - Math.abs(fbm(x / (18 * sc) + 99, y / (18 * sc) + 99, s + 11, 3) * 2 - 1);
+      const gaps = fbm(x / (7 * sc) + 41, y / (7 * sc) + 41, s + 13, 2); // Pässe durch die Ketten
+      if (shape !== 'flach' && e > 0.48 && gaps > 0.45) e += Math.pow(ridge, 10) * (shape === 'inseln' ? 0.18 : 0.26);
+      e = Math.min(e, 0.95);
+    } else if (ver >= 3) {
       // Mehrere Kontinente statt einer runden Insel: grobes Rauschen + Kanten fallen ab
       const edge = Math.max(Math.abs(nx), Math.abs(ny)) * 2, cont = fbm(x / (34 * sc), y / (34 * sc), s + 3, 3);
       e = fbm(x / (15 * sc), y / (15 * sc), s, 5) * 0.62 + cont * 0.55 - 0.1 - Math.pow(Math.max(0, edge - 0.55), 2) * 1.9 + bias;
@@ -40,7 +58,7 @@ function genMap(cfg) {
       const mo = clamp(fbm(x / (18 * sc) + 50, y / (18 * sc) + 50, s + 7, 4) * 1.25 - 0.12, 0, 1);
       temp[y * w + x] = tp; moist[y * w + x] = mo;
       if (e < 0.33) t = 0; else if (e < 0.41) t = 1; else if (e < 0.435) t = tp < 0.2 ? 12 : 2;
-      else if (e >= 0.78 || (e >= 0.7 && tp < 0.25)) t = 7; else if (e >= 0.68) t = 6;
+      else if (ver >= 4 ? (e >= 0.85 || (e >= 0.8 && tp < 0.2)) : (e >= 0.78 || (e >= 0.7 && tp < 0.25))) t = 7; else if (e >= (ver >= 4 ? 0.75 : 0.68)) t = 6;
       else if (tp < 0.2) t = mo > 0.5 ? 11 : 12;
       else if (tp < 0.4) t = mo > 0.52 ? 11 : (e > 0.6 ? 5 : 3);
       else if (tp < 0.7) t = mo > 0.66 && e < 0.5 ? 13 : mo > 0.56 ? 4 : e > 0.6 ? 5 : (fbm(x / 6, y / 6, s + 23, 2) > 0.6 ? 15 : 3);

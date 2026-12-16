@@ -1,9 +1,9 @@
 // World Watcher – Offline-Speicher: Das Spiel läuft nach dem ersten Öffnen auch ohne Internet.
 // Bei jedem Update wird CACHE hochgezählt; der Launcher lädt dann alles neu. Spielstände liegen
 // im localStorage und werden dabei NIE gelöscht.
-const CACHE = 'weltenwaechter-v6';
+const CACHE = 'weltenwaechter-v7';
 const FILES = ['./', './index.html', './game.html', './version.json', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',
-  './js/powers.js', './js/world.js', './js/art.js', './js/combat.js', './js/chat.js', './js/events.js', './js/music.js'];
+  './js/i18n.js', './js/god.js', './js/powers.js', './js/world.js', './js/art.js', './js/combat.js', './js/chat.js', './js/events.js', './js/music.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting()));

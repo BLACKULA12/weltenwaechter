@@ -52,10 +52,11 @@ ul{margin:6px 0 0;padding-left:18px;color:var(--dim)}li{margin:3px 0}
     <input type="file" id="file" accept=".json,application/json" style="display:none">
   </div>
   <div class="card">
-    <div class="row"><button id="btnMusic">🔊 Musik an</button></div>
+    <div class="row"><button id="btnMusic">🔊 Musik an</button><button id="btnLang" onclick="toggleLang()">🌐</button></div>
   </div>
   <div class="hint">iPhone: Teilen → „Zum Home-Bildschirm“, dann startet der Launcher wie eine App.</div>
 </div>
+<script src="js/i18n.js"></script>
 <script>
 "use strict";
 const $ = s => document.querySelector(s);
@@ -86,14 +87,14 @@ function snapshot() { const o = {}; for (const k of saveKeys()) o[k] = localStor
 function idb() { return new Promise((res, rej) => { const r = indexedDB.open('ww_backup', 1); r.onupgradeneeded = () => r.result.createObjectStore('b'); r.onsuccess = () => res(r.result); r.onerror = rej; }); }
 async function backup() { try { const db = await idb(); await new Promise((res, rej) => { const tx = db.transaction('b', 'readwrite'); tx.objectStore('b').put({ t: Date.now(), d: snapshot() }, 'last'); tx.oncomplete = res; tx.onerror = rej; }); return true; } catch (e) { return false; } }
 async function readBackup() { const db = await idb(); return new Promise((res, rej) => { const r = db.transaction('b').objectStore('b').get('last'); r.onsuccess = () => res(r.result); r.onerror = rej; }); }
-function restoreObj(o) { let n = 0; for (const [k, v] of Object.entries(o)) if (k.startsWith('ww_') && k !== 'ww_version') { try { localStorage.setItem(k, v); n++; } catch (e) { alert('Speicher voll – nicht alles konnte geladen werden.'); break; } } return n; }
+function restoreObj(o) { let n = 0; for (const [k, v] of Object.entries(o)) if (k.startsWith('ww_') && k !== 'ww_version') { try { localStorage.setItem(k, v); n++; } catch (e) { alert(tr('Speicher voll – nicht alles konnte geladen werden.')); break; } } return n; }
 function worldCount() { try { return (JSON.parse(localStorage.getItem('ww_index') || '[]')).length; } catch (e) { return 0; } }
 function showSaves() { const n = worldCount(); $('#saveInfo').textContent = n ? `(${n} Welt${n === 1 ? '' : 'en'})` : '(noch keine)'; }
 showSaves();
 $('#btnExport').onclick = () => { const blob = new Blob([JSON.stringify({ weltenwaechter: 1, saves: snapshot() })], { type: 'application/json' }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'weltenwaechter-sicherung.json'; a.click(); };
 $('#btnImport').onclick = () => $('#file').click();
-$('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.saves) { restoreObj(d.saves); alert('Sicherung geladen!'); } else if (d.cfg) { localStorage.setItem('ww_pending_import', JSON.stringify(d)); alert('Welt wird beim Spielen importiert.'); } } catch (err) { alert('Datei konnte nicht gelesen werden.'); } showSaves(); };
-$('#btnRestore').onclick = async () => { try { const b = await readBackup(); if (!b) return alert('Noch keine Auto-Sicherung vorhanden.'); if (confirm(`Sicherung vom ${new Date(b.t).toLocaleString('de-DE')} laden? Aktuelle Welten mit gleichem Namen werden ersetzt.`)) { restoreObj(b.d); showSaves(); alert('Wiederhergestellt!'); } } catch (e) { alert('Keine Sicherung gefunden.'); } };
+$('#file').onchange = async e => { const f = e.target.files[0]; if (!f) return; try { const d = JSON.parse(await f.text()); if (d.saves) { restoreObj(d.saves); alert(tr('Sicherung geladen!')); } else if (d.cfg) { localStorage.setItem('ww_pending_import', JSON.stringify(d)); alert(tr('Welt wird beim Spielen importiert.')); } } catch (err) { alert(tr('Datei konnte nicht gelesen werden.')); } showSaves(); };
+$('#btnRestore').onclick = async () => { try { const b = await readBackup(); if (!b) return alert(tr('Noch keine Auto-Sicherung vorhanden.')); if (confirm(tr(`Sicherung vom ${new Date(b.t).toLocaleString('de-DE')} laden? Aktuelle Welten mit gleichem Namen werden ersetzt.`))) { restoreObj(b.d); showSaves(); alert(tr('Wiederhergestellt!')); } } catch (e) { alert(tr('Keine Sicherung gefunden.')); } };
 
 // ---------- Musik-Schalter (gilt auch im Spiel) ----------
 const mBtn = () => $('#btnMusic').textContent = localStorage.getItem('ww_music') === 'off' ? '🔇 Musik aus' : '🔊 Musik an';
@@ -104,7 +105,7 @@ const local = localStorage.getItem('ww_version');
 $('#vLocal').textContent = local || 'neu';
 function setState(t, cls) { const s = $('#vState'); s.textContent = t; s.className = 'tag ' + (cls || ''); }
 function progress(p) { $('#bar').style.display = p == null ? 'none' : 'block'; $('#bar div').style.width = (p || 0) + '%'; }
-function showNews(v) { $('#news').innerHTML = `<div class="hint" style="margin-top:8px">Neu in ${v.version}:</div><ul>${v.notes.map(n => `<li>${n.replace(/</g, '&lt;')}</li>`).join('')}</ul>`; }
+function showNews(v) { $('#news').innerHTML = `<div class="hint" style="margin-top:8px">Neu in ${v.version}:</div><ul>${(LANG === 'en' && v.notes_en ? v.notes_en : v.notes).map(n => `<li>${n.replace(/</g, '&lt;')}</li>`).join('')}</ul>`; }
 async function installUpdate(v) {
   setState('Update wird installiert…'); progress(10);
   await backup(); progress(30); // Spielstände vorher sichern
@@ -114,7 +115,7 @@ async function installUpdate(v) {
       await reg.update(); progress(60);
       const keys = await caches.keys(); await Promise.all(keys.filter(k => k.startsWith('weltenwaechter')).map(k => caches.delete(k)));
       const c = await caches.open('weltenwaechter-v' + v.version);
-      const files = ['game.html', 'js/powers.js', 'js/world.js', 'js/art.js', 'js/combat.js', 'js/chat.js', 'js/events.js', 'js/music.js'];
+      const files = ['game.html', 'js/i18n.js', 'js/god.js', 'js/powers.js', 'js/world.js', 'js/art.js', 'js/combat.js', 'js/chat.js', 'js/events.js', 'js/music.js'];
       let i = 0; for (const f of files) { try { const r = await fetch(f, { cache: 'reload' }); if (r.ok) await c.put(f, r); } catch (e) { } progress(60 + (++i / files.length) * 38); }
     } catch (e) { }
   }

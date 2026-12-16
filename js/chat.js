@@ -35,6 +35,7 @@ function relationTo(p, q) {
 }
 
 function chatReply(p, raw) {
+  raw = chatToDe(raw);
   const m = raw.toLowerCase().trim(), god = godName(), t = W.towns[p.town], town = t ? t.name : 'der Wildnis', era = clamp(Math.floor(t ? t.tech : 0), 0, MAXERA);
   const F = p.faith, tier = F >= 0.75 ? 3 : F >= 0.45 ? 2 : F >= 0.2 ? 1 : 0, child = !isAdult(p), a = Math.floor(age(p));
   const partner = getP(p.partner), kids = p.kids.map(getP).filter(k => k && k.alive);

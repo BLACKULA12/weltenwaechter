@@ -40,12 +40,49 @@ const POWERS = {
   luck: { n: 'Glück', c: '#7dff7d', adj: 'Glücks', str: 1.0, die: 0.3 },
   clone: { n: 'Klonen', c: '#a0e0ff', adj: 'Spiegel', str: 1.8 },
   psychic: { n: 'Hellsehen', c: '#ffd6ff', adj: 'Seher', str: 1.0 },
-  void: { n: 'Leere', c: '#30203f', adj: 'Abgrund', str: 2.3 }
+  void: { n: 'Leere', c: '#30203f', adj: 'Abgrund', str: 2.3 },
+  // ----- Anime-Fähigkeiten -----
+  spiritk: { n: 'Geist-Gefährte', c: '#ffd34d', adj: 'Geister', str: 2.2, anime: 1 },
+  domain: { n: 'Domäne', c: '#7b2cbf', adj: 'Domänen', str: 2.6, anime: 1 },
+  cursed: { n: 'Fluchenergie', c: '#3c096c', adj: 'Fluch', str: 2.1, anime: 1 },
+  shadowbeast: { n: 'Schattenbestien', c: '#1b1b2f', adj: 'Bestien', str: 2.0, anime: 1 },
+  ki: { n: 'Ki-Strahl', c: '#4cc9f0', adj: 'Ki', str: 2.0, anime: 1 },
+  shadowclone: { n: 'Schattenklone', c: '#ff9f1c', adj: 'Ninja', str: 1.8, anime: 1 },
+  copyeye: { n: 'Kopierauge', c: '#d00000', adj: 'Augen', str: 1.7, anime: 1 },
+  chains: { n: 'Geisterketten', c: '#adb5bd', adj: 'Ketten', str: 1.7, anime: 1 },
+  soulcut: { n: 'Seelenklinge', c: '#e0e1dd', adj: 'Seelen', str: 2.1, anime: 1 },
+  beastform: { n: 'Bestienform', c: '#9c6644', adj: 'Bestien', str: 2.2, anime: 1 },
+  barrier: { n: 'Bannkreis', c: '#90e0ef', adj: 'Bann', str: 1.3, die: 0.2, anime: 1 },
+  reverse: { n: 'Umkehrheilung', c: '#caffbf', adj: 'Umkehr', str: 1.3, die: 0.25, anime: 1 },
+  nullify: { n: 'Kraftaufhebung', c: '#f8f9fa', adj: 'Null', str: 1.6, anime: 1 },
+  infinite: { n: 'Unberührbarkeit', c: '#a2d2ff', adj: 'Unendlich', str: 2.4, die: 0.1, anime: 1 },
+  flamefist: { n: 'Flammenfaust', c: '#f77f00', adj: 'Glut', str: 1.9, anime: 1 },
+  thunderstep: { n: 'Donnerschritt', c: '#ffee32', adj: 'Donner', str: 1.9, anime: 1 },
+  stretch: { n: 'Gummikörper', c: '#ff006e', adj: 'Gummi', str: 1.6, anime: 1 },
+  titan: { n: 'Titanenverwandlung', c: '#bc6c25', adj: 'Titanen', str: 2.7, anime: 1 },
+  hellfire: { n: 'Schwarzes Feuer', c: '#240046', adj: 'Höllen', str: 2.3, anime: 1 }
 };
 const POWER_KEYS = Object.keys(POWERS);
 const HERO_NOUNS = ['wächter', 'phönix', 'falke', 'klinge', 'komet', 'titan', 'sturm', 'engel', 'ritter', 'stern', 'herz', 'schild', 'löwe', 'funke'];
 const VILLAIN_NOUNS = ['fürst', 'dämon', 'tyrann', 'viper', 'schrecken', 'schlächter', 'hexer', 'wolf', 'könig', 'fluch', 'würger', 'kaiser', 'bestie', 'zorn'];
 const HERO_CAPES = ['#d62828', '#1d4ed8', '#f59e0b', '#059669', '#7c3aed', '#0891b2', '#e11d48', '#f8fafc'];
 const VILLAIN_CAPES = ['#2a1235', '#4a0e0e', '#2d2d2d', '#3b0a45', '#14213d', '#3f0d12'];
-function powerStr(p) { return p.power ? p.plevel * (POWERS[p.power].str || 1.4) : 0; }
+function powerStr(p) { return p.power ? p.plevel * (POWERS[p.power].str || 1.4) * (p.spirit ? 1.35 : 1) : 0; }
+
+// ----- Geist-Gefährten: ein sichtbarer Kampfgeist, der hinter seinem Träger schwebt -----
+const SPIRIT_A = ['Goldene', 'Silberne', 'Purpurne', 'Kristallene', 'Scharlachrote', 'Stille', 'Ewige', 'Brüllende', 'Lachende', 'Gläserne', 'Eiserne', 'Verrückte', 'Tanzende', 'Weinende', 'Leuchtende', 'Schwarze'];
+const SPIRIT_B = ['Faust', 'Krone', 'Sonate', 'Uhr', 'Maske', 'Rüstung', 'Hymne', 'Klinge', 'Puppe', 'Sphinx', 'Dame', 'Ballade', 'Bestie', 'Melodie', 'Göttin', 'Statue'];
+const SPIRIT_SKILL = [
+  ['Faustsalve', 'schlägt hundertmal in einer Sekunde zu'], ['Zeitsprung', 'hält für einen Herzschlag die Zeit an'], ['Heilberührung', 'setzt Wunden wieder zusammen'],
+  ['Wandelhand', 'verwandelt alles, was sie berührt'], ['Seelenraub', 'reißt Seelen aus Körpern'], ['Spiegelung', 'wirft jeden Angriff zurück'],
+  ['Explosionsberührung', 'lässt Dinge explodieren'], ['Geisterpfeile', 'feuert Pfeile aus Licht'], ['Rückspulen', 'dreht Ereignisse zurück']];
+function powerAwaken(p) {
+  // Wer die Kraft „Geist-Gefährte“ hat (oder selten auch andere Starke), bekommt einen eigenen Kampfgeist
+  if (!p.power || p.spirit) return;
+  const rnd = (typeof W !== 'undefined' && W && W.rng) ? () => W.rng.next() : Math.random;
+  if (p.power !== 'spiritk' && !(p.plevel >= 8 && rnd() < 0.15)) return;
+  const pick = a => a[Math.floor(rnd() * a.length)], sk = pick(SPIRIT_SKILL);
+  const col = ['#ffd34d', '#c77dff', '#4cc9f0', '#ff4d6d', '#7ae582', '#f8f9fa', '#ff9f1c'][Math.floor(rnd() * 7)];
+  p.spirit = { n: pick(SPIRIT_A) + ' ' + pick(SPIRIT_B), c: col, s: sk[0], d: sk[1] };
+}
 function powerDie(p) { return p.power && POWERS[p.power].die != null ? POWERS[p.power].die : 0.55; }

@@ -1,20 +1,28 @@
 {
-  "version": "3.2.0",
+  "version": "4.0.0",
   "date": "2026-12-16",
   "notes": [
-    "Das Spiel heißt jetzt World Watcher!",
-    "Schnelleres Wachstum: Junge Welten wachsen viel schneller (mehr Kinder, schneller Partner, mehr Wanderer)",
-    "Komplett neue Grafik: Figuren mit großen Köpfen und Augen, große Häuser, Tempel für dich",
-    "Echte Landschaften: Kontinente, Wüsten, Dschungel, Taiga, Tundra, Sümpfe, Savannen, Flüsse – mit Namen",
-    "3D-Relief: Berge, Hügel und Klippen werfen Schatten",
-    "37 Superkräfte statt 10 (Lava, Zeitstopp, Riesenwuchs, Gedankenkontrolle, Blutmagie …)",
-    "Echte Schlachten Mann gegen Mann mit Keulen, Schwertern, Gewehren und Lichtklingen",
-    "Befehle im Chat: Lass Gläubige jemanden angreifen, eine Familie gründen, umziehen, putschen, Krieg führen",
-    "Überzeugen: Wunder und Nachdruck machen Menschen gehorsamer",
-    "Göttlicher Blitz und Heilung direkt bei jeder Person",
-    "Ereignisse: Feste, Bestien, Attentate, Räuber, Expeditionen, Liebesdramen, Rache",
-    "Menschen reden miteinander (Sprechblasen)",
-    "Hintergrundmusik – friedlich oder kriegerisch, je nach Lage",
-    "Neuer Launcher mit automatischen Updates und Spielstand-Sicherung"
+    "Deutsch oder Englisch: Sprache im Launcher und im Menü umschalten",
+    "Menschen können jetzt über Berge und Flüsse laufen und tragen Berge Stein für Stein ab – die Völker treffen sich endlich",
+    "Neue Landkarten: keine Riesenberge mehr in der Mitte, Gebirge als einzelne große Berge mit Pässen",
+    "6 Weltformen: Kontinente, Pangäa, Inselwelt, Zwei Kontinente, Ringwelt, Flachland",
+    "11 neue Weltvarianten: Anime-Welt, Blutige Welt, Ewiger Krieg, Inselreich, Pangäa, Eiszeit, Königreiche …",
+    "Gottes-Werkzeuge (🪄): Berge abtragen oder erschaffen, Land, Wasser, Wald, Meteor, Blitz, Menschen, Kräfte",
+    "Wunder & Cheats: Alle glauben an dich, Weltfrieden, Weltkrieg, Überfluss, Zeitalter +1, Liebe für alle, Seuche, Apokalypse",
+    "Körper übernehmen: Steuere einen Menschen selbst, greif an, gestehe Liebe oder rede mit anderen",
+    "19 neue Anime-Fähigkeiten: Geist-Gefährten, Domäne, Fluchenergie, Schattenklone, Titanenverwandlung …",
+    "Blitz-Abfrage jetzt als Ja/Nein-Fenster im Spiel"
+  ],
+  "notes_en": [
+    "German or English: switch the language in the launcher and the menu",
+    "People can now cross mountains and rivers and tear mountains down stone by stone – nations finally meet",
+    "New maps: no giant mountains in the middle anymore, ranges look like single big mountains with passes",
+    "World shapes: continents, Pangaea, islands, two continents, ring world, flatland",
+    "11 new world variants: Anime world, Bloody world, Eternal war, Island kingdom, Pangaea, Ice age, Kingdoms …",
+    "God tools (🪄): dig or raise mountains, land, water, forest, meteor, lightning, humans, powers",
+    "Miracles & cheats: everyone believes in you, world peace, world war, abundance, era +1, love for all, plague, apocalypse",
+    "Possess a body: control a human yourself, attack, confess love or talk to others",
+    "19 new anime abilities: spirit companions, domains, curse energy, shadow clones, titan shift …",
+    "Lightning confirmation is now a Yes/No popup inside the game"
   ]
 }

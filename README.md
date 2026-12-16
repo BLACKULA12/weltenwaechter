@@ -83,3 +83,15 @@ Manchmal haben Menschen auch von selbst Visionen, oder ein Prophet steht ganz oh
 - **⚡ Blitz** und **💚 Heilen** bei jeder Person.
 - **Ereignisse**: Feste, Bestien, Räuber, Attentate, Turniere, Expeditionen, Ketzer, Liebesdramen und Rache.
 - **Sprechblasen** und **Hintergrundmusik** (🔊-Knopf oben).
+
+## 🌐 Update 4.0: Englisch, Gottes-Werkzeuge, Anime-Kräfte
+- **Deutsch / English**: Sprache im Launcher oder im Menü umschalten (🇬🇧 / 🇩🇪). Spielstände funktionieren in beiden Sprachen.
+- **Berge sind kein Hindernis mehr**: Menschen laufen über Berge und Flüsse (langsamer) und **tragen Berge ab**, damit die Völker sich treffen.
+- **Neue Karten**: Gebirge sehen aus wie einzelne große Berge, keine riesige Bergwand mehr in der Mitte. Weltformen: Kontinente, Pangäa, Inselwelt, Zwei Kontinente, Ringwelt, Flachland.
+- **11 neue Weltvarianten**: Anime-Welt, Blutige Welt, Ewiger Krieg, Inselreich, Pangäa, Zwei Kontinente, Ringwelt, Flaches Paradies, Eiszeit, Königreiche.
+- **🪄 Gottes-Werkzeuge**: Berge abtragen oder erschaffen, Land, Wasser, Wald, Blumen, Meteor, Blitz, Menschen erschaffen, Kräfte schenken.
+- **✨ Wunder & Cheats**: Alle glauben an dich, Weltfrieden, Weltkrieg, Überfluss, Zeitalter +1, Liebe für alle, 20 Menschen, alle Berge abtragen, Seuche, Apokalypse.
+- **👁️ Körper übernehmen**: Steuere einen Menschen selbst – laufen, angreifen, Liebe gestehen, reden.
+- **19 Anime-Fähigkeiten** mit eigenen Namen: Geist-Gefährten (ein Kampfgeist schwebt hinter der Person), Domäne, Fluchenergie, Schattenklone, Kopierauge, Seelenklinge, Titanenverwandlung, Schwarzes Feuer …
+- **Ja/Nein-Fenster im Spiel** statt Browser-Abfragen (z. B. beim Blitz).
+- Alte Welten behalten ihre Landkarte; ihre Menschen können jetzt aber auch Berge überqueren und abtragen.
