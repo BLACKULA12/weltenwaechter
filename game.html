@@ -1,0 +1,1863 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Weltenwächter – Gott-Simulation</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Weltenwächter">
+<meta name="theme-color" content="#120f1d">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{--bg:#120f1d;--panel:#1d1830;--panel2:#282143;--line:#41376b;--text:#ece7ff;--dim:#9d93c9;--acc:#ffcc4d;--acc2:#6fd3ff;--bad:#ff6b6b;--good:#7be07b}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"Lucida Console","Courier New",monospace;font-size:13px;overflow:hidden}
+button{font-family:inherit;font-size:13px;font-weight:bold;background:var(--panel2);color:var(--text);border:2px solid var(--line);padding:6px 10px;cursor:pointer;box-shadow:0 3px 0 #0009;border-radius:2px}
+button:hover{border-color:var(--acc)} button:active{transform:translateY(2px);box-shadow:0 1px 0 #0009}
+button.on{background:var(--acc);color:#241a00;border-color:var(--acc)}
+button.big{font-size:16px;padding:12px 18px}
+button.danger{border-color:#7a2f3f}
+input,select{font-family:inherit;font-size:13px;background:#0f0c19;color:var(--text);border:2px solid var(--line);padding:4px 6px;border-radius:2px}
+input[type=range]{padding:0;width:100%;accent-color:var(--acc)}
+input[type=color]{padding:0;width:40px;height:26px}
+h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
+.screen{position:absolute;inset:0;display:none}
+.screen.show{display:flex}
+/* ===== Menü ===== */
+#menu{flex-direction:column;align-items:center;justify-content:flex-start;padding-top:5vh;overflow:auto;background:radial-gradient(circle at 50% 20%,#2b2150 0,#120f1d 70%)}
+#logo{image-rendering:pixelated;width:min(720px,92vw)}
+.sub{color:var(--dim);margin:6px 0 22px 0;text-align:center}
+#saveList{width:min(720px,92vw);margin-top:18px}
+.saveRow{display:flex;align-items:center;gap:10px;background:var(--panel);border:2px solid var(--line);padding:10px;margin-bottom:8px}
+.saveRow .info{flex:1}
+.saveRow .info b{color:var(--acc)}
+/* ===== Erstellen ===== */
+#create{flex-direction:row;overflow:hidden}
+#createForm{flex:1;overflow:auto;padding:18px 22px}
+#createSide{width:380px;background:var(--panel);border-left:2px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:12px;overflow:auto}
+.group{background:var(--panel);border:2px solid var(--line);padding:12px 14px;margin-bottom:14px}
+.group h3{color:var(--acc);font-size:14px}
+.row{display:grid;grid-template-columns:210px 1fr 70px;align-items:center;gap:10px;margin:7px 0}
+.row .lbl small{display:block;color:var(--dim);font-size:11px;font-weight:normal}
+.row .val{text-align:right;color:var(--acc2);font-weight:bold}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.presets button{font-size:12px;padding:5px 8px}
+.skinRow{display:grid;grid-template-columns:28px 1fr 40px;gap:8px;align-items:center;margin:4px 0}
+.sw{width:24px;height:24px;border:2px solid #000;display:inline-block}
+#previewMap{width:100%;image-rendering:pixelated;border:2px solid var(--line);background:#000}
+/* ===== Spiel ===== */
+#game{flex-direction:column}
+#topbar{height:46px;display:flex;align-items:center;gap:8px;padding:0 10px;background:var(--panel);border-bottom:2px solid var(--line);white-space:nowrap;overflow-x:auto}
+#topbar .stat{padding:0 6px;color:var(--dim)} #topbar .stat b{color:var(--text)}
+#topbar .sep{width:2px;height:26px;background:var(--line);margin:0 4px}
+#yearTxt{color:var(--acc)!important;font-size:16px}
+#speedBtns button{padding:4px 8px;min-width:42px}
+#main{flex:1;display:flex;min-height:0}
+#viewWrap{flex:1;position:relative;min-width:0}
+#view{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;cursor:grab;display:block}
+#side{width:340px;background:var(--panel);border-left:2px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#mini{width:100%;image-rendering:pixelated;cursor:pointer;border-bottom:2px solid var(--line);display:block}
+#tabs{display:flex}
+#tabs button{flex:1;padding:6px 2px;font-size:12px;box-shadow:none;border-width:0 0 2px 0}
+#tabBody{flex:1;overflow:auto;padding:10px}
+.logE{padding:5px 4px;border-bottom:1px solid #2c2550;cursor:pointer;line-height:1.35}
+.logE:hover{background:#2a2346}
+.logE .y{color:var(--acc);font-weight:bold;margin-right:4px}
+.kv{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dashed #2c2550}
+.kv span:first-child{color:var(--dim)}
+.link{color:var(--acc2);cursor:pointer;text-decoration:underline}
+.pill{display:inline-block;padding:1px 6px;border:1px solid var(--line);margin:1px;font-size:11px}
+.hint{color:var(--dim);font-size:11px;line-height:1.4}
+#toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:#000c;border:2px solid var(--acc);padding:8px 14px;display:none;z-index:5;pointer-events:none}
+/* ===== Dialog ===== */
+#dlg{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:20}
+#dlg.show{display:flex}
+#dlgBox{background:var(--panel);border:3px solid var(--acc);padding:18px;width:min(640px,94vw);max-height:92vh;overflow:auto;box-shadow:0 8px 0 #000}
+.custGrid{display:grid;grid-template-columns:160px 1fr;gap:16px}
+#custPrev{width:150px;height:200px;image-rendering:pixelated;background:#3a6b30;border:2px solid var(--line)}
+.f{margin:6px 0}.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
+.swatches{display:flex;gap:4px;flex-wrap:wrap}
+.swatches .sw{cursor:pointer;width:22px;height:22px}
+.swatches .sw.sel{outline:3px solid var(--acc)}
+#view{touch-action:none}
+/* ===== Chat ===== */
+#chatLog{height:min(46vh,360px);overflow:auto;background:#0f0c19;border:2px solid var(--line);padding:8px;margin:8px 0}
+.msg{margin:6px 0;padding:7px 10px;max-width:85%;line-height:1.4;border:2px solid var(--line);white-space:pre-wrap}
+.msg.god{margin-left:auto;background:#3b2f10;border-color:var(--acc);color:#ffe9a8}
+.msg.npc{background:var(--panel2)}
+.msg.sys{max-width:100%;text-align:center;color:var(--dim);border:none;font-size:11px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
+.chips button{font-size:11px;padding:4px 7px}
+#chatIn{flex:1;font-size:16px}
+.faithBar{height:8px;background:#0f0c19;border:1px solid var(--line);margin-top:3px}
+.faithBar div{height:100%;background:linear-gradient(90deg,#9d93c9,#ffcc4d)}
+/* ===== Handy / iPhone ===== */
+#topbar{padding-top:env(safe-area-inset-top)}
+@media (max-width:820px){
+  html,body{font-size:12px}
+  input,select{font-size:16px}
+  #topbar{height:auto;min-height:44px;gap:4px;padding-left:max(6px,env(safe-area-inset-left))}
+  #topbar .stat{padding:0 3px}
+  #main{flex-direction:column}
+  #side{width:100%;height:42%;border-left:none;border-top:2px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  #mini{display:none}
+  #create{flex-direction:column;overflow:auto}
+  #createForm{overflow:visible;padding:12px}
+  #createSide{width:100%;border-left:none;border-top:2px solid var(--line);overflow:visible;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+  #previewMap{max-height:160px;object-fit:contain}
+  .row{grid-template-columns:1fr 1fr 64px}
+  .custGrid{grid-template-columns:1fr}
+  #custPrev{width:110px;height:146px;margin:0 auto;display:block}
+  #menu{padding-top:calc(3vh + env(safe-area-inset-top))}
+}
+</style>
+</head>
+<body>
+
+<!-- ================= HAUPTMENÜ ================= -->
+<div id="menu" class="screen show">
+  <canvas id="logo" width="240" height="40"></canvas>
+  <div class="sub">Eine Gott-Simulation · Erschaffe Welten, setze ihre Gesetze und sieh zu, wie die Geschichte von selbst entsteht.</div>
+  <button class="big" id="btnNew">✨ Neue Welt erschaffen</button>
+  <div id="saveList"></div>
+  <div style="margin:10px 0 30px 0;display:flex;gap:8px">
+    <button onclick="location.href='index.html'">🚀 Zum Launcher</button>
+    <button id="btnImport">📂 Welt-Datei importieren</button>
+    <input type="file" id="fileImport" accept=".json,application/json" style="display:none">
+  </div>
+  <div class="hint" style="max-width:640px;text-align:center;margin-bottom:30px">
+    PC: Ziehen = Karte bewegen · Mausrad = Zoom · Klick = Person/Stadt ansehen · Rechtsklick = Anpassen · Leertaste = Pause · Tasten 1–8 = Tempo<br>
+    iPhone: Wischen = bewegen · Zwei Finger = Zoom · Tippen = ansehen · Lange drücken = Anpassen · 💬 = mit der Person sprechen<br>
+    <b>Auf dem iPhone installieren:</b> In Safari öffnen → Teilen-Knopf ⬆ → „Zum Home-Bildschirm“.
+  </div>
+</div>
+
+<!-- ================= WELT ERSTELLEN ================= -->
+<div id="create" class="screen">
+  <div id="createForm">
+    <h2>🌍 Neue Welt erschaffen</h2>
+    <div class="hint" style="margin-bottom:10px">Wähle eine Vorlage oder stelle alles selbst ein. Du bist der Gott – du bestimmst die Regeln, danach schaust du nur noch zu.</div>
+    <div class="presets" id="presetBtns"></div>
+    <div id="formGroups"></div>
+  </div>
+  <div id="createSide">
+    <h3 style="color:var(--acc)">Vorschau der Welt</h3>
+    <canvas id="previewMap"></canvas>
+    <div class="f"><label>Name der Welt</label><input id="cfgName" style="width:100%"></div>
+    <div class="f"><label>Seed (gleicher Seed = gleiche Landkarte)</label>
+      <div style="display:flex;gap:6px"><input id="cfgSeed" style="flex:1"><button id="btnSeed" title="Zufällige Karte">🎲</button></div></div>
+    <div class="f"><label>Startjahr (auch negativ möglich, z. B. -3000)</label><input id="cfgYear" type="number" style="width:100%"></div>
+    <div class="f"><label>Dein Name als Gott (so sprechen die Menschen von dir)</label><input id="cfgGod" style="width:100%"></div>
+    <div class="hint">Die Simulation läuft ab dem Startjahr endlos weiter – bis ins Jahr 50.000 und darüber hinaus. Du stellst nur <b>Chancen</b> ein: Wie oft etwas wirklich passiert, entscheidet das Schicksal.</div>
+    <div style="flex:1"></div>
+    <button class="big" id="btnCreate">🌱 Welt erschaffen</button>
+    <button id="btnBack">← Zurück</button>
+  </div>
+</div>
+
+<!-- ================= SPIEL ================= -->
+<div id="game" class="screen">
+  <div id="topbar">
+    <button id="btnMenu" title="Speichern & zum Menü">☰</button>
+    <button id="btnSave" title="Speichern">💾</button>
+    <span class="sep"></span>
+    <span class="stat" id="worldNameTxt"></span>
+    <span class="stat"><b id="yearTxt">Jahr 0</b> <span id="seasonTxt"></span></span>
+    <span class="sep"></span>
+    <span class="stat">👥 <b id="popTxt">0</b></span>
+    <span class="stat">🏘 <b id="townTxt">0</b></span>
+    <span class="stat">⚡ <b id="powTxt">0</b></span>
+    <span class="stat">⚔ <b id="warTxt">0</b></span>
+    <span class="stat" title="Menschen, die an dich glauben">🙏 <b id="faithTxt">0</b></span>
+    <span class="sep"></span>
+    <span id="speedBtns"></span>
+    <button id="btnJump" title="Zeitsprung: 100 Jahre vorspulen">⏭ 100 J.</button>
+    <span class="sep"></span>
+    <button id="btnNames" title="Namen anzeigen">🏷</button>
+    <button id="btnMusic" title="Musik an/aus">🔊</button>
+  </div>
+  <div id="main">
+    <div id="viewWrap"><canvas id="view"></canvas><div id="toast"></div></div>
+    <div id="side">
+      <canvas id="mini"></canvas>
+      <div id="tabs">
+        <button data-tab="log" class="on">📜 Chronik</button>
+        <button data-tab="stats">📊 Statistik</button>
+        <button data-tab="sel">🔍 Auswahl</button>
+        <button data-tab="world">⚙ Welt</button>
+      </div>
+      <div id="tabBody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="dlg"><div id="dlgBox"></div></div>
+
+<script src="js/powers.js"></script>
+<script src="js/world.js"></script>
+<script src="js/art.js"></script>
+<script src="js/combat.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/events.js"></script>
+<script src="js/music.js"></script>
+<script>
+"use strict";
+/* =====================================================================
+   WELTENWÄCHTER – Gott-Simulation in Pixel-Art
+   Alles in einer Datei: Weltgenerator, Simulation, Grafik, Speichern.
+   ===================================================================== */
+
+// ---------- Hilfsfunktionen ----------
+const $ = s => document.querySelector(s);
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+function cnv(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+function hashStr(s) { s = String(s); let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+class RNG {
+  constructor(s) { this.s = (s >>> 0) || 1; }
+  next() { this.s = (this.s + 0x6D2B79F5) >>> 0; let t = this.s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }
+  range(a, b) { return a + (b - a) * this.next(); }
+  int(a, b) { return a + Math.floor(this.next() * (b - a + 1)); }
+  pick(arr) { return arr[Math.floor(this.next() * arr.length)]; }
+  chance(p) { return this.next() < p; }
+  wpick(w) { let s = 0; for (const v of w) s += v; let r = this.next() * s; for (let i = 0; i < w.length; i++) { r -= w[i]; if (r <= 0) return i; } return w.length - 1; }
+  shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(this.next() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+}
+function hash2(x, y, s) { let h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(s | 0, 1442695041); h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16; return (h >>> 0) / 4294967296; }
+function vnoise(x, y, s) {
+  const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
+  const u = xf * xf * (3 - 2 * xf), v = yf * yf * (3 - 2 * yf);
+  const a = hash2(xi, yi, s), b = hash2(xi + 1, yi, s), c = hash2(xi, yi + 1, s), d = hash2(xi + 1, yi + 1, s);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
+function fbm(x, y, s, oct) { let f = 0, amp = 0.5, fr = 1, n = 0; for (let i = 0; i < oct; i++) { f += vnoise(x * fr, y * fr, s + i * 131) * amp; n += amp; amp *= 0.5; fr *= 2; } return f / n; }
+function shade(hex, f) {
+  let r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
+  if (f < 0) { r *= 1 + f; g *= 1 + f; b *= 1 + f; } else { r += (255 - r) * f; g += (255 - g) * f; b += (255 - b) * f; }
+  return '#' + [r, g, b].map(v => clamp(Math.round(v), 0, 255).toString(16).padStart(2, '0')).join('');
+}
+
+function mixHex(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), A = p(a), B = p(b);
+  return '#' + A.map((v, i) => clamp(Math.round(v + (B[i] - v) * t), 0, 255).toString(16).padStart(2, '0')).join('');
+}
+
+// ---------- Konstanten ----------
+const T = 16; // Kachelgröße in Pixeln
+const ERA = ['Steinzeit', 'Mittelalter', 'Industriezeit', 'Moderne', 'Zukunft', 'Raumfahrt-Zeitalter', 'Sternenzeitalter', 'Kosmische Ära', 'Transzendenz'];
+const MAXERA = ERA.length - 1;
+const MONTHS = ['März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember', 'Januar', 'Februar'];
+// Erfindungen: in jedem Zeitalter gibt es viele kleine Schritte, damit man immer Fortschritt sieht
+const INVENTIONS = [
+  ['das Feuer', 'den Speer', 'Kleidung aus Fell', 'die Höhlenmalerei', 'den Bogen', 'die Töpferei', 'den Ackerbau', 'das Rad'],
+  ['die Schrift', 'die Eisenschmiede', 'die Wassermühle', 'den Kompass', 'die Brille', 'den Buchdruck', 'das Fernrohr'],
+  ['die Dampfmaschine', 'die Eisenbahn', 'die Fotografie', 'die Elektrizität', 'das Telefon', 'die Glühbirne', 'das Auto'],
+  ['das Flugzeug', 'das Radio', 'das Fernsehen', 'den Computer', 'das Internet', 'das Smartphone', 'die Raumstation'],
+  ['die Künstliche Intelligenz', 'Haushaltsroboter', 'die Fusionsenergie', 'die Genheilung', 'fliegende Autos', 'die Mondbasis'],
+  ['die Marskolonie', 'den Weltraumaufzug', 'den Asteroidenbergbau', 'den Kälteschlaf', 'den Ionenantrieb', 'Städte im All'],
+  ['den Warp-Antrieb', 'das Terraforming', 'den Dyson-Schwarm', 'den Kontakt mit Sternenwesen', 'den Teleporter'],
+  ['Zeitkristalle', 'das Hochladen des Bewusstseins', 'Materie aus Licht', 'die Sternenschmiede'],
+  ['Reisen durch Gedanken', 'die Erschaffung neuer Universen', 'die Einheit mit allem']
+];
+const OLD_GODS = ['die Sonne', 'den Mond', 'die Ahnen', 'den Donnergott', 'die Erdmutter', 'den Geist des Meeres', 'den Großen Bären', 'die Sterne', 'das Feuer'];
+const SEASON = ['🌱 Frühling', '☀️ Sommer', '🍂 Herbst', '❄️ Winter'];
+const TOWN_COLORS = ['#e84a5f', '#3fa7d6', '#f9c80e', '#7bc950', '#a86cc1', '#ff8c42', '#2ec4b6', '#f15bb5', '#9b5de5', '#00bbf9', '#c9a227', '#8ac926', '#ef476f', '#118ab2', '#06d6a0', '#ffd166'];
+const SKIN = ['#f7dcc8', '#efc09f', '#d59c72', '#b0764a', '#7e4b2c', '#55301d'];
+const SKIN_NAMES = ['Sehr hell', 'Hell', 'Mittel', 'Gebräunt', 'Dunkel', 'Sehr dunkel'];
+const HAIR = ['#1c1412', '#3d2618', '#6e4428', '#a5763c', '#e6c472', '#c4502c', '#d6d6dc', '#4a6cf0', '#e05ab0', '#53d08a'];
+const HAIR_NAMES = ['Schwarz', 'Dunkelbraun', 'Braun', 'Hellbraun', 'Blond', 'Rot', 'Grau', 'Blau', 'Pink', 'Grün'];
+const STYLES = ['kurz', 'lang', 'glatze', 'zopf', 'afro', 'irokese', 'dutt', 'locken'];
+const STYLE_NAMES = { kurz: 'Kurz', lang: 'Lang', glatze: 'Glatze', zopf: 'Pferdeschwanz', afro: 'Afro', irokese: 'Irokese', dutt: 'Dutt', locken: 'Locken' };
+const CLOTH = [
+  ['#8b6b4a', '#a3825a', '#6e5238', '#9c7c5c', '#7a6a4a', '#b08f62'],
+  ['#7d5a3c', '#4f6d3a', '#8a3b2e', '#3f5a7a', '#a08a5a', '#6a4a6a', '#9b2f2f'],
+  ['#3b4a6b', '#5a3a2a', '#6b6b6b', '#2f4f4f', '#7a2e2e', '#4a5a3a', '#8a7a5a'],
+  ['#e63946', '#457b9d', '#2a9d8f', '#f4a261', '#e9c46a', '#8338ec', '#ff006e', '#3a86ff', '#fb5607', '#06d6a0', '#f1f1f1'],
+  ['#e0e7ff', '#c0fdfb', '#a5b4fc', '#f0abfc', '#99f6e4', '#fef08a', '#cbd5e1', '#67e8f9'],
+  ['#f8fafc', '#e2e8f0', '#fb923c', '#38bdf8', '#cbd5e1'],
+  ['#1e1b4b', '#312e81', '#0f766e', '#7e22ce', '#0e7490'],
+  ['#fde68a', '#a7f3d0', '#c4b5fd', '#fbcfe8', '#bae6fd'],
+  ['#ffffff', '#fffbeb', '#f0fdfa', '#fdf4ff']
+];
+const PANTS = [['#5a4632', '#4a3a2a', '#6a5238'], ['#4a3a2a', '#3a3a4a', '#5a4a3a'], ['#2a2a3a', '#3a3a3a', '#4a3a2a'], ['#1d3557', '#2b2d42', '#3d405b', '#264653', '#495057'], ['#334155', '#1e293b', '#475569', '#94a3b8'],
+  ['#64748b', '#94a3b8', '#475569'], ['#0f172a', '#1e1b4b', '#134e4a'], ['#e2e8f0', '#cbd5e1', '#a78bfa'], ['#f1f5f9', '#fde68a', '#e0f2fe']];
+const MN = ['Adam', 'Amir', 'Ben', 'Bjarn', 'Caspian', 'Dario', 'Elias', 'Emeka', 'Finn', 'Gael', 'Hamza', 'Hiro', 'Ilias', 'Jamal', 'Jonas', 'Kofi', 'Kenji', 'Leon', 'Luca', 'Malik', 'Mateo', 'Milan', 'Noah', 'Nico', 'Omar', 'Oskar', 'Paul', 'Rafael', 'Ravi', 'Samir', 'Theo', 'Tomas', 'Yusuf', 'Zayn', 'Arin', 'Bodo', 'Darius', 'Emil', 'Felix', 'Henrik', 'Ivo', 'Joel', 'Kian', 'Lars', 'Marek', 'Nils', 'Orion', 'Pavel', 'Ruben', 'Silas', 'Taro', 'Ulf', 'Viktor', 'Wanja', 'Xaver', 'Yaro', 'Zoltan', 'Kwame', 'Mika', 'Anton'];
+const FN = ['Ada', 'Aisha', 'Alma', 'Amara', 'Ayla', 'Bea', 'Clara', 'Dalia', 'Ebony', 'Elif', 'Ella', 'Emma', 'Freya', 'Greta', 'Hana', 'Ida', 'Imani', 'Ines', 'Jana', 'Juna', 'Kira', 'Lea', 'Lina', 'Luna', 'Maja', 'Mara', 'Mila', 'Nala', 'Nia', 'Nora', 'Olga', 'Paula', 'Rosa', 'Sana', 'Sara', 'Selin', 'Sofia', 'Tara', 'Thea', 'Uma', 'Vera', 'Wanda', 'Yara', 'Zoe', 'Zuri', 'Liv', 'Malia', 'Esra', 'Kaya', 'Noemi', 'Abena', 'Yuki', 'Leila', 'Ronja'];
+const SUR_A = ['Stein', 'Wald', 'Berg', 'Feld', 'Sonnen', 'Mond', 'Eisen', 'Gold', 'Rot', 'Weiß', 'Schwarz', 'Wolf', 'Adler', 'Fuchs', 'Bach', 'Sturm', 'Licht', 'Nacht', 'Eich', 'Linden', 'Kron', 'Falk', 'Dorn', 'Rosen', 'Hirsch', 'Lang', 'Klein', 'Grün', 'Silber', 'Feuer', 'Asch', 'Kalt', 'Hell'];
+const SUR_B = ['er', 'mann', 'berg', 'feld', 'hof', 'schmidt', 'bach', 'dorf', 'hardt', 'wald', 'stein', 'brand', 'inger', 'heim', 'kamp'];
+const TOWN_A = ['Sturm', 'Gold', 'Eichen', 'Nebel', 'Sonnen', 'Mond', 'Stern', 'Silber', 'Rabens', 'Wolfs', 'Drachen', 'Kristall', 'Lichten', 'Schatten', 'Rosen', 'Eis', 'Glut', 'Wind', 'Stein', 'Bären', 'Falken', 'Tannen', 'Weiden', 'Asch', 'Morgen', 'Abend', 'Donner', 'Quell'];
+const TOWN_B = ['burg', 'heim', 'dorf', 'stadt', 'hafen', 'tal', 'furt', 'au', 'wacht', 'feste', 'quell', 'brück', 'hain', 'fels'];
+const LEADER = [['Häuptling', 'Häuptlingin'], ['König', 'Königin'], ['Fürst', 'Fürstin'], ['Bürgermeister', 'Bürgermeisterin'], ['Präsident', 'Präsidentin'],
+  ['Kommandant', 'Kommandantin'], ['Sternenregent', 'Sternenregentin'], ['Hüter', 'Hüterin'], ['Erleuchteter', 'Erleuchtete']];
+
+// ---------- Welt-Einstellungen ----------
+const SETTINGS = [
+  { g: 'Landkarte', k: 'size', label: 'Größe der Welt', type: 'select', opts: [['klein', 'Klein'], ['mittel', 'Mittel'], ['gross', 'Groß'], ['riesig', 'Riesig']], def: 'gross', map: true },
+  { g: 'Landkarte', k: 'land', label: 'Landmasse', desc: 'wenig = Inselwelt, viel = Kontinent', min: 0, max: 100, def: 50, map: true },
+  { g: 'Landkarte', k: 'tribes', label: 'Start-Siedlungen', desc: 'Wie viele Orte es am Anfang gibt', min: 1, max: 8, def: 1 },
+  { g: 'Landkarte', k: 'startPop', label: 'Erste Menschen', desc: '1 oder 2 = wie Adam & Eva. Die ersten 6 kannst du unten gestalten', min: 1, max: 200, def: 2, step: 1 },
+  { g: 'Zeitalter & Fortschritt', k: 'startTech', label: 'Start-Zeitalter', type: 'select', opts: ERA.map((e, i) => [i, e]), def: 0 },
+  { g: 'Zeitalter & Fortschritt', k: 'progress', label: 'Chance auf Fortschritt', desc: 'wie leicht Erfindungen gelingen', min: 0, max: 10, def: 2, live: true, chance: 10 },
+  { g: 'Leben & Familie', k: 'lifespan', label: 'Normale Lebenserwartung', desc: 'wann genau jemand stirbt, entscheidet das Schicksal', min: 20, max: 1000, def: 80, step: 5, live: true },
+  { g: 'Leben & Familie', k: 'immortal', label: 'Unsterblich', desc: 'Niemand stirbt an Altersschwäche', type: 'check', def: false, live: true },
+  { g: 'Leben & Familie', k: 'fertility', label: 'Chance auf Kinder', desc: 'wie gern Paare Kinder wollen', min: 0, max: 100, def: 50, live: true, chance: 100 },
+  { g: 'Leben & Familie', k: 'sameSex', label: 'Chance auf gleichgeschl. Liebe', desc: 'kann vorkommen – wie oft, entscheidet das Schicksal', min: 0, max: 40, def: 8, live: true, chance: 40 },
+  { g: 'Leben & Familie', k: 'divorce', label: 'Chance auf Trennungen', desc: 'kann passieren – muss aber nicht', min: 0, max: 100, def: 15, live: true, chance: 100 },
+  { g: 'Gesellschaft', k: 'law', label: 'Gesetze & Ordnung', desc: '0 = Welt ohne Gesetze (Anarchie)', min: 0, max: 100, def: 70, live: true, chance: 100, words: ['keine', 'kaum', 'wenig', 'mittel', 'streng', 'sehr streng'] },
+  { g: 'Gesellschaft', k: 'aggression', label: 'Chance auf Streit & Kriege', desc: 'ob es Kriege gibt, entscheidet das Schicksal', min: 0, max: 100, def: 30, live: true, chance: 100 },
+  { g: 'Gesellschaft', k: 'events', label: 'Chance auf Ereignisse', desc: 'Feste, Bestien, Attentate, Räuber, Expeditionen, Dramen', min: 0, max: 100, def: 60, live: true, chance: 100 },
+  { g: 'Gesellschaft', k: 'faith', label: 'Chance auf Glauben', desc: 'wie leicht Menschen an Götter (an dich!) glauben', min: 0, max: 100, def: 50, live: true, chance: 100 },
+  { g: 'Superkräfte', k: 'powerPct', label: 'Chance auf Superkräfte', desc: 'ob bei einer Geburt Kräfte erwachen können', min: 0, max: 100, def: 0, live: true, chance: 100 },
+  { g: 'Superkräfte', k: 'inherit', label: 'Chance auf Vererbung', desc: 'ob Kinder die Kraft erben können', min: 0, max: 100, def: 50, live: true, chance: 100 },
+  { g: 'Natur', k: 'resources', label: 'Nahrung & Rohstoffe', desc: 'wie fruchtbar das Land ist', min: 30, max: 200, def: 100, step: 5, live: true, chance: 200, words: ['karg', 'karg', 'mager', 'normal', 'reich', 'üppig'] },
+  { g: 'Natur', k: 'disasters', label: 'Chance auf Katastrophen', desc: 'Seuchen, Beben, Fluten, Meteoriten, Weltkatastrophen', min: 0, max: 100, def: 20, live: true, chance: 100 },
+  { g: 'Technik', k: 'maxPop', label: 'Max. Bevölkerung', desc: 'Obergrenze, damit der PC flüssig bleibt', min: 150, max: 1500, def: 700, step: 50, live: true }
+];
+const SKIN_PRESETS = {
+  gemischt: [1, 1, 1, 1, 1, 1], hell: [5, 4, 1.2, 0.4, 0.15, 0.1], dunkel: [0.1, 0.15, 0.4, 1.2, 4, 5],
+  mittel: [0.2, 1, 4, 4, 1, 0.2], hellUndDunkel: [3, 1, 0.2, 0.2, 1, 3]
+};
+const PRESETS = {
+  '🌍 Wie die Erde': { lifespan: 80, immortal: false, fertility: 50, law: 70, aggression: 30, powerPct: 0, disasters: 20, progress: 2, resources: 100, sameSex: 8, divorce: 15 },
+  '🦸 Superhelden-Welt': { lifespan: 80, immortal: false, powerPct: 50, inherit: 60, law: 60, aggression: 40, disasters: 30, progress: 3, startTech: 3 },
+  '💀 Ohne Gesetze': { law: 0, aggression: 75, powerPct: 10, disasters: 25, fertility: 60 },
+  '♾️ Unsterbliche': { immortal: true, fertility: 25, law: 70, aggression: 20 },
+  '⏳ Kurzes Leben': { lifespan: 30, immortal: false, fertility: 85 },
+  '🕊️ Utopie': { law: 100, aggression: 3, disasters: 5, resources: 170, progress: 5, divorce: 5 },
+  '🙏 Welt der Gläubigen': { faith: 95, law: 70, aggression: 20, progress: 2 },
+  '🚀 Bis in die Zukunft': { progress: 8, disasters: 15, aggression: 25, lifespan: 90 },
+  '☢️ Postapokalypse': { resources: 50, disasters: 80, law: 10, aggression: 65, startTech: 3, progress: 1 },
+  '🔥 Chaos pur': { powerPct: 85, inherit: 80, law: 0, aggression: 95, disasters: 70 }
+};
+function defaultCfg() {
+  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt', godName: 'Weltenwächter', mapV: 3 };
+  for (const s of SETTINGS) c[s.k] = s.def;
+  c.founders = [defaultFounder(0, 'Adam'), defaultFounder(1, 'Eva')];
+  return c;
+}
+// ----- Die ersten Menschen (selbst gestaltbar) -----
+function defaultFounder(i, name) {
+  const sex = i % 2 === 0 ? 'm' : 'f', R = Math.random;
+  const skin = Math.floor(R() * 6);
+  return {
+    first: name || (sex === 'm' ? MN : FN)[Math.floor(R() * (sex === 'm' ? MN : FN).length)], last: '', sex, age: 20,
+    skin, hair: skin >= 3 ? Math.floor(R() * 2) : Math.floor(R() * 6), style: sex === 'm' ? 'kurz' : 'lang',
+    shirt: CLOTH[0][Math.floor(R() * CLOTH[0].length)], pants: PANTS[0][0], beard: sex === 'm' && R() < 0.5, dress: false
+  };
+}
+function syncFounders(cfg) {
+  const n = Math.min(cfg.startPop, 6);
+  if (!cfg.founders) cfg.founders = [];
+  while (cfg.founders.length < n) cfg.founders.push(defaultFounder(cfg.founders.length));
+  cfg.founders.length = n;
+}
+function randomWorldName() {
+  const a = ['Aurel', 'Nova', 'Terr', 'Eld', 'Myr', 'Zan', 'Vel', 'Ost', 'Lum', 'Kael', 'Sol', 'Vyr', 'Ar'];
+  const b = ['ion', 'ara', 'heim', 'oria', 'gard', 'is', 'ea', 'onia', 'ath', 'una'];
+  return a[Math.floor(Math.random() * a.length)] + b[Math.floor(Math.random() * b.length)];
+}
+
+// =====================================================================
+//  SIMULATION
+// =====================================================================
+let W = null; // aktuelle Welt
+const DAYS = 360;
+
+function tileAtPx(x, y) { const tx = Math.floor(x / T), ty = Math.floor(y / T); if (tx < 0 || ty < 0 || tx >= W.map.w || ty >= W.map.h) return 0; return W.map.tiles[ty * W.map.w + tx]; }
+function tileAt(tx, ty) { if (tx < 0 || ty < 0 || tx >= W.map.w || ty >= W.map.h) return 0; return W.map.tiles[ty * W.map.w + tx]; }
+function year() { return W.cfg.startYear + Math.floor(W.day / DAYS); }
+function age(p) { return ((p.died != null ? p.died : W.day) - p.born) / DAYS; }
+function adultAge() { return W.cfg.immortal ? 18 : clamp(Math.round(W.cfg.lifespan * 0.22), 10, 18); }
+function isAdult(p) { return age(p) >= adultAge(); }
+function isElder(p) { return isFinite(p.L) && age(p) > p.L * 0.75; }
+function fullName(p) { return p.first + ' ' + p.last; }
+function nameAlias(p) { return p.alias ? `„${p.alias}“ (${p.first} ${p.last})` : fullName(p); }
+function getP(id) { return id == null ? null : W.people.get(id); }
+function town(p) { return W.towns[p.town]; }
+
+function genSurname(r) { return r.pick(SUR_A) + r.pick(SUR_B); }
+function genTownName(r) { let n; for (let i = 0; i < 20; i++) { n = r.pick(TOWN_A) + r.pick(TOWN_B); if (!W.towns.some(t => t.name === n)) break; } return n; }
+function genAlias(p) { const r = W.rng; const adj = POWERS[p.power].adj; return adj + r.pick(p.role === 'villain' ? VILLAIN_NOUNS : HERO_NOUNS); }
+
+function log(ic, text, o = {}) {
+  W.log.push({ d: W.day, i: ic, t: text, x: o.x, y: o.y, pid: o.pid });
+  if (W.log.length > 900) W.log.splice(0, W.log.length - 900);
+  UI.logDirty = true;
+  if (typeof toast === 'function' && (SPEEDS[UI.speed] <= 12 || ic === '🌍' || ic === '🌟') && ['⚔️', '👑', '☄️', '🌋', '🔬', '🏕️', '🌑', '🦸', '🦹', '✨', '🕊️', '🌍', '📯', '🌟'].includes(ic) && document.querySelector('#game.show')) toast(ic + ' ' + text);
+}
+
+function newWorld(cfg) {
+  const map = genMap(cfg);
+  W = {
+    cfg, day: 0, nextId: 1, rng: new RNG(hashStr(cfg.seed) ^ 0x9e3779b9), map, people: new Map(), living: [], towns: [],
+    houses: new Map(), nextHouse: 1, graves: [], craters: [], log: [], stats: [], cur: { births: 0, deaths: 0, murders: 0, battles: 0 },
+    battles: [], wars: new Set(), flags: {}, records: { oldest: 0 }, wid: 'w' + Date.now().toString(36), fate: null
+  };
+  cfg.wid = W.wid;
+  rollFate(true);
+  prepareWorldGfx();
+  W.occ = new Int32Array(map.w * map.h);
+  for (let e = 0; e < Math.min(cfg.startTech, MAXERA + 1); e++) INVENTIONS[e].forEach((_, j) => W.flags['inv' + e + '_' + j] = 1);
+  initPopulation();
+  recountTowns();
+  for (const t of W.towns) chooseLeader(t, true);
+  log('🌍', `Die Welt ${cfg.name} erwacht. ${W.living.length} Menschen in ${W.towns.length} Stämmen beginnen ihre Geschichte.`);
+  if (cfg.powerPct > 0) log('⚡', `In dieser Welt können Superkräfte erwachen – wann und bei wem, weiß niemand.`);
+  if (cfg.law < 15) log('💀', 'Es gibt keine Gesetze. Jeder tut, was er will.');
+  if (cfg.immortal) log('♾️', 'Die Menschen dieser Welt altern nicht bis zum Tod.');
+  return W;
+}
+// ----- Schicksal: zufällige Epochen, damit die Chancen nicht feste Anteile sind -----
+function fateRoll(r) { const v = Math.exp((r.next() + r.next() + r.next() - 1.5) * 1.6); return clamp(v, 0.15, 3.5); }
+function rollFate(first) {
+  const r = W.rng, old = W.fate;
+  W.fate = { war: fateRoll(r), crime: fateRoll(r), dis: fateRoll(r), power: fateRoll(r), love: fateRoll(r), split: fateRoll(r), prog: fateRoll(r), faith: fateRoll(r), kids: clamp(fateRoll(r), 0.5, 1.8), until: W.day + DAYS * r.int(15, 80) };
+  if (first || !old) return;
+  const f = W.fate;
+  if (f.war > 2 && W.cfg.aggression > 0) log('🔥', 'Eine unruhige Zeit beginnt. Die Menschen sind gereizt.');
+  else if (f.war < 0.35) log('🕊️', 'Eine friedliche Epoche beginnt.');
+  if (f.prog > 2 && W.cfg.progress > 0) log('💡', 'Ein Zeitalter der Erfinder bricht an!');
+  if (f.faith > 2.2 && W.cfg.faith > 0) log('🙏', 'Eine Welle der Frömmigkeit erfasst die Welt.');
+  else if (f.faith < 0.3) log('❔', 'Immer mehr Menschen zweifeln an den Göttern.');
+}
+function fateWord() {
+  const f = W.fate; if (!f) return '–';
+  const w = []; if (f.war > 1.8) w.push('kriegerisch'); else if (f.war < 0.45) w.push('friedlich');
+  if (f.prog > 1.8) w.push('erfinderisch'); if (f.faith > 1.8) w.push('fromm'); else if (f.faith < 0.45) w.push('zweifelnd');
+  if (f.dis > 1.8) w.push('gefährlich'); if (f.love > 1.8) w.push('verliebt');
+  return w.length ? w.join(', ') : 'ruhig';
+}
+function godName() { return W.cfg.godName || 'Weltenwächter'; }
+function prepareWorldGfx() {
+  W.map.canvas = renderMap(W.map);
+  W.map.mini = renderMini(W.map);
+}
+
+function findTownSpot(minDist) {
+  const r = W.rng, { w, h } = W.map; let best = null, bs = -1;
+  for (let i = 0; i < 400; i++) {
+    const x = r.int(3, w - 4), y = r.int(3, h - 4);
+    if (!BUILD[tileAt(x, y)] || W.occ[y * w + x]) continue;
+    let ok = true;
+    for (const t of W.towns) { const d = Math.hypot(t.x - x, t.y - y); if ((!t.dead && d < minDist) || d < 5) { ok = false; break; } }
+    if (!ok) continue;
+    let sc = 0; for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) sc += FARM[tileAt(x + dx, y + dy)];
+    let water = 0; for (let dy = -6; dy <= 6; dy += 2) for (let dx = -6; dx <= 6; dx += 2) if (tileAt(x + dx, y + dy) === 1) water++;
+    sc += Math.min(water, 4) * 2 + r.next() * 6;
+    if (sc > bs && sc > 30) { bs = sc; best = { x, y }; }
+  }
+  return best;
+}
+function foundTown(x, y, founder) {
+  const id = W.towns.length;
+  const t = {
+    id, name: genTownName(W.rng), x, y, color: TOWN_COLORS[id % TOWN_COLORS.length], founded: W.day, food: 30,
+    tech: founder ? Math.max(0, W.towns[founder.town].tech * 0.97) : W.cfg.startTech, dead: false, leader: null,
+    members: [], stat: { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0, believers: 0 }, over: false, cap: 0, lastFamine: -99999, drought: 0,
+    oldGod: W.rng.pick(OLD_GODS)
+  };
+  W.occ[y * W.map.w + x] = -(id + 1);
+  W.towns.push(t);
+  t.cap = calcCap(t);
+  return t;
+}
+function calcCap(t) { let s = 0; for (let dy = -9; dy <= 9; dy++) for (let dx = -9; dx <= 9; dx++) if (dx * dx + dy * dy <= 81) s += FARM[tileAt(t.x + dx, t.y + dy)]; return s * 0.32; }
+
+function buildHouse(t) {
+  if (!t || t.dead) return null;
+  const { w } = W.map, r = W.rng;
+  for (let rad = 1; rad <= 13; rad++) {
+    const cands = [];
+    for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) {
+      if (Math.max(Math.abs(dx), Math.abs(dy)) !== rad) continue;
+      if (dx % 4 === 0 || dy % 3 === 0) continue; // Straßen frei lassen
+      const x = t.x + dx, y = t.y + dy;
+      if (x < 1 || y < 1 || x >= W.map.w - 1 || y >= W.map.h - 1) continue;
+      if (!BUILD[tileAt(x, y)] || W.occ[y * w + x]) continue;
+      if (W.map.v2 && isLoneTree(x, y, tileAt(x, y))) continue;
+      cands.push([x, y]);
+    }
+    if (cands.length) {
+      const [x, y] = r.pick(cands);
+      const h = { id: W.nextHouse++, x, y, town: t.id, lvl: Math.floor(t.tech), ab: null, built: W.day };
+      W.houses.set(h.id, h); W.occ[y * w + x] = h.id;
+      return h.id;
+    }
+  }
+  return null;
+}
+function homePos(p) {
+  const h = p.home != null ? W.houses.get(p.home) : null;
+  if (h) return { x: h.x * T + 8, y: h.y * T + 20 };
+  const t = W.towns[p.town] || W.towns[0];
+  return { x: t.x * T + 8, y: t.y * T + 22 };
+}
+function pickStyle(sex, skin) {
+  const r = W.rng; const af = skin >= 3 ? 2.2 : 0.25;
+  const w = sex === 'm' ? [5, 0.6, 1, 0.3, af, 0.3, 0.2, 1.5] : [1, 5, 0.05, 2, af, 0.1, 1.5, 1.5];
+  return STYLES[r.wpick(w)];
+}
+function pickCloth(tech) { return W.rng.pick(CLOTH[clamp(Math.floor(tech), 0, MAXERA)]); }
+function pickPants(tech) { return W.rng.pick(PANTS[clamp(Math.floor(tech), 0, MAXERA)]); }
+
+function makePerson(o) {
+  const r = W.rng, c = W.cfg, id = W.nextId++;
+  const sex = o.sex || (r.chance(0.5) ? 'm' : 'f');
+  const pa = (o.parents || []).filter(Boolean);
+  let skin;
+  if (pa.length === 2) skin = clamp(Math.round((pa[0].app.skin + pa[1].app.skin) / 2 + r.range(-0.75, 0.75)), 0, 5);
+  else if (pa.length === 1) skin = clamp(pa[0].app.skin + r.int(-1, 1), 0, 5);
+  else skin = r.wpick(c.skin);
+  let hair;
+  if (pa.length && r.chance(0.7)) hair = Math.min(r.pick(pa).app.hair, 5);
+  else hair = r.wpick(skin >= 3 ? [6, 3, 1, 0.3, 0.05, 0.05] : [2, 3, 3, 2, 2, 0.6]);
+  const t = W.towns[o.town] || W.towns[0];
+  const tech = t ? t.tech : 0;
+  const app = { skin, hair, style: pickStyle(sex, skin), shirt: pickCloth(tech), pants: pickPants(tech), dress: sex === 'f' && r.chance(0.45), beard: sex === 'm' && r.chance(0.3), cape: null, era: clamp(Math.floor(tech), 0, MAXERA) };
+  // Superkraft – nur eine Chance, das Schicksal entscheidet
+  const F = W.fate || { power: 1, love: 1, faith: 1 };
+  let power = null, plevel = 0;
+  const inh = pa.filter(q => q.power);
+  if (inh.length && r.chance(c.inherit / 100 * clamp(F.power, 0.3, 1.6))) { const par = r.pick(inh); power = r.chance(0.7) ? par.power : r.pick(POWER_KEYS); plevel = clamp(Math.round(par.plevel + r.range(-2, 2)), 1, 10); }
+  else if (c.powerPct > 0 && r.chance(Math.min(0.95, c.powerPct / 100 * 0.6 * F.power))) { power = r.pick(POWER_KEYS); plevel = r.wpick([5, 5, 4, 4, 3, 2, 2, 1, 1, 0.5]) + 1; }
+  // Lebenserwartung = Durchschnitt; wann genau jemand stirbt, entscheidet das Schicksal
+  const spread = clamp(1 + (r.next() + r.next() + r.next() - 1.5) * 0.28, 0.45, 1.4);
+  const L = c.immortal ? Infinity : c.lifespan * spread * (power === 'heal' ? 1.3 : power === 'regen' ? 1.6 : power === 'time' ? 1.2 : 1);
+  // Glaube
+  let faith;
+  if (pa.length) faith = clamp(pa.reduce((s, q) => s + (q.faith || 0), 0) / pa.length + r.range(-0.25, 0.25), 0, 1);
+  else faith = r.chance(c.faith / 100 * 0.6) ? r.range(0.35, 0.9) : r.range(0, 0.3);
+  const born = W.day - Math.round((o.age || 0) * DAYS);
+  if (o.look) Object.assign(app, o.look);
+  const p = {
+    id, first: o.first || r.pick(sex === 'm' ? MN : FN), last: o.last || (pa.length ? r.pick(pa).last : genSurname(r)), sex, born, app,
+    power, plevel, role: null, roleDone: false, alias: null,
+    agg: clamp(r.next() * 0.75 + c.aggression / 100 * 0.55 - 0.2, 0, 1), kind: r.next(), wander: r.next(),
+    faith, prophet: false, chat: [],
+    orient: r.chance(Math.min(0.6, c.sameSex / 100 * F.love)) ? 'same' : 'hetero', partner: null, widow: null, parents: pa.map(q => q.id), kids: [], adopt: null, wantKids: 0,
+    home: null, town: t ? t.id : 0, x: 0, y: 0, tx: null, ty: null, wait: r.int(0, 120), state: 'idle', alive: true, died: null, cause: null,
+    fav: false, kills: 0, L, lastBirth: -99999, step: 0, flip: false, walking: false
+  };
+  for (const q of pa) q.kids.push(id);
+  if (pa.length) { const mom = pa.find(q => q.sex === 'f') || pa[0]; p.home = mom.home != null ? mom.home : pa[0].home; p.town = mom.town; }
+  const pos = homePos(p); p.x = pos.x + r.range(-10, 10); p.y = pos.y + r.range(-2, 10);
+  W.people.set(id, p); W.living.push(p);
+  if (isAdult(p)) assignRole(p);
+  return p;
+}
+function assignRole(p) {
+  p.roleDone = true;
+  if (!p.power) return;
+  const law = W.cfg.law / 100;
+  if (p.kind > 0.6 && p.agg < 0.65) p.role = 'hero';
+  else if (p.agg > 0.45 + law * 0.35 && p.kind < 0.55) p.role = 'villain';
+  if (p.role) {
+    p.alias = genAlias(p);
+    p.app.cape = W.rng.pick(p.role === 'hero' ? HERO_CAPES : VILLAIN_CAPES);
+    if (p.plevel >= 9 && !UI.fast()) log(p.role === 'hero' ? '🦸' : '🦹', `${p.role === 'hero' ? 'Ein neuer Superheld' : 'Ein gefährlicher Schurke'} erhebt sich in ${W.towns[p.town].name}: ${nameAlias(p)} (${POWERS[p.power].n}, Stufe ${p.plevel}).`, { pid: p.id });
+    else if (p.plevel >= 9) log(p.role === 'hero' ? '🦸' : '🦹', `${nameAlias(p)} erhebt sich als ${p.role === 'hero' ? 'Superheld' : 'Schurke'} (${POWERS[p.power].n}, Stufe ${p.plevel}).`, { pid: p.id });
+  }
+}
+
+function initPopulation() {
+  const c = W.cfg, r = W.rng;
+  const tribes = clamp(Math.min(c.tribes, Math.ceil(c.startPop / 2)), 1, 8);
+  for (let i = 0; i < tribes; i++) { const s = findTownSpot(14) || findTownSpot(7); if (s) foundTown(s.x, s.y, null); }
+  if (!W.towns.length) { // Notfall: irgendein Landfeld
+    for (let i = 0; i < W.map.tiles.length; i++) if (BUILD[W.map.tiles[i]]) { foundTown(i % W.map.w, Math.floor(i / W.map.w), null); break; }
+  }
+  const aMin = adultAge(), aMax = c.immortal ? 60 : Math.max(aMin + 2, Math.min(c.lifespan * 0.6, 55));
+  // Die selbst gestalteten ersten Menschen (z. B. Adam & Eva) – Mann und Frau nacheinander werden ein Paar
+  const F = (c.founders || []).slice(0, Math.min(c.startPop, 6)), made = [];
+  const t0 = W.towns[0];
+  for (const f of F) {
+    const p = makePerson({ town: t0.id, age: clamp(f.age || 20, 0, 999), sex: f.sex, first: (f.first || '').trim() || null, last: (f.last || '').trim() || null, look: founderApp(f, clamp(Math.floor(t0.tech), 0, MAXERA)) });
+    p.fav = true; p.faith = r.range(0.6, 1); p.orient = 'hetero'; made.push(p);
+  }
+  if (made.length) {
+    const sharedLast = made.find(p => (F[made.indexOf(p)].last || '').trim()) ? null : made[0].last;
+    const free = made.filter(p => isAdult(p));
+    for (let i = 0; i < free.length; i++) {
+      const a = free[i]; if (a.partner != null) continue;
+      const b = free.slice(i + 1).find(q => q.partner == null && q.sex !== a.sex);
+      if (b) { if (sharedLast && !(F[made.indexOf(b)].last || '').trim()) b.last = a.last; marry(a, b, true); a.wantKids = b.wantKids = r.int(5, 9); }
+    }
+    for (const p of made) if (p.home == null) { const h = buildHouse(t0); if (h) p.home = h; }
+    log('👫', `Die ersten Menschen erwachen: ${made.map(p => fullName(p)).join(' und ')}.`, { pid: made[0].id });
+  }
+  const rest = Math.max(0, c.startPop - made.length);
+  const per = rest ? Math.max(1, Math.round(rest / W.towns.length)) : 0;
+  for (const t of W.towns) {
+    if (!per) break;
+    let count = 0;
+    while (count < per) {
+      if (r.chance(0.65) && per - count >= 2) {
+        const ageA = r.range(aMin, aMax);
+        const same = r.chance(c.sameSex / 100);
+        const s1 = r.chance(0.5) ? 'm' : 'f', s2 = same ? s1 : (s1 === 'm' ? 'f' : 'm');
+        const a = makePerson({ town: t.id, age: ageA, sex: s1 });
+        const b = makePerson({ town: t.id, age: clamp(ageA + r.range(-6, 6), aMin, 999), sex: s2 });
+        if (same) { a.orient = 'same'; b.orient = 'same'; } else { a.orient = 'hetero'; b.orient = 'hetero'; }
+        marry(a, b, true); count += 2;
+        if (!same) {
+          const k = Math.min(per - count, r.wpick([3, 3, 3, 2, 1]), a.wantKids);
+          for (let i = 0; i < k; i++) {
+            const maxKid = Math.min(ageA - aMin, aMin - 1); if (maxKid < 0) break;
+            const mom = a.sex === 'f' ? a : b, dad = mom === a ? b : a;
+            makePerson({ town: t.id, age: r.range(0, maxKid), parents: [mom, dad] }); count++;
+          }
+        }
+      } else {
+        const p = makePerson({ town: t.id, age: r.range(aMin, aMax * 1.2) });
+        if (r.chance(0.5)) { const h = buildHouse(t); if (h) p.home = h; }
+        count++;
+      }
+    }
+  }
+  for (const p of W.living) { const pos = homePos(p); p.x = pos.x + r.range(-12, 12); p.y = pos.y + r.range(-4, 10); }
+}
+
+function related(a, b) {
+  if (a.parents.includes(b.id) || b.parents.includes(a.id)) return true;
+  for (const x of a.parents) if (b.parents.includes(x)) return true;
+  return false;
+}
+function occupants(hid) { return W.living.filter(q => q.alive && q.home === hid); }
+function ownHouseFor(p) {
+  if (p.home == null) return null; const h = W.houses.get(p.home); if (!h || h.ab != null) return null;
+  for (const q of occupants(p.home)) if (q !== p && isAdult(q) && !p.kids.includes(q.id)) return null;
+  return p.home;
+}
+function moveHome(p, hid) {
+  const old = p.home; p.home = hid;
+  const h = W.houses.get(hid); if (h) p.town = h.town;
+  for (const kid of p.kids) { const k = getP(kid); if (k && k.alive && !isAdult(k) && k.home === old) { k.home = hid; k.town = p.town; } }
+}
+function marry(a, b, silent) {
+  a.partner = b.id; b.partner = a.id; a.widow = null; b.widow = null;
+  const f = W.cfg.fertility / 50;
+  const w = [0.07, 0.13, 0.33, 0.25, 0.13, 0.09].map((v, i) => v * Math.pow(Math.max(f, 0.05), i === 0 ? -0.8 : (i - 1) * 0.6));
+  if (W.cfg.fertility <= 0) { w.fill(0); w[0] = 1; }
+  a.wantKids = b.wantKids = W.rng.wpick(w);
+  if (b.town !== a.town) { b.town = a.town; }
+  let home = ownHouseFor(a); if (home == null) home = ownHouseFor(b);
+  if (home == null) home = buildHouse(W.towns[a.town]);
+  if (home != null) { moveHome(a, home); moveHome(b, home); }
+  if (!silent) {
+    fx('icon', 'heart', (a.x + b.x) / 2, Math.min(a.y, b.y) - 26);
+    if (a.fav || b.fav) log('💞', `${fullName(a)} und ${fullName(b)} werden ein Paar.`, { pid: a.fav ? a.id : b.id });
+  }
+}
+function separate(a, b) {
+  const r = W.rng;
+  const leaver = r.chance(0.5) ? a : b, stay = leaver === a ? b : a;
+  a.partner = null; b.partner = null;
+  const h = buildHouse(W.towns[leaver.town]);
+  const oldHome = leaver.home;
+  leaver.home = h;
+  if (r.chance(0.35)) for (const id of leaver.kids) { const k = getP(id); if (k && k.alive && !isAdult(k) && k.home === oldHome) k.home = h; }
+  fx('icon', 'broken', leaver.x, leaver.y - 26);
+  if (a.fav || b.fav) log('💔', `${fullName(a)} und ${fullName(b)} trennen sich.`, { pid: a.fav ? a.id : b.id });
+}
+
+function kill(p, cause, killer) {
+  if (!p.alive) return;
+  p.alive = false; p.died = W.day; p.cause = cause; W.dirty = true; W.cur.deaths++;
+  const partner = getP(p.partner);
+  if (partner && partner.alive) { partner.partner = null; partner.widow = p.id; }
+  W.graves.push({ x: Math.round(p.x), y: Math.round(p.y), d: W.day }); if (W.graves.length > 350) W.graves.shift();
+  fx('icon', 'skull', p.x, p.y - 26);
+  if (killer || /getötet|ermordet|gefallen|hingerichtet|erschlagen|Blitz|Räuber/.test(cause)) {
+    fx('blood', '#c4161c', p.x, p.y - 8, { life: 34 }); if (isAdult(p)) fx('body', Object.assign({}, p.app), p.x, p.y - 2, { life: 900 });
+    if (killer) { killer.kills++; for (const id of [...p.kids, ...p.parents, p.partner]) { const k = getP(id); if (k && k.alive && k !== killer && isAdult(k)) { k.grudge = killer.id; k.agg = clamp(k.agg + 0.1, 0, 1); } } }
+  }
+  if (p.mission) p.mission = null;
+  const t = W.towns[p.town]; if (t && t.leader === p.id) t.leader = null;
+  const a = age(p);
+  if (a > W.records.oldest) { W.records.oldest = a; W.records.oldestName = fullName(p); if (a >= 100 && !W.cfg.immortal) log('🎂', `${fullName(p)} stirbt mit ${Math.floor(a)} Jahren – älter als jeder Mensch zuvor.`, { pid: p.id }); }
+  if (p.prophet && !/Ungläubigen/.test(cause)) log('🕯️', `Der Prophet ${fullName(p)} ist gestorben. Seine Lehre von ${godName()} lebt weiter.`, { pid: p.id });
+  else if (p.fav) log('🪦', `${nameAlias(p)} ist gestorben (${Math.floor(a)} Jahre, ${cause}).`, { pid: p.id });
+  else if (p.role && p.plevel >= 7) log('🪦', `${p.role === 'hero' ? 'Der Held' : 'Der Schurke'} ${nameAlias(p)} ist tot (${cause}).`, { pid: p.id });
+  if (UI.sel && UI.sel.type === 'p' && UI.sel.id === p.id) UI.selDirty = true;
+}
+
+// ----- Monatliche Entscheidungen einer Person -----
+function monthly(p) {
+  const c = W.cfg, r = W.rng, t = W.towns[p.town], a = age(p);
+  // Tod
+  if (!c.immortal) {
+    const L = p.L; let pd = 0.00035;
+    if (a < 1) pd += 0.003 * (1 - (t ? t.tech : 0) * 0.18);
+    if (a > 0.72 * L) { const k = (a - 0.72 * L) / (0.28 * L); pd += 0.008 + k * k * 0.09; }
+    if (a > L * 1.06) pd = Math.max(pd, 0.3);
+    if (t && t.stat.healers) pd *= Math.max(0.5, 1 - t.stat.healers * 0.08);
+    if (r.chance(pd)) { kill(p, a > 0.6 * L ? 'Altersschwäche' : 'Krankheit'); return; }
+  } else if (r.chance(0.00004)) { kill(p, 'Unfall'); return; }
+  const adult = a >= adultAge();
+  if (adult && !p.roleDone) assignRole(p);
+  if (!adult || !t) return;
+  // Partnerschaft & Familie
+  const partner = getP(p.partner);
+  if (!partner || !partner.alive) {
+    if (partner && !partner.alive) p.partner = null;
+    const young = a < Math.min(p.L, 120) * 0.62;
+    if (r.chance(young ? 0.12 : 0.015)) findPartner(p, t);
+  } else {
+    if (p.sex === 'f' && partner.sex === 'm') tryBirth(p, partner, a, t);
+    if (p.sex === partner.sex && p.id < partner.id) tryAdopt(p, partner, t);
+    if (p.id < partner.id && r.chance(c.divorce / 100 * 0.0035 * W.fate.split)) separate(p, partner);
+  }
+  if (p.home == null || (W.houses.get(p.home) || {}).ab != null) tryHouse(p, t);
+  crime(p, t);
+  faithMonthly(p, t);
+  if (!p.prophet && t.over && a < 45 && r.chance(0.02)) migrate(p);
+}
+// ----- Glaube & Propheten -----
+function faithMonthly(p, t) {
+  const r = W.rng, c = W.cfg;
+  // Glaube passt sich langsam dem Umfeld an – mit Zufall
+  const avg = t.stat.pop ? t.stat.faithSum / t.stat.pop : 0;
+  p.faith = clamp(p.faith + (avg - p.faith) * 0.01 + r.range(-0.012, 0.012) * W.fate.faith, 0, 1);
+  if (Math.floor(t.tech) >= 4 && r.chance(0.01)) p.faith = clamp(p.faith - 0.03 / Math.max(0.3, W.fate.faith), 0, 1); // Wissenschaft lässt zweifeln
+  if (!p.prophet) return;
+  // Der Prophet predigt
+  for (let i = 0; i < 3; i++) {
+    const q = r.pick(t.members); if (!q || q === p || !q.alive) continue;
+    if (r.chance(clamp(c.faith / 100 * 0.6 + p.kind * 0.3, 0.05, 0.95) * Math.min(1.5, W.fate.faith))) {
+      const before = q.faith; q.faith = clamp(q.faith + r.range(0.05, 0.18), 0, 1);
+      if (before < 0.5 && q.faith >= 0.5 && (q.fav || r.chance(0.02))) log('🙏', `${fullName(q)} beginnt durch ${p.first} an ${godName()} zu glauben.`, { pid: q.id });
+    } else if (r.chance(0.2)) q.faith = clamp(q.faith - 0.04, 0, 1);
+  }
+  if (r.chance(0.05)) fx('icon', 'light', p.x, p.y - 26);
+  // Verfolgung in ungläubigen, gesetzlosen Städten
+  const avgNow = t.stat.pop ? t.stat.faithSum / t.stat.pop : 0;
+  if (avgNow < 0.3 && r.chance(0.003 * (1.5 - c.law / 100) * (0.5 + c.aggression / 100) * W.fate.war)) {
+    kill(p, `von Ungläubigen getötet`);
+    log('🕯️', `Der Prophet ${fullName(p)} wurde in ${t.name} von Ungläubigen getötet. Seine Anhänger trauern.`, { pid: p.id });
+    for (const q of t.members) if (q.alive && q.faith > 0.5) q.faith = clamp(q.faith + 0.1, 0, 1);
+    return;
+  }
+  // Auf Wanderschaft gehen
+  if (r.chance(0.015)) {
+    const others = W.towns.filter(o => !o.dead && o.id !== t.id && !atWar(o.id, t.id));
+    if (others.length) {
+      const o = others.sort((a, b) => Math.hypot(a.x - t.x, a.y - t.y) - Math.hypot(b.x - t.x, b.y - t.y))[r.int(0, Math.min(2, others.length - 1))];
+      const partner = getP(p.partner);
+      for (const q of [p, partner].filter(q => q && q.alive)) { q.town = o.id; q.home = null; q.state = 'travel'; const pos = homePos(q); q.tx = pos.x + r.range(-10, 10); q.ty = pos.y + r.range(-2, 8); q.wait = 0; }
+      log('📯', `Der Prophet ${fullName(p)} zieht nach ${o.name}, um von ${godName()} zu erzählen.`, { pid: p.id });
+    }
+  }
+}
+function makeProphet(p) {
+  p.prophet = true; p.fav = true; p.faith = 1; p.app.prophet = true;
+  log('📯', `${fullName(p)} wird zum Propheten von ${godName()} und beginnt zu predigen!`, { pid: p.id });
+  fx('flash', '#ffe680', p.x, p.y - 10, { life: 90, r: 60 }); fx('icon', 'light', p.x, p.y - 28, { life: 120 });
+}
+function miracle(p) {
+  fx('flash', '#ffe680', p.x, p.y - 10, { life: 100, r: 110 }); fx('icon', 'light', p.x, p.y - 28, { life: 120 });
+  let n = 0;
+  for (const q of W.living) if (q.alive && Math.hypot(q.x - p.x, q.y - p.y) < 7 * T) { q.faith = clamp(q.faith + W.rng.range(0.08, 0.3), 0, 1); n++; }
+  p.faith = clamp(p.faith + 0.35, 0, 1);
+  const t = W.towns[p.town];
+  log('✨', `Ein Wunder in ${t ? t.name : 'der Wildnis'}! Ein Licht erscheint bei ${fullName(p)}. ${n} Menschen haben es gesehen.`, { pid: p.id });
+  return n;
+}
+function findPartner(p, t) {
+  const pa = age(p), maxDiff = Math.max(8, Math.min(p.L, 200) * 0.15);
+  const scan = pool => {
+    const cands = [];
+    for (const q of pool.members) {
+      if (q === p || !q.alive || q.partner != null || !isAdult(q)) continue;
+      if (Math.abs(age(q) - pa) > maxDiff) continue;
+      const same = q.sex === p.sex;
+      if (p.orient === 'same' ? (!same || q.orient !== 'same') : (same || q.orient === 'same')) continue;
+      if (related(p, q)) continue;
+      cands.push(q); if (cands.length > 14) break;
+    }
+    return cands;
+  };
+  let cands = scan(t);
+  if (!cands.length) { // in der eigenen Stadt niemand frei: Nachbarstädte durchsuchen
+    const near = W.towns.filter(o => !o.dead && o !== t && Math.hypot(o.x - t.x, o.y - t.y) < 45 && !atWar(o.id, t.id));
+    if (near.length) cands = scan(W.rng.pick(near));
+  }
+  if (cands.length) {
+    const q = W.rng.pick(cands);
+    if (q.town !== p.town) { // wer zieht um? Der mit weniger Familie vor Ort
+      if (W.rng.chance(0.5)) { q.town = p.town; q.home = null; } else { p.town = q.town; p.home = null; }
+    }
+    marry(p, q);
+  }
+}
+function tryBirth(mom, dad, a, t) {
+  const c = W.cfg;
+  const fertileMax = c.immortal ? Infinity : (c.lifespan <= 120 ? Math.min(mom.L * (mom.L < 60 ? 0.75 : 0.58), 47) : mom.L * 0.5);
+  if (a > fertileMax || W.day - mom.lastBirth < DAYS * 0.9) return;
+  const shared = mom.kids.filter(id => dad.kids.includes(id)).length;
+  if (shared >= mom.wantKids) return;
+  if (W.living.length >= c.maxPop) return;
+  let pb = 0.07 * (c.fertility / 50) * W.fate.kids; if (t.over) pb *= 0.3;
+  if (!W.rng.chance(pb)) return;
+  const kid = makePerson({ town: mom.town, age: 0, parents: [mom, dad] });
+  mom.lastBirth = W.day; W.cur.births++;
+  fx('icon', 'baby', mom.x, mom.y - 26);
+  if (W.rng.chance(0.015) && W.living.length < c.maxPop) { const tw = makePerson({ town: mom.town, age: 0, parents: [mom, dad] }); if (mom.fav || dad.fav) log('👶', `Zwillinge! ${fullName(mom)} und ${fullName(dad)} bekommen ${kid.first} und ${tw.first}.`, { pid: kid.id }); }
+  else if (mom.fav || dad.fav) log('👶', `${fullName(mom)} und ${fullName(dad)} bekommen ein Kind: ${kid.first}.`, { pid: kid.id });
+  if (!W.flags.firstBirth) { W.flags.firstBirth = 1; log('👶', `Das erste Kind der neuen Zeit wird geboren: ${fullName(kid)} in ${t.name}.`, { pid: kid.id }); }
+  if (kid.power && kid.plevel >= 10) log('✨', `In ${t.name} wird ein Kind mit gewaltiger Kraft geboren: ${fullName(kid)} (${POWERS[kid.power].n}).`, { pid: kid.id });
+}
+function isOrphan(k) { return !isAdult(k) && !k.adopt && !k.parents.some(id => { const q = getP(id); return q && q.alive; }); }
+function tryAdopt(a, b, t) {
+  const shared = a.kids.filter(id => b.kids.includes(id)).length;
+  if (shared >= Math.max(1, a.wantKids) || !W.rng.chance(0.02)) return;
+  const orphan = t.members.find(k => k.alive && isOrphan(k));
+  if (!orphan) return;
+  orphan.adopt = [a.id, b.id]; a.kids.push(orphan.id); b.kids.push(orphan.id); orphan.home = a.home;
+  fx('icon', 'heart', a.x, a.y - 26);
+  if (a.fav || b.fav || orphan.fav) log('🏡', `${fullName(a)} und ${fullName(b)} adoptieren das Waisenkind ${orphan.first}.`, { pid: orphan.id });
+}
+function tryHouse(p, t) {
+  const partner = getP(p.partner);
+  if (partner && partner.alive) { const h = buildHouse(t); if (h != null) { moveHome(p, h); moveHome(partner, h); } }
+  else if (age(p) > adultAge() + 5 && W.rng.chance(0.05)) { const h = buildHouse(t); if (h != null) moveHome(p, h); }
+}
+function strength(p) { return 1 + (W.towns[p.town] ? W.towns[p.town].tech * 0.35 : 0) + p.agg * 0.6 + powerStr(p) + (p.role ? 1 : 0) + (isElder(p) ? -0.5 : 0) + (p.power === 'clone' ? powerStr(p) * 0.5 : 0); }
+function duel(a, b, why) {
+  const sa = strength(a), sb = strength(b);
+  const win = W.rng.chance(sa / (sa + sb)) ? a : b, lose = win === a ? b : a;
+  fxProj(win, lose);
+  const dieP = powerDie(lose);
+  const died = W.rng.chance(dieP);
+  if (died) kill(lose, why === 'Krieg' ? `gefallen im Kampf gegen ${fullName(win)}` : `getötet von ${win.alias || fullName(win)}`, win);
+  else lose.agg *= 0.85;
+  if (why === 'Held' && (win.role === 'hero' && lose.role === 'villain' || win.role === 'villain' && lose.role === 'hero')) {
+    if (win.fav || lose.fav || Math.max(win.plevel, lose.plevel) >= 6 || W.rng.chance(0.25))
+      log(win.role === 'hero' ? '🦸' : '🦹', `${nameAlias(win)} besiegt ${nameAlias(lose)}${died ? ' – für immer' : ''}.`, { pid: win.id });
+  }
+  return { win, lose, died };
+}
+function crime(p, t) {
+  const c = W.cfg, lawless = 1 - c.law / 100;
+  let pm = 0.0009 * Math.pow(lawless, 1.6) * (0.2 + p.agg * 1.6) * (0.4 + c.aggression / 100 * 1.2) * W.fate.crime;
+  if (p.role === 'villain') pm = Math.max(pm, 0.0016) * (1.4 - c.law / 100);
+  if (p.kind > 0.8) pm *= 0.2;
+  if (!W.rng.chance(pm)) return;
+  // Helden greifen ein
+  const H = t.stat.heroes.filter(h => h.alive && h !== p);
+  if (H.length && W.rng.chance(Math.min(0.85, H.length * 0.3))) { const h = W.rng.pick(H); duel(h, p, 'Held'); return; }
+  let v = null;
+  for (let i = 0; i < 6; i++) { const q = W.rng.pick(t.members); if (q && q.alive && q !== p && q.id !== p.partner && !p.kids.includes(q.id)) { v = q; break; } }
+  if (!v) return;
+  if (v.power === 'shield' && W.rng.chance(0.7)) return;
+  fx('icon', 'sword', p.x, p.y - 26);
+  kill(v, `ermordet von ${p.alias || fullName(p)}`, p); W.cur.murders++;
+  if (!W.flags.firstMurder) { W.flags.firstMurder = 1; log('🗡️', `Der erste Mord der Geschichte: ${fullName(p)} tötet ${fullName(v)} in ${t.name}.`, { pid: p.id }); }
+  else if (p.fav || v.fav) log('🗡️', `${nameAlias(p)} ermordet ${nameAlias(v)}.`, { pid: p.fav ? p.id : v.id });
+  else if (p.kills === 5 || p.kills === 15 || p.kills === 50) log('🩸', `${nameAlias(p)} aus ${t.name} hat bereits ${p.kills} Menschen getötet.`, { pid: p.id });
+  // Strafe in Welten mit Gesetzen
+  if (c.law > 40 && W.rng.chance(c.law / 100 * 0.6) && p.role !== 'villain') {
+    if (W.rng.chance(0.5)) kill(p, 'hingerichtet für Mord'); else banish(p);
+  }
+}
+function banish(p) {
+  const others = W.towns.filter(t => !t.dead && t.id !== p.town);
+  if (!others.length) return;
+  const t = W.rng.pick(others);
+  p.partner && getP(p.partner) && (getP(p.partner).partner = null);
+  p.partner = null; p.town = t.id; p.home = null; p.state = 'travel';
+  const pos = homePos(p); p.tx = pos.x; p.ty = pos.y;
+  if (p.fav) log('🚪', `${fullName(p)} wird verbannt und zieht nach ${t.name}.`, { pid: p.id });
+}
+function migrate(p) {
+  const from = W.towns[p.town];
+  if (p.parents.some(id => { const q = getP(id); return q && q.alive && q.home === p.home; }) && p.partner == null) return;
+  const fam = [p];
+  const partner = getP(p.partner); if (partner && partner.alive) fam.push(partner);
+  for (const id of p.kids) { const k = getP(id); if (k && k.alive && !isAdult(k) && k.home === p.home) fam.push(k); }
+  let target = null, founded = false;
+  const live = W.towns.filter(t => !t.dead);
+  const maxTowns = Math.max(4, Math.floor(W.map.w * W.map.h / 520));
+  const others = live.filter(t => t.id !== p.town && !t.over && !atWar(t.id, p.town));
+  if (others.length && W.rng.chance(0.45)) target = others.sort((a, b) => Math.hypot(a.x - from.x, a.y - from.y) - Math.hypot(b.x - from.x, b.y - from.y))[0];
+  else if (live.length < maxTowns) { const s = findTownSpot(12); if (s) { target = foundTown(s.x, s.y, p); founded = true; } }
+  if (!target) return;
+  const h = buildHouse(target);
+  for (const q of fam) { q.town = target.id; q.home = h; q.state = 'travel'; const pos = homePos(q); q.tx = pos.x + W.rng.range(-8, 8); q.ty = pos.y + W.rng.range(-2, 6); q.wait = 0; }
+  if (founded) log('🏕️', `${fullName(p)} verlässt ${from.name} ${fam.length > 1 ? `mit ${fam.length - 1} Angehörigen ` : ''}und gründet die Siedlung ${target.name}.`, { x: target.x * T, y: target.y * T });
+  else if (p.fav) log('🧳', `${fullName(p)} zieht von ${from.name} nach ${target.name}.`, { pid: p.id });
+}
+
+// ----- Städte -----
+function recountTowns() {
+  for (const t of W.towns) { t.members = []; t.stat = { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0, believers: 0, faithSum: 0 }; }
+  for (const p of W.living) {
+    if (!p.alive) continue; const t = W.towns[p.town]; if (!t) continue;
+    t.members.push(p); t.stat.pop++; t.stat.faithSum += p.faith || 0; if (p.faith >= 0.5) t.stat.believers++;
+    if (isAdult(p)) { t.stat.adults++; if (!isElder(p)) t.stat.workers++; }
+    if (p.role === 'hero') t.stat.heroes.push(p); else if (p.role === 'villain') t.stat.villains.push(p);
+    if (p.power === 'heal') t.stat.healers++;
+  }
+}
+function chooseLeader(t, silent) {
+  const cands = t.members.filter(p => p.alive && isAdult(p));
+  if (!cands.length) { t.leader = null; return; }
+  const lawless = W.cfg.law < 30; let best = null, bs = -1;
+  for (const p of cands) {
+    const a = age(p);
+    const s = lawless ? p.agg * 2 + (p.power ? p.plevel * 0.3 : 0) + p.kills * 0.3 + W.rng.next() * 0.4
+      : p.kind + Math.min(a, 60) / 60 + (p.role === 'hero' ? 0.8 : 0) + W.rng.next() * 0.6 - (p.role === 'villain' ? 1 : 0);
+    if (s > bs) { bs = s; best = p; }
+  }
+  t.leader = best.id;
+  if (!silent && t.stat.pop >= 8) log('👑', `${nameAlias(best)} wird ${leaderTitle(t, best)} von ${t.name}.`, { pid: best.id });
+}
+function leaderTitle(t, p) { if (W.cfg.law < 30) return p.sex === 'm' ? 'Kriegsherr' : 'Kriegsherrin'; return LEADER[clamp(Math.floor(t.tech), 0, MAXERA)][p.sex === 'm' ? 0 : 1]; }
+function checkInventions(t) {
+  const e = clamp(Math.floor(t.tech), 0, MAXERA), list = INVENTIONS[e], k = Math.floor((t.tech - e) * (list.length + 1));
+  for (let j = 0; j < Math.min(k, list.length); j++) {
+    const key = 'inv' + e + '_' + j; if (W.flags[key]) continue;
+    W.flags[key] = 1;
+    const who = t.members.filter(p => p.alive && isAdult(p)), inv = who.length ? W.rng.pick(who) : null;
+    log('💡', `${inv ? fullName(inv) + ' aus ' + t.name : 'In ' + t.name + ' wird'} ${inv ? 'erfindet' : 'erfunden:'} ${list[j]}!`, inv ? { pid: inv.id } : { x: t.x * T, y: t.y * T });
+    if (inv) inv.fav = true;
+  }
+}
+function inventionsKnown() { let n = 0; for (const k in W.flags) if (k.startsWith('inv')) n++; return n; }
+// Neue Menschen: Wanderer aus der Wildnis – oder von dir als Gott erschaffen
+function spawnHuman(o = {}) {
+  let t = o.town != null ? W.towns[o.town] : null;
+  const live = W.towns.filter(x => !x.dead);
+  if (!t) t = live.length ? W.rng.pick(live) : null;
+  if (!t) { const s = findTownSpot(5) || findTownSpot(2); if (!s) return null; t = foundTown(s.x, s.y, null); }
+  const p = makePerson({ town: t.id, age: o.age != null ? o.age : W.rng.range(17, 32), sex: o.sex });
+  const ang = W.rng.range(0, Math.PI * 2), d = W.rng.range(8, 14) * T;
+  const sx = t.x * T + 8 + Math.cos(ang) * d, sy = t.y * T + 8 + Math.sin(ang) * d;
+  if (WALK[tileAtPx(sx, sy)] && !o.here) { p.x = sx; p.y = sy; p.state = 'travel'; const pos = homePos(p); p.tx = pos.x; p.ty = pos.y; }
+  recountTowns();
+  return p;
+}
+function townsMonthly() {
+  recountTowns();
+  const c = W.cfg;
+  for (const t of W.towns) {
+    if (t.dead) continue;
+    if (t.stat.pop === 0) { t.dead = true; W.occ[t.y * W.map.w + t.x] = 0; log('🏚️', `${t.name} ist verlassen. Nur Ruinen bleiben.`, { x: t.x * T, y: t.y * T }); endWarsOf(t.id); continue; }
+    const capT = t.cap * (1 + t.tech * 0.55);
+    const landF = Math.min(1, capT / Math.max(1, t.stat.pop));
+    let prod = (t.stat.workers * 2.5 * (0.35 + 0.65 * landF) + t.stat.pop * 0.3) * Math.sqrt(c.resources / 100) * (1 + t.tech * 0.15);
+    if (t.drought > 0) { prod *= 0.3; t.drought--; }
+    t.food += prod - t.stat.pop;
+    if (t.food > t.stat.pop * 6) t.food = t.stat.pop * 6;
+    if (t.food < 0) {
+      const n = Math.min(t.stat.pop - 1, Math.ceil(-t.food * 0.06)); t.food = 0;
+      for (let i = 0; i < n; i++) { const v = W.rng.pick(t.members); if (v && v.alive) kill(v, 'Hunger'); }
+      if (n > 0 && W.day - t.lastFamine > DAYS * 8) { t.lastFamine = W.day; log('🌾', `Hungersnot in ${t.name}! Die Felder reichen nicht für alle.`, { x: t.x * T, y: t.y * T }); }
+    }
+    t.over = t.stat.pop > capT * 0.9 || t.food < t.stat.pop * 0.4;
+    const before = Math.floor(t.tech);
+    // Fortschritt: spätere Zeitalter dauern immer länger (bis ins Jahr 50.000+), das Schicksal beschleunigt oder bremst
+    const popF = (0.4 + Math.min(t.stat.pop, 80) / 80) / 1.4;
+    let gain = (c.progress / 2) * Math.max(0.5, popF) / (12 * 110 * Math.pow(1.4, before)) * W.fate.prog;
+    // Wissen verbreitet sich durch Handel mit fortschrittlicheren Nachbarn
+    for (const o of W.towns) if (!o.dead && o !== t && o.tech > t.tech + 0.2 && !atWar(o.id, t.id) && Math.hypot(o.x - t.x, o.y - t.y) < 40) { gain += (o.tech - t.tech) * 0.0015; break; }
+    if (c.progress > 0 || gain > 0) t.tech = Math.min(MAXERA + 0.999, t.tech + gain);
+    checkInventions(t);
+    if (Math.floor(t.tech) > before) {
+      log('🔬', `${t.name} erreicht ein neues Zeitalter: ${ERA[Math.floor(t.tech)]}!`, { x: t.x * T, y: t.y * T });
+      const k = 'era' + Math.floor(t.tech); if (!W.flags[k]) { W.flags[k] = 1; log('🌟', `Zum ersten Mal in der Geschichte beginnt ${ERA[Math.floor(t.tech)]}!`, { x: t.x * T, y: t.y * T }); }
+    }
+    if (t.leader == null || !(getP(t.leader) || {}).alive) chooseLeader(t);
+  }
+  warsMonthly();
+  storyEvents();
+}
+// ----- Kriege -----
+const wkey = (a, b) => a < b ? a + '-' + b : b + '-' + a;
+function atWar(a, b) { return W.wars.has(wkey(a, b)); }
+function endWarsOf(id) { for (const k of [...W.wars]) { const [a, b] = k.split('-').map(Number); if (a === id || b === id) W.wars.delete(k); } }
+function warsMonthly() {
+  const c = W.cfg, live = W.towns.filter(t => !t.dead);
+  const lawF = 1 - c.law / 100 * 0.85, aggF = c.aggression / 100;
+  for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+    const a = live[i], b = live[j], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (d > 48) continue;
+    if (atWar(a.id, b.id)) {
+      if (W.rng.chance(0.02 + c.law / 100 * 0.03)) { W.wars.delete(wkey(a.id, b.id)); log('🕊️', `${a.name} und ${b.name} schließen Frieden.`, { x: (a.x + b.x) / 2 * T, y: (a.y + b.y) / 2 * T }); }
+      else if (W.rng.chance(0.3) && !W.battles.some(bt => wkey(bt.a, bt.b) === wkey(a.id, b.id))) startBattle(a, b);
+    } else {
+      let p = 0.0007 * lawF * (0.15 + aggF * 1.9) * W.fate.war;
+      if (c.aggression <= 0) p = 0;
+      if (a.stat.villains.length + b.stat.villains.length) p *= 1.6;
+      if (a.stat.adults > 3 && b.stat.adults > 3 && W.rng.chance(p)) {
+        W.wars.add(wkey(a.id, b.id));
+        const [att, def] = W.rng.chance(0.5) ? [a, b] : [b, a];
+        log('⚔️', c.law < 25 ? `Die Leute aus ${att.name} überfallen ${def.name}!` : `${att.name} erklärt ${def.name} den Krieg!`, { x: def.x * T, y: def.y * T });
+      }
+    }
+  }
+}
+
+// ----- Jährliches -----
+function yearly() {
+  const live = W.towns.filter(t => !t.dead);
+  W.stats.push({ y: year() - 1, pop: W.living.length, pw: W.living.filter(p => p.power).length, tw: live.length, b: W.cur.births, d: W.cur.deaths, m: W.cur.murders, bt: W.cur.battles });
+  if (W.stats.length > 1600) W.stats = W.stats.filter((_, i) => i % 2 === 0 || i > W.stats.length - 200);
+  W.lastYear = W.cur; W.cur = { births: 0, deaths: 0, murders: 0, battles: 0 };
+  // Häuser verfallen oder werden modernisiert
+  const occ = new Map(); for (const p of W.living) if (p.alive && p.home != null) occ.set(p.home, (occ.get(p.home) || 0) + 1);
+  for (const h of [...W.houses.values()]) {
+    if (!occ.get(h.id)) { if (h.ab == null) h.ab = W.day; else if (W.day - h.ab > DAYS * 35) { W.houses.delete(h.id); W.occ[h.y * W.map.w + h.x] = 0; } }
+    else { h.ab = null; const t = W.towns[h.town]; if (t && h.lvl < Math.floor(t.tech) && W.rng.chance(0.12)) h.lvl++; }
+  }
+  // Alte Tote vergessen (Speicher sparen)
+  if (Math.floor(W.day / DAYS) % 10 === 0) for (const [id, p] of W.people) if (!p.alive && !p.fav && W.day - p.died > DAYS * 70) W.people.delete(id);
+  if (W.graves.length) W.graves = W.graves.filter(g => W.day - g.d < DAYS * 25);
+  W.craters = W.craters.filter(c => W.day - c.d < DAYS * 60);
+  disasters();
+  // Meilensteine
+  const pop = W.living.length;
+  for (const m of [100, 250, 500, 1000]) if (pop >= m && !W.flags['pop' + m]) { W.flags['pop' + m] = 1; log('📈', `Die Weltbevölkerung erreicht ${m} Menschen!`); }
+  const yrs = Math.floor(W.day / DAYS);
+  if ([100, 250, 500, 1000, 2500, 5000, 10000, 20000, 30000, 40000, 50000, 75000, 100000].includes(yrs)) log('⏳', `${yrs.toLocaleString('de-DE')} Jahre sind seit dem Erwachen der Welt vergangen.`);
+  if (W.day >= W.fate.until) rollFate();
+  // Wanderer: In kleinen Welten kommen ab und zu Fremde aus fernen Ländern – sonst gäbe es nach Adam & Eva nur Geschwister
+  if (pop > 0 && pop < 40 && W.rng.chance(pop < 12 ? 0.25 : 0.08)) {
+    const n = 1;
+    for (let i = 0; i < n; i++) { const p = spawnHuman({}); if (p) log('🚶', `${fullName(p)} kommt als Fremde${p.sex === 'm' ? 'r' : ''} aus der Wildnis nach ${W.towns[p.town].name}.`, { pid: p.id }); }
+  }
+  // Rückschläge: Wissen kann verloren gehen (dunkles Zeitalter)
+  for (const t of live) if (t.tech >= 1 && !t.dead && W.rng.chance(W.cfg.disasters / 100 * 0.002 * W.fate.dis)) { t.tech = Math.max(Math.floor(t.tech) - 0.3, t.tech - 0.4); log('📉', `Dunkle Zeiten in ${t.name}: Viel Wissen geht verloren.`, { x: t.x * T, y: t.y * T }); }
+  // Spontane Visionen: jemand hört deine Stimme
+  if (W.cfg.faith > 0 && W.rng.chance(W.cfg.faith / 100 * 0.04 * W.fate.faith) && W.living.length) {
+    const p = W.rng.pick(W.living); if (p && p.alive && isAdult(p)) { p.faith = clamp(p.faith + 0.4, 0, 1); log('👁️', `${fullName(p)} hat eine Vision von ${godName()}.`, { pid: p.id }); }
+  }
+  // Ab und zu steht ganz von selbst ein Prophet auf
+  if (W.cfg.faith > 0 && W.rng.chance(W.cfg.faith / 100 * 0.006 * W.fate.faith) && !W.living.some(p => p.prophet)) {
+    const c2 = W.living.filter(p => p.alive && isAdult(p) && p.faith > 0.8); if (c2.length) makeProphet(W.rng.pick(c2));
+  }
+  if (pop === 0 && !W.flags.extinct) { W.flags.extinct = 1; log('🌑', 'Die Menschheit ist ausgestorben. Die Welt ist still.'); }
+}
+function worldCatastrophe() {
+  const c = W.cfg, r = W.rng, live = W.towns.filter(t => !t.dead && t.stat.pop > 0);
+  if (!live.length) return;
+  const type = r.wpick([3, 2, 2, c.aggression > 0 ? 2 : 0, 1]);
+  const hitAll = (frac, cause) => { let n = 0; for (const t of live) { const k = Math.round(t.stat.pop * frac * r.range(0.5, 1.4)); for (let i = 0; i < k; i++) { const v = r.pick(t.members); if (v && v.alive && v.power !== 'shield') { kill(v, cause); n++; } } } return n; };
+  let n;
+  if (type === 0) { n = hitAll(r.range(0.1, 0.35), 'Weltseuche'); log('🌍', `WELTKATASTROPHE: Eine Seuche breitet sich über die ganze Welt aus! ${n} Menschen sterben.`); }
+  else if (type === 1) { for (const t of live) t.drought = r.int(18, 40); log('🌍', 'WELTKATASTROPHE: Eine Eiszeit beginnt! Überall erfrieren die Ernten.'); }
+  else if (type === 2) { n = hitAll(r.range(0.05, 0.25), 'Riesenmeteorit'); UI.shake = 60; for (let i = 0; i < 3; i++) { const t = r.pick(live); W.craters.push({ x: t.x * T + r.int(-80, 80), y: t.y * T + r.int(-80, 80), d: W.day }); } log('🌍', `WELTKATASTROPHE: Ein riesiger Meteorit trifft die Welt! ${n} Tote.`); }
+  else if (type === 3) { let k = 0; for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) if (r.chance(0.5)) { W.wars.add(wkey(live[i].id, live[j].id)); k++; } if (k) log('🌍', `WELTKRIEG! ${k} Kriege brechen gleichzeitig aus.`); }
+  else { n = hitAll(r.range(0.05, 0.2), 'Supervulkan'); for (const t of live) t.drought = r.int(6, 18); log('🌍', `WELTKATASTROPHE: Ein Supervulkan bricht aus! Asche verdunkelt den Himmel. ${n} Tote.`); }
+  // Katastrophen erschüttern den Glauben – manche beten mehr, manche zweifeln
+  for (const p of W.living) if (p.alive) p.faith = clamp(p.faith + r.range(-0.2, 0.25), 0, 1);
+}
+function disasters() {
+  const c = W.cfg, r = W.rng;
+  if (c.disasters > 0 && r.chance(c.disasters / 100 * 0.012 * W.fate.dis)) { worldCatastrophe(); return; }
+  if (!r.chance(Math.min(0.9, c.disasters / 100 * 0.22 * W.fate.dis))) return;
+  const live = W.towns.filter(t => !t.dead && t.stat.pop > 0); if (!live.length) return;
+  const t = r.pick(live);
+  const heroes = t.stat.heroes.filter(h => h.alive);
+  const save = Math.max(0.3, 1 - heroes.length * 0.15);
+  const heroTxt = heroes.length ? ` ${nameAlias(r.pick(heroes))} rettet viele Leben.` : '';
+  const killN = (frac, cause) => { const n = Math.round(t.stat.pop * frac * save); for (let i = 0; i < n; i++) { const v = r.pick(t.members); if (v && v.alive && !(v.power === 'shield')) kill(v, cause); } return n; };
+  const pos = { x: t.x * T + 8, y: t.y * T + 8 };
+  let type = r.wpick([3, 2, 2, 1, 2]);
+  if (type === 2) { let water = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (isWaterT(tileAt(t.x + dx, t.y + dy))) water++; if (water < 8) type = 4; }
+  if (type === 0) { const n = killN(r.range(0.05, 0.22) * Math.max(0.4, 1 - t.stat.healers * 0.1), 'Seuche'); log('☠️', `Eine Seuche wütet in ${t.name}: ${n} Tote.${heroTxt}`, pos); fx('flash', '#7dff7d', pos.x, pos.y, { life: 80, r: 120 }); }
+  else if (type === 1) { const n = killN(r.range(0.02, 0.1), 'Erdbeben'); let d = 0; for (const h of W.houses.values()) if (h.town === t.id && r.chance(0.2)) { h.ab = W.day - DAYS * 30; d++; } log('🌋', `Ein Erdbeben erschüttert ${t.name}: ${n} Tote, ${d} Häuser zerstört.${heroTxt}`, pos); UI.shake = 40; }
+  else if (type === 2) { const n = killN(r.range(0.03, 0.1), 'Flut'); log('🌊', `Eine Flut überschwemmt ${t.name}: ${n} Tote.${heroTxt}`, pos); fx('flash', '#4aa8ff', pos.x, pos.y, { life: 80, r: 140 }); }
+  else if (type === 3) {
+    const mx = t.x + r.int(-10, 10), my = t.y + r.int(-10, 10); const px = mx * T + 8, py = my * T + 8; let n = 0;
+    for (const p of W.living) if (p.alive && Math.hypot(p.x - px, p.y - py) < 3.5 * T) { kill(p, 'Meteoriteneinschlag'); n++; }
+    W.craters.push({ x: px, y: py, d: W.day });
+    log('☄️', `Ein Meteorit schlägt bei ${t.name} ein${n ? `: ${n} Tote` : ''}.`, { x: px, y: py }); fx('flash', '#ffb347', px, py, { life: 90, r: 90 }); UI.shake = 30;
+  } else { t.drought = 12; log('🏜️', `Eine Dürre trifft ${t.name}. Die Ernte bleibt aus.`, pos); }
+}
+
+// ----- Bewegung -----
+function speedOf(p) {
+  if (p.state === 'travel') return 1.1; if (p.state === 'battle') return p.power === 'speed' ? 1.8 : 1.0; if (p.state === 'hunt') return 0.95;
+  if (p.power === 'speed') return 1.6; if (p.power === 'flight' || p.power === 'wind') return 0.8; const a = age(p);
+  if (a < adultAge()) return 0.4; if (isElder(p)) return 0.28; return 0.45;
+}
+function pickTarget(p) {
+  const base = homePos(p), r = W.rng;
+  const rad = (isAdult(p) ? 3 + p.wander * 8 : 2.6) * T;
+  // Mehrere Ziele ausprobieren und das mit den wenigsten Leuten nehmen – damit nicht alle aufeinander stehen
+  let best = null, bc = 1e9;
+  for (let i = 0; i < 7; i++) {
+    const x = base.x + r.range(-rad, rad), y = base.y + r.range(-rad * 0.8, rad * 0.8);
+    if (p.power === 'flight' || p.power === 'wind' || p.power === 'gravity' || WALK[tileAtPx(x, y)]) {
+      const c = crowdAt(x, y) + r.next() * 0.5;
+      if (c < bc) { bc = c; best = [x, y]; }
+    }
+  }
+  if (!best) return;
+  const [x, y] = best;
+  if (p.power === 'teleport' && r.chance(0.12)) { fx('icon', 'spark', p.x, p.y - 12, { life: 25 }); p.x = x; p.y = y; fx('icon', 'spark', x, y - 12, { life: 25 }); p.wait = r.int(40, 160); return; }
+  p.tx = x; p.ty = y;
+}
+function crowdAt(x, y) {
+  if (!W.crowd) return 0; const tx = Math.floor(x / T), ty = Math.floor(y / T);
+  if (tx < 0 || ty < 0 || tx >= W.map.w || ty >= W.map.h) return 99;
+  return W.crowd[ty * W.map.w + tx];
+}
+function updateCrowd() {
+  const n = W.map.w * W.map.h; if (!W.crowd || W.crowd.length !== n) W.crowd = new Uint8Array(n); else W.crowd.fill(0);
+  for (const p of W.living) { if (!p.alive) continue; const i = Math.floor(p.y / T) * W.map.w + Math.floor(p.x / T); if (i >= 0 && i < n && W.crowd[i] < 250) W.crowd[i]++; }
+}
+// Bewegung läuft jedes Bild – unabhängig davon, wie schnell die Jahre vergehen
+function moveAll() {
+  updateCrowd();
+  for (const p of W.living) {
+    if (!p.alive) continue;
+    // Wer im Gedränge herumsteht, geht weiter
+    if (p.tx == null && p.wait > 20 && p.state === 'idle' && crowdAt(p.x, p.y) > 3 && W.rng.chance(0.05)) p.wait = 0;
+    if (p.mission) missionStep(p, false);
+    move(p);
+  }
+  if (W.battles.length) W.battles = W.battles.filter(bt => !battleTick(bt));
+  ambientLife();
+}
+function move(p) {
+  if (p.tx == null) {
+    if (p.wait > 0) { p.wait--; p.walking = false; return; }
+    if (p.state === 'battle') { p.walking = false; return; }
+    pickTarget(p);
+    if (p.tx == null) { p.wait = W.rng.int(30, 90); return; }
+  }
+  const dx = p.tx - p.x, dy = p.ty - p.y, d = Math.hypot(dx, dy), sp = speedOf(p);
+  if (d <= sp) {
+    p.x = p.tx; p.y = p.ty; p.tx = null; p.walking = false;
+    if (p.state === 'travel') p.state = 'idle';
+    p.wait = p.state === 'battle' ? 0 : W.rng.int(40, 220);
+    return;
+  }
+  p.x += dx / d * sp; p.y += dy / d * sp; p.walking = true; p.step++;
+  if (Math.abs(dx) > 0.5) p.flip = dx < 0;
+}
+
+// ----- Ein Tag der Simulation -----
+function tick() {
+  W.day++;
+  const slot = W.day % 30, L = W.living;
+  const turbo = UI.turbo();
+  for (let i = 0; i < L.length; i++) {
+    const p = L[i]; if (!p.alive) continue;
+    if (turbo && p.mission) missionStep(p, true);
+    if (turbo && p.tx != null) { p.x = p.tx; p.y = p.ty; p.tx = null; p.walking = false; if (p.state === 'travel') p.state = 'idle'; }
+    if (p.id % 30 === slot) monthly(p);
+  }
+  if (slot === 0) townsMonthly();
+  if (W.day % DAYS === 0) yearly();
+  if (turbo && W.battles.length) W.battles = W.battles.filter(bt => { bt.t += 40; return !battleTick(bt); });
+  if (W.dirty) { W.living = W.living.filter(p => p.alive); W.dirty = false; }
+}
+
+// =====================================================================
+//  EFFEKTE
+// =====================================================================
+let FX = [];
+function fx(kind, a, x, y, o = {}) { if (FX.length > 350) return; if (UI.fast() && kind !== 'flash') return; FX.push(Object.assign({ kind, a, x, y, life: 70, max: o.life || 70 }, o)); }
+function fxProj(from, to, quiet) {
+  if (UI.fast()) return;
+  const col = from.power ? POWERS[from.power].c : '#e8e8e8';
+  FX.push({ kind: 'proj', x: from.x, y: from.y - 12, x2: to.x, y2: to.y - 10, c: col, pw: from.power, life: 22, max: 22 });
+}
+
+// =====================================================================
+//  DARSTELLUNG
+// =====================================================================
+const cam = { x: 0, y: 0, z: 2 };
+let VIEW, VCTX, frameNo = 0;
+function viewSize() { return { w: VIEW.width / cam.z, h: VIEW.height / cam.z }; }
+function clampCam() {
+  const { w, h } = viewSize(), mw = W.map.w * T, mh = W.map.h * T;
+  cam.x = w >= mw ? (mw - w) / 2 : clamp(cam.x, 0, mw - w);
+  cam.y = h >= mh ? (mh - h) / 2 : clamp(cam.y, 0, mh - h);
+}
+function centerOn(x, y) { const { w, h } = viewSize(); cam.x = x - w / 2; cam.y = y - h / 2; clampCam(); }
+function render() {
+  const g = VCTX, z = cam.z;
+  g.imageSmoothingEnabled = false;
+  g.fillStyle = '#0b1424'; g.fillRect(0, 0, VIEW.width, VIEW.height);
+  clampCam();
+  let sx = 0, sy = 0; if (UI.shake > 0) { UI.shake--; sx = (Math.random() - 0.5) * 6; sy = (Math.random() - 0.5) * 6; }
+  g.save(); g.scale(z, z); g.translate(Math.round(-cam.x * z) / z + sx, Math.round(-cam.y * z) / z + sy);
+  g.drawImage(W.map.canvas, 0, 0);
+  const { w: vw, h: vh } = viewSize();
+  const x0 = cam.x - 32, y0 = cam.y - 32, x1 = cam.x + vw + 32, y1 = cam.y + vh + 40;
+  // Wasser glitzert
+  const tx0 = Math.max(0, Math.floor(x0 / T)), ty0 = Math.max(0, Math.floor(y0 / T)), tx1 = Math.min(W.map.w - 1, Math.floor(x1 / T)), ty1 = Math.min(W.map.h - 1, Math.floor(y1 / T));
+  g.fillStyle = 'rgba(200,235,255,0.55)';
+  for (let ty = ty0; ty <= ty1; ty++) for (let tx = tx0; tx <= tx1; tx++) {
+    const t = W.map.tiles[ty * W.map.w + tx]; if (t > 1) continue;
+    const hsh = hash2(tx, ty, 77); if (hsh > 0.35) continue;
+    const ph = (frameNo / 25 + hsh * 40) % 16; if (ph > 10) continue;
+    g.fillRect(tx * T + ((hsh * 97) | 0) % 12 + (ph | 0) % 4, ty * T + ((hsh * 53) | 0) % 14, 2, 1);
+  }
+  // Krater & Gräber
+  for (const c of W.craters) { g.fillStyle = 'rgba(40,25,15,0.55)'; g.beginPath(); g.ellipse(c.x, c.y, 26, 16, 0, 0, Math.PI * 2); g.fill(); g.fillStyle = 'rgba(80,50,30,0.6)'; g.beginPath(); g.ellipse(c.x, c.y, 15, 9, 0, 0, Math.PI * 2); g.fill(); }
+  for (const gr of W.graves) { if (gr.x < x0 || gr.x > x1 || gr.y < y0 || gr.y > y1) continue; g.fillStyle = '#5b5866'; g.fillRect(gr.x - 2, gr.y - 6, 5, 6); g.fillStyle = '#8d8a99'; g.fillRect(gr.x - 1, gr.y - 5, 3, 4); g.fillStyle = '#5b5866'; g.fillRect(gr.x, gr.y - 5, 1, 3); }
+  // Dorfplatz aus festgetretener Erde unter jeder Siedlung
+  for (const t of W.towns) {
+    if (t.dead) continue; const px = t.x * T + 8, py = t.y * T + 12; if (px < x0 - 120 || px > x1 + 120 || py < y0 - 120 || py > y1 + 120) continue;
+    const rr = 10 + Math.min(40, Math.sqrt(t.stat.pop) * 6);
+    g.fillStyle = 'rgba(120,92,52,0.22)'; g.beginPath(); g.ellipse(px, py, rr * 1.3, rr, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(140,108,62,0.25)'; g.beginPath(); g.ellipse(px, py, rr * 0.7, rr * 0.5, 0, 0, Math.PI * 2); g.fill();
+  }
+  // Alles mit Tiefe sortieren
+  const D = [];
+  for (const h of W.houses.values()) { const px = h.x * T, py = h.y * T; if (px < x0 || px > x1 || py < y0 || py > y1) continue; D.push({ y: py + 16, k: 0, o: h }); }
+  for (const t of W.towns) { if (t.dead) continue; const px = t.x * T, py = t.y * T; if (px < x0 - 60 || px > x1 + 60 || py < y0 || py > y1) continue; D.push({ y: py + 16, k: 1, o: t }); }
+  for (const p of W.living) { if (!p.alive || p.x < x0 || p.x > x1 || p.y < y0 || p.y > y1) continue; D.push({ y: p.y, k: 2, o: p }); }
+  D.sort((a, b) => a.y - b.y);
+  for (const d of D) {
+    if (d.k === 0) { const h = d.o, t = W.towns[h.town]; g.fillStyle = 'rgba(15,20,10,0.3)'; g.beginPath(); g.ellipse(h.x * T + 9, h.y * T + 15, 11, 3, 0, 0, Math.PI * 2); g.fill(); g.drawImage(houseSprite(h.lvl, t ? t.color : '#888888', h.ab != null), h.x * T - 3, h.y * T - 8); }
+    else if (d.k === 1) {
+      const t = d.o; g.drawImage(centerSprite(Math.floor(t.tech), t.color, (frameNo >> 4) & 1), t.x * T - 3, t.y * T - 11);
+      if (t.stat.pop >= 6 && t.stat.believers / t.stat.pop > 0.4) g.drawImage(templeSprite(Math.floor(t.tech)), t.x * T + 18, t.y * T - 12); // Tempel für dich
+    }
+    else drawPerson(g, d.o);
+  }
+  // Effekte (Blut, Körper, Projektile, Blitze …)
+  for (const f of FX) { drawFX(g, f); if (UI.speed > 0 || f.kind === 'icon' || f.kind === 'flash' || f.kind === 'bolt') f.life--; }
+  FX = FX.filter(f => f.life > 0);
+  // Schlachtfeld
+  for (const bt of W.battles) if (bt.t > 30) { g.drawImage(icon('sword'), bt.x - 3, bt.y - 40 + Math.sin(frameNo / 6) * 2); }
+  g.restore();
+  drawRegionLabels(g);
+  flushBubbles(g);
+  // Stadtnamen (in Bildschirm-Koordinaten, damit sie beim Zoomen lesbar bleiben)
+  g.textAlign = 'center'; g.font = 'bold 12px "Lucida Console",monospace';
+  for (const t of W.towns) {
+    if (t.dead) continue;
+    const px = (t.x * T + 8 - cam.x) * z, py = (t.y * T - 9 - cam.y) * z;
+    if (px < -80 || px > VIEW.width + 80 || py < -20 || py > VIEW.height + 20) continue;
+    const label = `${t.name} · ${t.stat.pop}`, tw = g.measureText(label).width + 10;
+    g.fillStyle = 'rgba(10,8,20,0.78)'; g.fillRect(px - tw / 2, py - 13, tw, 17); g.fillStyle = t.color; g.fillRect(px - tw / 2, py + 3, tw, 2);
+    g.fillStyle = '#ffffff'; g.fillText(label, px, py);
+  }
+  if (UI.names && z >= 2) {
+    g.font = 'bold 10px "Lucida Console",monospace';
+    for (const p of W.living) {
+      if (!p.alive) continue; const px = (p.x - cam.x) * z, py = (p.y - cam.y) * z + 11;
+      if (px < -40 || px > VIEW.width + 40 || py < 0 || py > VIEW.height + 10) continue;
+      const n = p.alias || p.first; g.fillStyle = 'rgba(0,0,0,0.7)'; g.fillText(n, px + 1, py + 1); g.fillStyle = p.fav ? '#ffcc4d' : '#ffffff'; g.fillText(n, px, py);
+    }
+  }
+  // Jahreszeiten-Tönung
+  const season = Math.floor((W.day % DAYS) / 90);
+  if (season === 3) { g.fillStyle = 'rgba(210,230,255,0.13)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  else if (season === 2) { g.fillStyle = 'rgba(255,140,40,0.06)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  else if (season === 1) { g.fillStyle = 'rgba(255,240,150,0.04)'; g.fillRect(0, 0, VIEW.width, VIEW.height); }
+  // Name beim Darüberfahren
+  if (UI.hover && UI.hover.alive) {
+    const p = UI.hover, sx2 = (p.x - cam.x) * z, sy2 = (p.y - cam.y) * z - 22 * z - 6;
+    const txt = `${p.alias ? p.alias + ' · ' : ''}${fullName(p)}, ${Math.floor(age(p))} J.`;
+    g.font = 'bold 12px "Lucida Console",monospace'; g.textAlign = 'center';
+    const tw = g.measureText(txt).width + 10;
+    g.fillStyle = 'rgba(10,8,20,0.85)'; g.fillRect(sx2 - tw / 2, sy2 - 14, tw, 18); g.fillStyle = '#ffcc4d'; g.fillText(txt, sx2, sy2);
+  }
+}
+function renderMinimap() {
+  const c = $('#mini'), g = c.getContext('2d');
+  const w = c.width, h = c.height;
+  g.imageSmoothingEnabled = false; g.drawImage(W.map.mini, 0, 0, w, h);
+  const sx = w / (W.map.w * T), sy = h / (W.map.h * T);
+  for (const t of W.towns) { if (t.dead) continue; g.fillStyle = '#000'; g.fillRect((t.x * T) * sx - 3, (t.y * T) * sy - 3, 6, 6); g.fillStyle = t.color; g.fillRect((t.x * T) * sx - 2, (t.y * T) * sy - 2, 4, 4); }
+  for (const bt of W.battles) { g.fillStyle = frameNo % 20 < 10 ? '#ff3030' : '#ffffff'; g.fillRect(bt.x * sx - 2, bt.y * sy - 2, 4, 4); }
+  const { w: vw, h: vh } = viewSize();
+  g.strokeStyle = '#ffcc4d'; g.lineWidth = 1; g.strokeRect(cam.x * sx + 0.5, cam.y * sy + 0.5, vw * sx, vh * sy);
+}
+
+// =====================================================================
+//  OBERFLÄCHE
+// =====================================================================
+// Tempo in Spieltagen pro echter Sekunde. Normal (1×): 1 Tag = 10 Sekunden → 1 Jahr ≈ 1 Stunde.
+const SPEEDS = [0, 0.1, 0.5, 2, 12, 120, 1200];
+const SPEED_INFO = ['Pause', '1 Jahr ≈ 1 Stunde', '1 Jahr ≈ 12 Minuten', '1 Jahr ≈ 3 Minuten', '1 Jahr ≈ 30 Sekunden', 'Zeitraffer: 1 Jahr ≈ 3 Sek.', 'Zeitraffer: so schnell es geht'];
+const UI = {
+  speed: 1, names: false, tab: 'log', sel: null, hover: null, logDirty: true, selDirty: true, shake: 0, lastAutosave: 0, jumpTo: null, acc: 0, lastT: 0,
+  fast() { return this.jumpTo != null || SPEEDS[this.speed] >= 60; },
+  turbo() { return this.jumpTo != null || SPEEDS[this.speed] >= 600; }
+};
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('show')); $('#' + id).classList.add('show'); }
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.style.display = 'block'; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = 'none', 3200); }
+function yearLabel(y) { return y < 0 ? `${-y} v. Z.` : `Jahr ${y}`; }
+
+// ----- Logo -----
+function drawLogo() {
+  const c = $('#logo'), g = c.getContext('2d');
+  g.fillStyle = '#120f1d'; g.fillRect(0, 0, 240, 40);
+  const R = new RNG(42);
+  for (let i = 0; i < 60; i++) { g.fillStyle = R.pick(['#ffffff', '#ffcc4d', '#6fd3ff', '#9d93c9']); g.fillRect(R.int(0, 239), R.int(0, 39), 1, 1); }
+  g.font = 'bold 22px "Lucida Console",monospace'; g.textAlign = 'center';
+  g.fillStyle = '#3b2a6b'; g.fillText('WELTENWÄCHTER', 121, 28); g.fillStyle = '#ffcc4d'; g.fillText('WELTENWÄCHTER', 120, 27);
+  const demo = [{ skin: 1, hair: 4, style: 'lang', shirt: '#3a86ff', pants: '#1d3557', dress: true }, { skin: 4, hair: 0, style: 'afro', shirt: '#e63946', pants: '#2b2d42', cape: '#d62828' }, { skin: 2, hair: 1, style: 'kurz', shirt: '#06d6a0', pants: '#3d405b', beard: true }];
+  demo.forEach((a, i) => { g.drawImage(personSprite(a, 0, 1), 2 + i * 15, 14); g.drawImage(personSprite(demo[2 - i], 0, 1), 186 + i * 15, 14); });
+}
+
+// ----- Menü & Spielstände -----
+function saveIndex() { try { return JSON.parse(localStorage.getItem('ww_index') || '[]'); } catch (e) { return []; } }
+function renderMenu() {
+  const list = saveIndex().sort((a, b) => b.date - a.date);
+  const el = $('#saveList');
+  if (!list.length) { el.innerHTML = '<div class="hint" style="text-align:center">Noch keine gespeicherten Welten.</div>'; return; }
+  el.innerHTML = '<h3>Deine Welten</h3>' + list.map(s => `<div class="saveRow"><div class="info"><b>${esc(s.name)}</b><br><span class="hint">${yearLabel(s.year)} · ${s.pop} Menschen · ${s.towns} Städte · gespeichert ${new Date(s.date).toLocaleString('de-DE')}</span></div>
+    <button data-load="${s.wid}">▶ Spielen</button><button data-export="${s.wid}" title="Als Datei speichern">⬇</button><button class="danger" data-del="${s.wid}" title="Löschen">🗑</button></div>`).join('');
+  el.querySelectorAll('[data-load]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.load); if (d) loadWorld(JSON.parse(d)); else alert('Spielstand nicht gefunden.'); });
+  el.querySelectorAll('[data-export]').forEach(b => b.onclick = () => { const d = localStorage.getItem('ww_save_' + b.dataset.export); if (d) downloadText(d, (JSON.parse(d).cfg.name || 'welt') + '.json'); });
+  el.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { if (!confirm('Diese Welt wirklich löschen?')) return; localStorage.removeItem('ww_save_' + b.dataset.del); localStorage.setItem('ww_index', JSON.stringify(saveIndex().filter(s => s.wid !== b.dataset.del))); renderMenu(); });
+}
+function downloadText(text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name.replace(/[^\wäöüÄÖÜß\- .]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
+function serialize() {
+  const people = [];
+  for (const p of W.people.values()) { const q = Object.assign({}, p); delete q.walking; delete q.say; delete q.atk; delete q.foe; delete q.hp; if (q.state === 'hunt' && !q.mission) q.state = 'idle'; if (q.state === 'battle') { q.state = 'idle'; q.tx = null; } if (!isFinite(q.L)) q.L = -1; people.push(q); }
+  return JSON.stringify({
+    v: 1, cfg: W.cfg, wid: W.wid, day: W.day, nextId: W.nextId, nextHouse: W.nextHouse, rng: W.rng.s, people,
+    towns: W.towns.map(t => { const q = Object.assign({}, t); delete q.members; delete q.stat; return q; }),
+    houses: [...W.houses.values()], graves: W.graves, craters: W.craters, log: W.log, stats: W.stats, cur: W.cur, lastYear: W.lastYear,
+    wars: [...W.wars], flags: W.flags, records: W.records, fate: W.fate, cam: { x: cam.x, y: cam.y, z: cam.z }
+  });
+}
+function saveWorld(silent) {
+  if (!W) return;
+  const data = serialize();
+  try {
+    localStorage.setItem('ww_save_' + W.wid, data);
+    const idx = saveIndex().filter(s => s.wid !== W.wid);
+    idx.push({ wid: W.wid, name: W.cfg.name, year: year(), pop: W.living.length, towns: W.towns.filter(t => !t.dead).length, date: Date.now() });
+    localStorage.setItem('ww_index', JSON.stringify(idx));
+    if (!silent) toast('💾 Welt gespeichert');
+  } catch (e) {
+    if (!silent) { if (confirm('Der Browser-Speicher ist voll. Soll die Welt stattdessen als Datei gespeichert werden?')) downloadText(data, W.cfg.name + '.json'); }
+  }
+  UI.lastAutosave = performance.now();
+}
+function loadWorld(d) {
+  try {
+    const cfg = Object.assign(defaultCfg(), d.cfg);
+    if (!d.cfg.mapV) cfg.mapV = 1; // alte Spielstände behalten exakt ihre Landkarte
+    const map = genMap(cfg);
+    W = {
+      cfg, day: d.day, nextId: d.nextId, nextHouse: d.nextHouse || 1, rng: new RNG(d.rng), map, people: new Map(), living: [], towns: d.towns || [],
+      houses: new Map(), graves: d.graves || [], craters: d.craters || [], log: d.log || [], stats: d.stats || [], cur: d.cur || { births: 0, deaths: 0, murders: 0, battles: 0 }, lastYear: d.lastYear,
+      battles: [], wars: new Set(d.wars || []), flags: d.flags || {}, records: d.records || { oldest: 0 }, wid: d.wid || cfg.wid || ('w' + Date.now().toString(36))
+    };
+    W.fate = d.fate || null; if (!W.fate) rollFate(true);
+    prepareWorldGfx();
+    W.occ = new Int32Array(map.w * map.h);
+    for (const p of d.people) {
+      if (p.L === -1 || p.L == null) p.L = Infinity; p.walking = false;
+      if (p.faith == null) p.faith = W.rng.chance(cfg.faith / 100 * 0.6) ? W.rng.range(0.35, 0.9) : W.rng.range(0, 0.3);
+      if (!p.chat) p.chat = []; if (p.app.era == null) p.app.era = 0;
+      W.people.set(p.id, p); if (p.alive) W.living.push(p);
+    }
+    for (const t of W.towns) { t.members = []; t.stat = { pop: 0, adults: 0, workers: 0, heroes: [], villains: [], healers: 0, believers: 0, faithSum: 0 }; if (!t.oldGod) t.oldGod = W.rng.pick(OLD_GODS); if (!t.dead) W.occ[t.y * map.w + t.x] = -(t.id + 1); }
+    for (const h of (d.houses || [])) { W.houses.set(h.id, h); W.occ[h.y * map.w + h.x] = h.id; }
+    recountTowns();
+    startGame();
+    if (d.cam) { cam.z = d.cam.z; cam.x = d.cam.x; cam.y = d.cam.y; }
+    toast(`🌍 ${cfg.name} geladen – ${yearLabel(year())}`);
+  } catch (e) { console.error(e); alert('Diese Datei konnte nicht geladen werden: ' + e.message); }
+}
+
+// ----- Welt-Erstellung -----
+let CFG = null;
+function buildCreateForm() {
+  CFG = defaultCfg();
+  $('#presetBtns').innerHTML = Object.keys(PRESETS).map(k => `<button data-p="${k}">${k}</button>`).join('') + '<button data-p="random">🎲 Zufällig</button>';
+  $('#presetBtns').querySelectorAll('button').forEach(b => b.onclick = () => applyPreset(b.dataset.p));
+  const groups = {};
+  for (const s of SETTINGS) (groups[s.g] = groups[s.g] || []).push(s);
+  let html = '';
+  for (const [g, list] of Object.entries(groups)) html += `<div class="group"><h3>${g}</h3>${list.map(s => settingRow(s, 'c_')).join('')}</div>`;
+  html += `<div class="group"><h3>Aussehen der Bevölkerung</h3><div class="hint" style="margin-bottom:8px">Wie die Hautfarben am Anfang verteilt sind. Kinder mischen später die Farben ihrer Eltern. (Das ist nur das Aussehen – alle Menschen haben die gleichen Chancen.)</div>
+    <div class="f"><label>Vorlage</label><select id="skinPreset"><option value="gemischt">Bunt gemischt</option><option value="hell">Überwiegend hell</option><option value="dunkel">Überwiegend dunkel</option><option value="mittel">Überwiegend mittel</option><option value="hellUndDunkel">Hell und dunkel</option><option value="eigene">Eigene</option></select></div>
+    ${SKIN.map((c, i) => `<div class="skinRow"><span class="sw" style="background:${c}"></span><input type="range" min="0" max="10" step="0.1" id="skin${i}"><span class="val" id="skinv${i}"></span></div>`).join('')}</div>`;
+  html = `<div class="group"><h3>👫 Die ersten Menschen</h3><div class="hint" style="margin-bottom:8px">Mit wem beginnt deine Welt? Stell oben bei „Erste Menschen“ die Anzahl ein (z. B. 2 wie Adam &amp; Eva). Die ersten bis zu 6 kannst du hier gestalten – alle weiteren entstehen zufällig.</div>
+    <div class="presets"><button id="btnAdamEva">👫 Adam &amp; Eva</button><button id="btnOneHuman">🧍 Nur ein Mensch</button><button id="btnFoundersRnd">🎲 Zufällig</button></div><div id="founderBox" style="display:flex;flex-direction:column;gap:8px"></div></div>` + html;
+  $('#formGroups').innerHTML = html;
+  bindSettingRows($('#formGroups'), CFG, 'c_', s => { if (s.map) updatePreview(); if (s.k === 'startPop' || s.k === 'startTech') renderFounders(); });
+  $('#btnAdamEva').onclick = () => { CFG.startPop = 2; CFG.tribes = 1; CFG.founders = [defaultFounder(0, 'Adam'), defaultFounder(1, 'Eva')]; syncForm(); renderFounders(); };
+  $('#btnOneHuman').onclick = () => { CFG.startPop = 1; CFG.tribes = 1; CFG.founders = [defaultFounder(0)]; syncForm(); renderFounders(); };
+  $('#btnFoundersRnd').onclick = () => { CFG.founders = CFG.founders.map((_, i) => defaultFounder(i)); renderFounders(); };
+  $('#skinPreset').onchange = e => { if (e.target.value !== 'eigene') { CFG.skin = SKIN_PRESETS[e.target.value].slice(); CFG.skinPreset = e.target.value; syncForm(); } };
+  SKIN.forEach((_, i) => { $('#skin' + i).oninput = e => { CFG.skin[i] = +e.target.value; CFG.skinPreset = 'eigene'; $('#skinPreset').value = 'eigene'; syncForm(); }; });
+  $('#cfgName').oninput = e => CFG.name = e.target.value;
+  $('#cfgSeed').oninput = e => { CFG.seed = e.target.value; updatePreview(); };
+  $('#cfgYear').oninput = e => CFG.startYear = parseInt(e.target.value) || 0;
+  syncForm(); updatePreview(); renderFounders();
+}
+function renderFounders() {
+  syncFounders(CFG);
+  const box = $('#founderBox'); if (!box) return;
+  const era = clamp(+CFG.startTech || 0, 0, MAXERA);
+  box.innerHTML = CFG.founders.map((f, i) => `<div class="saveRow" style="align-items:flex-start;flex-wrap:wrap" data-f="${i}">
+    <canvas width="48" height="64" style="image-rendering:pixelated;background:#3a6b30;border:2px solid var(--line)"></canvas>
+    <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:5px">
+      <div style="display:flex;gap:5px;flex-wrap:wrap"><input data-k="first" value="${esc(f.first)}" placeholder="Vorname" style="flex:1;min-width:90px"><input data-k="last" value="${esc(f.last)}" placeholder="Nachname (leer = zufällig)" style="flex:1;min-width:90px"></div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center">
+        <select data-k="sex"><option value="m" ${f.sex === 'm' ? 'selected' : ''}>Mann</option><option value="f" ${f.sex === 'f' ? 'selected' : ''}>Frau</option></select>
+        <select data-k="style">${STYLES.map(s => `<option value="${s}" ${s === f.style ? 'selected' : ''}>${STYLE_NAMES[s]}</option>`).join('')}</select>
+        <label class="hint">Alter <input data-k="age" type="number" min="1" max="200" value="${f.age}" style="width:58px"></label>
+        <input type="color" data-k="shirt" value="${f.shirt}" title="Kleidung">
+        <label class="hint"><input type="checkbox" data-k="beard" ${f.beard ? 'checked' : ''}> Bart</label><label class="hint"><input type="checkbox" data-k="dress" ${f.dress ? 'checked' : ''}> Kleid</label>
+      </div>
+      <div class="swatches">${SKIN.map((c, j) => `<span class="sw ${j === f.skin ? 'sel' : ''}" data-skin="${j}" style="background:${c}" title="${SKIN_NAMES[j]}"></span>`).join('')}<span style="width:10px"></span>${HAIR.map((c, j) => `<span class="sw ${j === f.hair ? 'sel' : ''}" data-hair="${j}" style="background:${c}" title="${HAIR_NAMES[j]}"></span>`).join('')}</div>
+    </div></div>`).join('') + (CFG.startPop > 6 ? `<div class="hint">+ ${CFG.startPop - 6} weitere Menschen entstehen zufällig.</div>` : '');
+  box.querySelectorAll('[data-f]').forEach(card => {
+    const f = CFG.founders[+card.dataset.f], cv = card.querySelector('canvas'), g = cv.getContext('2d');
+    const draw = () => { g.imageSmoothingEnabled = false; g.fillStyle = '#3a6b30'; g.fillRect(0, 0, 48, 64); const spr = personSprite(founderApp(f, era), 0, f.age < 14 ? 0 : 1); g.drawImage(spr, 24 - spr.width * 1.5, 62 - spr.height * 3, spr.width * 3, spr.height * 3); };
+    card.querySelectorAll('[data-k]').forEach(el => el.addEventListener(el.type === 'checkbox' || el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      const k = el.dataset.k; f[k] = el.type === 'checkbox' ? el.checked : k === 'age' ? clamp(parseInt(el.value) || 20, 1, 200) : el.value;
+      if (k === 'sex') { f.style = f.sex === 'm' ? 'kurz' : 'lang'; if (f.sex === 'f') f.beard = false; renderFounders(); return; }
+      draw();
+    }));
+    card.querySelectorAll('[data-skin]').forEach(s => s.onclick = () => { f.skin = +s.dataset.skin; renderFounders(); });
+    card.querySelectorAll('[data-hair]').forEach(s => s.onclick = () => { f.hair = +s.dataset.hair; renderFounders(); });
+    draw();
+  });
+}
+function founderApp(f, era) { return { skin: f.skin, hair: f.hair, style: f.style, shirt: f.shirt, pants: f.pants || PANTS[era][0], dress: !!f.dress && f.sex === 'f', beard: !!f.beard && f.sex === 'm', cape: null, era }; }
+function settingRow(s, pre) {
+  const id = pre + s.k;
+  let ctrl;
+  if (s.type === 'select') ctrl = `<select id="${id}">${s.opts.map(([v, l]) => `<option value="${v}">${l}</option>`).join('')}</select>`;
+  else if (s.type === 'check') ctrl = `<input type="checkbox" id="${id}" style="width:20px;height:20px">`;
+  else ctrl = `<input type="range" id="${id}" min="${s.min}" max="${s.max}" step="${s.step || 1}">`;
+  return `<div class="row"><div class="lbl">${s.label}${s.desc ? `<small>${s.desc}</small>` : ''}</div>${ctrl}<div class="val" id="${id}_v"></div></div>`;
+}
+function fmtSetting(s, v) {
+  if (s.type === 'select') return '';
+  if (s.type === 'check') return v ? 'Ja' : 'Nein';
+  if (s.k === 'lifespan') return '⌀ ' + v + ' J.';
+  if (s.chance) {
+    const f = v / s.chance, w = s.words || ['nie', 'sehr selten', 'selten', 'manchmal', 'oft', 'sehr oft'];
+    return v <= 0 ? w[0] : f < 0.12 ? w[1] : f < 0.3 ? w[2] : f < 0.55 ? w[3] : f < 0.8 ? w[4] : w[5];
+  }
+  return v;
+}
+function bindSettingRows(root, cfg, pre, onChange) {
+  for (const s of SETTINGS) {
+    const el = root.querySelector('#' + pre + s.k); if (!el) continue;
+    const ev = s.type === 'select' || s.type === 'check' ? 'onchange' : 'oninput';
+    el[ev] = () => {
+      let v = s.type === 'check' ? el.checked : (s.type === 'select' ? el.value : +el.value);
+      if (s.k === 'startTech') v = +v;
+      cfg[s.k] = v; const vl = root.querySelector('#' + pre + s.k + '_v'); if (vl) vl.textContent = fmtSetting(s, v);
+      onChange && onChange(s, v);
+    };
+  }
+}
+function syncRows(root, cfg, pre) {
+  for (const s of SETTINGS) {
+    const el = root.querySelector('#' + pre + s.k); if (!el) continue;
+    if (s.type === 'check') el.checked = !!cfg[s.k]; else el.value = cfg[s.k];
+    const vl = root.querySelector('#' + pre + s.k + '_v'); if (vl) vl.textContent = fmtSetting(s, cfg[s.k]);
+  }
+}
+function syncForm() {
+  syncRows($('#formGroups'), CFG, 'c_');
+  $('#cfgName').value = CFG.name; $('#cfgSeed').value = CFG.seed; $('#cfgYear').value = CFG.startYear; $('#cfgGod').value = CFG.godName || '';
+  $('#skinPreset').value = CFG.skinPreset || 'eigene';
+  SKIN.forEach((_, i) => { $('#skin' + i).value = CFG.skin[i]; const tot = CFG.skin.reduce((a, b) => a + b, 0) || 1, f = CFG.skin[i] / tot; $('#skinv' + i).textContent = f === 0 ? 'nie' : f < 0.08 ? 'selten' : f < 0.25 ? 'oft' : 'sehr oft'; });
+}
+function applyPreset(k) {
+  if (k === 'random') {
+    for (const s of SETTINGS) { if (s.type === 'select' || s.map || s.k === 'maxPop') continue; if (s.type === 'check') CFG[s.k] = Math.random() < 0.15; else CFG[s.k] = Math.round((s.min + Math.random() * (s.max - s.min)) / (s.step || 1)) * (s.step || 1); }
+    CFG.lifespan = [30, 50, 80, 80, 120, 300][Math.floor(Math.random() * 6)];
+    CFG.startTech = Math.floor(Math.random() * 5);
+    const sk = Object.keys(SKIN_PRESETS); CFG.skinPreset = sk[Math.floor(Math.random() * sk.length)]; CFG.skin = SKIN_PRESETS[CFG.skinPreset].slice();
+    CFG.startYear = [0, 0, -3000, 1200, 2025, 3000][Math.floor(Math.random() * 6)];
+    CFG.name = randomWorldName();
+  } else {
+    const base = defaultCfg(); const keep = { name: CFG.name, seed: CFG.seed, startYear: CFG.startYear, skin: CFG.skin, skinPreset: CFG.skinPreset, size: CFG.size, land: CFG.land, tribes: CFG.tribes, startPop: CFG.startPop, founders: CFG.founders, godName: CFG.godName };
+    Object.assign(CFG, base, keep, PRESETS[k]);
+  }
+  syncForm(); updatePreview(); renderFounders(); toast('Vorlage: ' + (k === 'random' ? 'Zufall' : k));
+}
+function updatePreview() {
+  const m = genMap(CFG), c = $('#previewMap');
+  c.width = m.w; c.height = m.h;
+  c.getContext('2d').drawImage(renderMini(m), 0, 0);
+}
+
+// ----- Spiel starten -----
+function startGame() {
+  show('game');
+  FX = []; UI.sel = null; UI.hover = null; UI.logDirty = true; UI.speed = 1;
+  $('#worldNameTxt').innerHTML = `🌍 <b>${esc(W.cfg.name)}</b>`;
+  resize();
+  const t = W.towns.find(t => !t.dead) || W.towns[0];
+  cam.z = 2; if (t) centerOn(t.x * T + 8, t.y * T + 8);
+  buildSpeedBtns(); setTab('log');
+  UI.lastAutosave = performance.now();
+}
+function buildSpeedBtns() {
+  const labels = ['⏸', '1×', '5×', '20×', '120×', '⏩', '⚡'];
+  $('#speedBtns').innerHTML = labels.map((l, i) => `<button data-s="${i}" title="${SPEED_INFO[i]} (Taste ${i + 1})">${l}</button>`).join(' ') + ' <span class="hint" id="speedInfo"></span>';
+  $('#speedBtns').querySelectorAll('button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
+  setSpeed(UI.speed);
+}
+function setSpeed(i) { UI.speed = i; UI.acc = 0; if ($('#speedInfo')) $('#speedInfo').textContent = SPEED_INFO[i]; $('#speedBtns').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.s === i)); }
+function resize() {
+  if (!VIEW) return; const r = $('#viewWrap').getBoundingClientRect();
+  VIEW.width = Math.max(100, Math.floor(r.width)); VIEW.height = Math.max(100, Math.floor(r.height));
+  const mini = $('#mini'); const mw = $('#side').clientWidth; mini.width = mw; mini.height = Math.round(mw * (W ? W.map.h / W.map.w : 0.66));
+}
+
+// ----- Seitenleiste -----
+function setTab(t) { UI.tab = t; document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t)); UI.logDirty = true; UI.selDirty = true; renderTab(true); }
+function renderTab(force) {
+  const el = $('#tabBody');
+  if (UI.tab === 'log') { if (!UI.logDirty && !force) return; UI.logDirty = false; renderLog(el); }
+  else if (UI.tab === 'stats') { if (force) delete el.dataset.ok; renderStats(el); }
+  else if (UI.tab === 'sel') { if (!UI.selDirty && !force && frameNo % 30) return; UI.selDirty = false; renderSel(el); }
+  else if (UI.tab === 'world' && force) renderWorldTab(el);
+}
+function renderLog(el) {
+  const items = W.log.slice(-250).reverse();
+  el.innerHTML = '<div class="hint" style="margin-bottom:6px">Klicke auf einen Eintrag, um hinzuspringen. ⭐ Personen, die du anpasst, werden zu Favoriten – ihr ganzes Leben erscheint hier.</div>' +
+    items.map((e, i) => `<div class="logE" data-i="${W.log.length - 1 - i}"><span class="y">${yearLabel(W.cfg.startYear + Math.floor(e.d / DAYS))}</span>${e.i} ${esc(e.t)}</div>`).join('');
+  el.querySelectorAll('.logE').forEach(d => d.onclick = () => {
+    const e = W.log[+d.dataset.i]; if (!e) return;
+    if (e.pid != null) { const p = getP(e.pid); if (p) { select({ type: 'p', id: p.id }); if (p.alive) centerOn(p.x, p.y); return; } }
+    if (e.x != null) centerOn(e.x, e.y);
+  });
+}
+function renderStats(el) {
+  if (frameNo % 20 && el.dataset.ok) return; el.dataset.ok = 1;
+  const live = W.towns.filter(t => !t.dead), pop = W.living.length, ly = W.lastYear || W.cur;
+  const powered = W.living.filter(p => p.power).length, heroes = W.living.filter(p => p.role === 'hero').length, vill = W.living.filter(p => p.role === 'villain').length;
+  const fams = new Set(); let kids = 0; for (const p of W.living) { if (!isAdult(p)) kids++; if (p.home != null) fams.add(p.home); }
+  el.innerHTML = `<canvas id="chart" width="310" height="140" style="width:100%;border:2px solid var(--line);background:#0f0c19"></canvas>
+   <div class="hint" style="margin:4px 0 10px 0"><span style="color:#6fd3ff">■ Bevölkerung</span> &nbsp; <span style="color:#ffcc4d">■ mit Superkräften</span></div>
+   <div class="kv"><span>Bevölkerung</span><b>${pop}</b></div><div class="kv"><span>davon Kinder</span><b>${kids}</b></div>
+   <div class="kv"><span>Haushalte</span><b>${fams.size}</b></div>
+   <div class="kv"><span>Superkräfte</span><b>${powered} (${pop ? Math.round(powered / pop * 100) : 0}%)</b></div>
+   <div class="kv"><span>Helden / Schurken</span><b>${heroes} / ${vill}</b></div>
+   <div class="kv"><span>Geburten letztes Jahr</span><b>${ly.births}</b></div><div class="kv"><span>Todesfälle letztes Jahr</span><b>${ly.deaths}</b></div>
+   <div class="kv"><span>Morde letztes Jahr</span><b>${ly.murders}</b></div><div class="kv"><span>Kriege gerade</span><b>${W.wars.size}</b></div>
+   <div class="kv"><span>🙏 Glauben an ${esc(godName())}</span><b>${W.living.filter(p => p.faith >= 0.5).length}</b></div>
+   <div class="kv"><span>📯 Propheten</span><b>${W.living.filter(p => p.prophet).map(p => personLink(p.id)).join(', ') || '–'}</b></div>
+   <div class="kv"><span>💡 Erfindungen</span><b>${inventionsKnown()}</b></div>
+   <div class="kv"><span>Weitestes Zeitalter</span><b>${ERA[Math.floor(Math.max(0, ...live.map(t => t.tech)))]}</b></div>
+   <div class="kv"><span>Stimmung der Epoche</span><b>${fateWord()}</b></div>
+   <div class="kv"><span>Ältester Mensch je</span><b>${W.records.oldestName ? esc(W.records.oldestName) + ' (' + Math.floor(W.records.oldest) + ')' : '–'}</b></div>
+   <h3 style="margin-top:14px">Städte</h3>
+   ${live.sort((a, b) => b.stat.pop - a.stat.pop).map(t => `<div class="logE" data-t="${t.id}"><span style="color:${t.color}">■</span> <b>${esc(t.name)}</b> · ${t.stat.pop} Ew. · ${ERA[Math.floor(t.tech)]}${[...W.wars].some(k => k.split('-').map(Number).includes(t.id)) ? ' · ⚔️' : ''}</div>`).join('')}`;
+  el.querySelectorAll('[data-t]').forEach(d => d.onclick = () => { const t = W.towns[+d.dataset.t]; select({ type: 't', id: t.id }); centerOn(t.x * T + 8, t.y * T + 8); });
+  el.querySelectorAll('[data-pid]').forEach(l => l.onclick = () => { const q = getP(+l.dataset.pid); if (q) { select({ type: 'p', id: q.id }); if (q.alive) centerOn(q.x, q.y); } });
+  drawChart($('#chart'));
+}
+function drawChart(c) {
+  const g = c.getContext('2d'), w = c.width, h = c.height, S = W.stats;
+  g.fillStyle = '#0f0c19'; g.fillRect(0, 0, w, h);
+  if (S.length < 2) { g.fillStyle = '#9d93c9'; g.font = '11px monospace'; g.fillText('Daten nach dem ersten Jahr…', 10, 70); return; }
+  const max = Math.max(10, ...S.map(s => s.pop));
+  g.strokeStyle = '#2c2550'; for (let i = 1; i < 4; i++) { g.beginPath(); g.moveTo(0, h * i / 4); g.lineTo(w, h * i / 4); g.stroke(); }
+  for (const [k, col] of [['pop', '#6fd3ff'], ['pw', '#ffcc4d']]) { g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); S.forEach((s, i) => { const x = i / (S.length - 1) * (w - 4) + 2, y = h - 4 - s[k] / max * (h - 18); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); }
+  g.fillStyle = '#9d93c9'; g.font = '10px monospace'; g.fillText(String(max), 4, 11); g.fillText(yearLabel(S[0].y), 4, h - 6); g.textAlign = 'right'; g.fillText(yearLabel(S[S.length - 1].y), w - 4, h - 6); g.textAlign = 'left';
+}
+function personLink(id, extra = '') { const q = getP(id); if (!q) return '<span class="hint">(vergessen)</span>'; return `<span class="link" data-pid="${q.id}">${esc(q.first)} ${esc(q.last)}</span>${q.alive ? ` <span class="hint">${Math.floor(age(q))} J.</span>` : ' <span class="hint">✝</span>'}${extra}`; }
+function familyDesc(p) {
+  const partner = getP(p.partner);
+  const kids = p.kids.map(getP).filter(k => k && k.alive && !isAdult(k));
+  if (!isAdult(p)) { const ps = [...p.parents, ...(p.adopt || [])].map(getP).filter(q => q && q.alive); return ps.length === 0 ? 'Waisenkind' : ps.length === 1 ? 'lebt bei einem Elternteil' : (p.adopt ? 'adoptiert' : 'lebt bei den Eltern'); }
+  if (partner && partner.alive) return kids.length ? `Paar mit ${kids.length} ${kids.length === 1 ? 'Kind' : 'Kindern'}` : (p.kids.length ? 'Paar, Kinder sind erwachsen' : 'Paar ohne Kinder');
+  if (kids.length) return `alleinerziehend mit ${kids.length} ${kids.length === 1 ? 'Kind' : 'Kindern'}`;
+  if (p.widow) return 'verwitwet'; return 'single';
+}
+function renderSel(el) {
+  const s = UI.sel;
+  if (!s) { el.innerHTML = '<div class="hint">Klicke/tippe auf eine Person oder eine Stadt.<br><br>Mit <b>💬 Sprechen</b> redest du als Gott mit einem Menschen – frag, ob er an dich glaubt, zeig ein Wunder oder mach ihn zu deinem Propheten.<br><br><b>Rechtsklick</b> (iPhone: lange drücken) öffnet das Anpassen-Fenster.</div>'; return; }
+  if (s.type === 't') {
+    const t = W.towns[s.id]; if (!t) return;
+    const L = getP(t.leader), wars = [...W.wars].map(k => k.split('-').map(Number)).filter(([a, b]) => a === t.id || b === t.id).map(([a, b]) => W.towns[a === t.id ? b : a].name);
+    el.innerHTML = `<h3 style="color:${t.color}">🏘 ${esc(t.name)}</h3>
+      <div class="kv"><span>Status</span><b>${t.dead ? (t.conquered != null ? 'erobert von ' + esc(W.towns[t.conquered].name) : 'verlassen') : 'bewohnt'}</b></div>
+      <div class="kv"><span>Einwohner</span><b>${t.stat.pop}</b></div><div class="kv"><span>Zeitalter</span><b>${ERA[Math.floor(t.tech)]} (${Math.floor((t.tech % 1) * 100)}%)</b></div>
+      <div class="kv"><span>Gegründet</span><b>${yearLabel(W.cfg.startYear + Math.floor(t.founded / DAYS))}</b></div>
+      <div class="kv"><span>Vorräte</span><b>${t.food > t.stat.pop * 2 ? 'reichlich' : t.food > t.stat.pop * 0.5 ? 'genug' : 'knapp'}</b></div>
+      <div class="kv"><span>Überfüllt</span><b>${t.over ? 'ja' : 'nein'}</b></div>
+      <div class="kv"><span>Anführer</span><b>${L ? leaderTitle(t, L) + ' ' + personLink(L.id) : '–'}</b></div>
+      <div class="kv"><span>Helden / Schurken</span><b>${t.stat.heroes.length} / ${t.stat.villains.length}</b></div>
+      <div class="kv"><span>Krieg mit</span><b>${wars.length ? wars.map(esc).join(', ') : 'niemandem'}</b></div>
+      <div class="kv"><span>🙏 Glauben an ${esc(godName())}</span><b>${t.stat.believers} von ${t.stat.pop}</b></div>
+      <div class="kv"><span>Alter Glaube</span><b>verehrt ${esc(t.oldGod || 'die Ahnen')}</b></div>`;
+  } else {
+    const p = getP(s.id); if (!p) { UI.sel = null; return renderSel(el); }
+    const t = W.towns[p.town], a = Math.floor(age(p));
+    const sib = new Set(); for (const pid of p.parents) { const par = getP(pid); if (par) for (const k of par.kids) if (k !== p.id) sib.add(k); }
+    el.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><canvas id="selSpr" width="70" height="90" style="image-rendering:pixelated;background:#2f5a28;border:2px solid var(--line)"></canvas>
+       <div><h3 style="margin:0">${p.fav ? '⭐ ' : ''}${esc(p.first)} ${esc(p.last)}</h3>${p.alias ? `<div style="color:var(--acc)">„${esc(p.alias)}“</div>` : ''}
+       <div class="hint">${p.sex === 'm' ? 'Mann' : 'Frau'} · ${a} Jahre${p.alive ? '' : ' · ✝ ' + esc(p.cause || '')}</div>
+       <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap">${p.alive ? '<button id="btnChat" class="on">💬 Sprechen</button>' : ''}<button id="btnCust">✏ Anpassen</button><button id="btnFollow">🎥 Folgen</button></div>
+       ${p.alive ? '<div style="margin-top:4px;display:flex;gap:4px;flex-wrap:wrap"><button id="btnSmite" class="danger" title="Göttlicher Blitz – tötet diese Person">⚡ Blitz</button><button id="btnHeal" title="Heilen und länger leben lassen">💚 Heilen</button></div>' : ''}</div></div>
+      ${p.mission ? `<div class="kv"><span>Auftrag</span><b>${p.mission.type === 'love' ? '💘 ' : '😠 '}${personLink(p.mission.target)}</b></div>` : ''}
+      ${p.grudge && getP(p.grudge) && getP(p.grudge).alive ? `<div class="kv"><span>Will Rache an</span><b>${personLink(p.grudge)}</b></div>` : ''}
+      <div style="margin-top:10px"></div>
+      <div class="kv"><span>Glaube an dich</span><b>${p.prophet ? '📯 Prophet(in)' : faithWord(p)}</b></div>
+      <div class="faithBar"><div style="width:${Math.round(p.faith * 100)}%"></div></div>
+      <div class="kv"><span>Wohnort</span><b>${t ? esc(t.name) : '–'}</b></div>
+      <div class="kv"><span>Familie</span><b>${familyDesc(p)}</b></div>
+      ${p.power ? `<div class="kv"><span>Superkraft</span><b style="color:${POWERS[p.power].c}">${POWERS[p.power].n} (Stufe ${p.plevel})</b></div>` : ''}
+      ${p.role ? `<div class="kv"><span>Rolle</span><b>${p.role === 'hero' ? '🦸 Held(in)' : '🦹 Schurk(in)'}</b></div>` : ''}
+      <div class="kv"><span>Charakter</span><b>${p.kind > 0.7 ? 'gütig' : p.kind < 0.3 ? 'kaltherzig' : 'normal'}, ${p.agg > 0.7 ? 'aggressiv' : p.agg < 0.3 ? 'friedlich' : 'ausgeglichen'}</b></div>
+      ${p.kills ? `<div class="kv"><span>Getötet</span><b>${p.kills}</b></div>` : ''}
+      ${t && t.leader === p.id ? `<div class="kv"><span>Amt</span><b>👑 ${leaderTitle(t, p)}</b></div>` : ''}
+      <h3 style="margin-top:12px">Familie</h3>
+      <div class="kv"><span>Partner(in)</span><b>${p.partner != null ? personLink(p.partner) : (p.widow != null ? 'verwitwet von ' + personLink(p.widow) : '–')}</b></div>
+      <div class="kv"><span>Eltern</span><b>${p.parents.length ? p.parents.map(id => personLink(id)).join(', ') : '–'}</b></div>
+      ${p.adopt ? `<div class="kv"><span>Adoptiveltern</span><b>${p.adopt.map(id => personLink(id)).join(', ')}</b></div>` : ''}
+      <div class="kv"><span>Geschwister</span><b>${sib.size ? [...sib].slice(0, 8).map(id => personLink(id)).join(', ') : '–'}</b></div>
+      <div style="padding:4px 0"><span class="hint">Kinder:</span><br>${p.kids.length ? p.kids.map(id => '• ' + personLink(id)).join('<br>') : '<span class="hint">keine</span>'}</div>`;
+    const sc = $('#selSpr').getContext('2d'); sc.imageSmoothingEnabled = false; const spr = personSprite(p.app, 0, !isAdult(p) ? 0 : isElder(p) ? 2 : 1);
+    sc.drawImage(spr, 35 - spr.width * 2, 86 - spr.height * 4, spr.width * 4, spr.height * 4);
+    $('#btnCust').onclick = () => openCustomize(p);
+    if ($('#btnSmite')) { $('#btnSmite').onclick = () => { if (confirm(`${p.first} mit einem Blitz erschlagen?`)) { godSmite(p); UI.selDirty = true; renderTab(true); } }; $('#btnHeal').onclick = () => { godHeal(p); UI.selDirty = true; renderTab(true); }; }
+    if ($('#btnChat')) $('#btnChat').onclick = () => openChat(p);
+    $('#btnFollow').onclick = () => { UI.follow = UI.follow === p.id ? null : p.id; toast(UI.follow ? `🎥 Kamera folgt ${p.first}` : 'Kamera frei'); };
+  }
+  el.querySelectorAll('[data-pid]').forEach(l => l.onclick = () => { const q = getP(+l.dataset.pid); if (q) { select({ type: 'p', id: q.id }); if (q.alive) centerOn(q.x, q.y); } });
+}
+function renderWorldTab(el) {
+  const c = W.cfg;
+  el.innerHTML = `<h3>⚙ Weltgesetze</h3><div class="hint" style="margin-bottom:8px">Als Gott darfst du die Regeln jederzeit ändern. Die Welt reagiert ab sofort darauf.</div>
+    ${SETTINGS.filter(s => s.live).map(s => settingRow(s, 'w_')).join('').replace(/grid-template-columns:210px/g, '')}
+    <h3 style="margin-top:12px">Über diese Welt</h3>
+    <div class="kv"><span>Seed</span><b>${esc(c.seed)}</b></div><div class="kv"><span>Startjahr</span><b>${yearLabel(c.startYear)}</b></div>
+    <div class="kv"><span>Start-Zeitalter</span><b>${ERA[c.startTech]}</b></div><div class="kv"><span>Größe</span><b>${W.map.w}×${W.map.h}</b></div>
+    <div class="kv"><span>Dein Göttername</span><b>${esc(godName())}</b></div>
+    <div class="kv"><span>Stimmung der Epoche</span><b>${fateWord()}</b></div>
+    <div class="hint" style="margin-top:6px">Du stellst nur Chancen ein. Das Schicksal würfelt alle paar Jahrzehnte neu, ob eine Epoche friedlich, kriegerisch, fromm oder erfinderisch wird.</div>
+    <h3 style="margin-top:12px">✨ Göttliche Macht</h3>
+    <div class="hint">Erschaffe einen neuen Menschen. Er erscheint in der Mitte des Bildes (oder im nächsten Ort), und du kannst ihn sofort gestalten.</div>
+    <div style="display:flex;gap:6px;margin-top:6px;flex-wrap:wrap"><button id="btnCreateM">✨ Mann erschaffen</button><button id="btnCreateF">✨ Frau erschaffen</button></div>
+    <div style="display:flex;gap:6px;margin-top:12px;flex-wrap:wrap"><button id="btnExport">⬇ Als Datei speichern</button></div>`;
+  const create = sex => {
+    const c2 = screenToWorld(VIEW.width / 2, VIEW.height / 2);
+    let best = null, bd = 1e9; for (const t of W.towns) if (!t.dead) { const d = Math.hypot(t.x * T - c2.x, t.y * T - c2.y); if (d < bd) { bd = d; best = t; } }
+    const p = spawnHuman({ town: best ? best.id : null, sex, age: 20, here: true }); if (!p) { toast('Hier ist kein Platz für Menschen.'); return; }
+    if (WALK[tileAtPx(c2.x, c2.y)]) { p.x = c2.x; p.y = c2.y; p.state = 'travel'; const pos = homePos(p); p.tx = pos.x; p.ty = pos.y; }
+    p.fav = true; p.faith = Math.max(p.faith, 0.8);
+    fx('flash', '#ffe680', p.x, p.y - 10, { life: 90, r: 50 });
+    log('✨', `${godName()} erschafft einen neuen Menschen: ${fullName(p)}.`, { pid: p.id });
+    select({ type: 'p', id: p.id }); openCustomize(p);
+  };
+  $('#btnCreateM').onclick = () => create('m'); $('#btnCreateF').onclick = () => create('f');
+  el.querySelectorAll('.row').forEach(r => r.style.gridTemplateColumns = '1fr 110px 52px');
+  syncRows(el, c, 'w_');
+  bindSettingRows(el, c, 'w_');
+  $('#btnExport').onclick = () => downloadText(serialize(), `${c.name}_${yearLabel(year())}.json`);
+}
+function select(s) { UI.sel = s; UI.selDirty = true; if (UI.tab !== 'sel') setTab('sel'); else renderTab(true); }
+
+// ----- Anpassen-Dialog (Rechtsklick) -----
+function openCustomize(p) {
+  const prevSpeed = UI.speed; setSpeed(0);
+  const a = Object.assign({}, p.app);
+  const st = !isAdult(p) ? 0 : isElder(p) ? 2 : 1;
+  const box = $('#dlgBox');
+  const sw = (arr, sel, name) => `<div class="swatches">${arr.map((c, i) => `<span class="sw ${i === sel ? 'sel' : ''}" data-${name}="${i}" style="background:${c}" title="${name === 'skin' ? SKIN_NAMES[i] : HAIR_NAMES[i]}"></span>`).join('')}</div>`;
+  box.innerHTML = `<h2>✏ ${esc(p.first)} ${esc(p.last)} anpassen</h2><div class="hint" style="margin-bottom:10px">Angepasste Personen werden ⭐ Favoriten: Alles, was ihnen passiert, erscheint in der Chronik.</div>
+   <div class="custGrid"><div><canvas id="custPrev" width="150" height="200"></canvas></div><div>
+    <div class="f" style="display:flex;gap:6px"><div style="flex:1"><label>Vorname</label><input id="cuFirst" style="width:100%" value="${esc(p.first)}"></div><div style="flex:1"><label>Nachname</label><input id="cuLast" style="width:100%" value="${esc(p.last)}"></div></div>
+    <div class="f"><label>Spitzname / Heldenname</label><input id="cuAlias" style="width:100%" value="${esc(p.alias || '')}" placeholder="z. B. Sturmfalke"></div>
+    <div class="f"><label>Hautfarbe</label>${sw(SKIN, a.skin, 'skin')}</div>
+    <div class="f"><label>Haarfarbe</label>${sw(HAIR, a.hair, 'hair')}</div>
+    <div class="f" style="display:flex;gap:8px;flex-wrap:wrap"><div><label>Frisur</label><select id="cuStyle">${STYLES.map(s => `<option value="${s}" ${s === a.style ? 'selected' : ''}>${STYLE_NAMES[s]}</option>`).join('')}</select></div>
+      <div><label>Oberteil</label><input type="color" id="cuShirt" value="${a.shirt}"></div><div><label>Hose</label><input type="color" id="cuPants" value="${a.pants}"></div>
+      <div><label>Umhang</label><input type="color" id="cuCape" value="${a.cape || '#d62828'}"></div></div>
+    <div class="f" style="display:flex;gap:14px;flex-wrap:wrap">
+      <label><input type="checkbox" id="cuCapeOn" ${a.cape ? 'checked' : ''}> Umhang</label><label><input type="checkbox" id="cuDress" ${a.dress ? 'checked' : ''}> Kleid</label><label><input type="checkbox" id="cuBeard" ${a.beard ? 'checked' : ''}> Bart</label></div>
+    <div class="f" style="display:flex;gap:8px;flex-wrap:wrap"><div><label>Superkraft</label><select id="cuPower"><option value="">keine</option>${POWER_KEYS.map(k => `<option value="${k}" ${k === p.power ? 'selected' : ''}>${POWERS[k].n}</option>`).join('')}</select></div>
+      <div><label>Stärke (1–10)</label><input type="number" id="cuLevel" min="1" max="10" value="${p.plevel || 5}" style="width:70px"></div>
+      <div><label>Rolle</label><select id="cuRole"><option value="">Normalbürger</option><option value="hero" ${p.role === 'hero' ? 'selected' : ''}>Held(in)</option><option value="villain" ${p.role === 'villain' ? 'selected' : ''}>Schurk(in)</option></select></div></div>
+    <div class="f"><label><input type="checkbox" id="cuFav" ${p.fav || true ? 'checked' : ''}> ⭐ Favorit (Leben in der Chronik verfolgen)</label></div>
+   </div></div>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button id="cuCancel">Abbrechen</button><button id="cuOk" class="on">✔ Übernehmen</button></div>`;
+  $('#dlg').classList.add('show');
+  const prev = () => {
+    a.style = $('#cuStyle').value; a.shirt = $('#cuShirt').value; a.pants = $('#cuPants').value;
+    a.cape = $('#cuCapeOn').checked ? $('#cuCape').value : null; a.dress = $('#cuDress').checked; a.beard = $('#cuBeard').checked;
+    const g = $('#custPrev').getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#3a6b30'; g.fillRect(0, 0, 150, 200);
+    for (let i = 0; i < 40; i++) { g.fillStyle = i % 2 ? '#457d39' : '#335f2a'; g.fillRect((i * 37) % 150, (i * 53) % 200, 6, 6); }
+    const spr = personSprite(a, Math.floor(Date.now() / 300) % 3, st), sc = 7;
+    g.drawImage(spr, 75 - spr.width * sc / 2, 190 - spr.height * sc, spr.width * sc, spr.height * sc);
+  };
+  box.querySelectorAll('[data-skin]').forEach(s => s.onclick = () => { a.skin = +s.dataset.skin; box.querySelectorAll('[data-skin]').forEach(x => x.classList.toggle('sel', x === s)); prev(); });
+  box.querySelectorAll('[data-hair]').forEach(s => s.onclick = () => { a.hair = +s.dataset.hair; box.querySelectorAll('[data-hair]').forEach(x => x.classList.toggle('sel', x === s)); prev(); });
+  box.querySelectorAll('input,select').forEach(i => i.addEventListener('input', prev));
+  const anim = setInterval(prev, 300); prev();
+  const close = () => { clearInterval(anim); $('#dlg').classList.remove('show'); setSpeed(prevSpeed); };
+  $('#cuCancel').onclick = close;
+  $('#cuOk').onclick = () => {
+    p.first = $('#cuFirst').value.trim() || p.first; p.last = $('#cuLast').value.trim() || p.last;
+    p.alias = $('#cuAlias').value.trim() || null;
+    p.app = Object.assign({}, a);
+    const pw = $('#cuPower').value || null;
+    if (pw !== p.power) { p.power = pw; if (pw === 'heal' && isFinite(p.L)) p.L *= 1.3; }
+    p.plevel = p.power ? clamp(parseInt($('#cuLevel').value) || 5, 1, 10) : 0;
+    p.role = $('#cuRole').value || null; p.roleDone = true;
+    if (p.role && !p.app.cape && !$('#cuCapeOn').checked) { /* Rolle ohne Umhang erlaubt */ }
+    if (p.role && !p.alias && p.power) p.alias = genAlias(p);
+    p.fav = $('#cuFav').checked;
+    log('✨', `Ein Gott berührt das Schicksal von ${nameAlias(p)}.`, { pid: p.id });
+    close(); UI.selDirty = true; select({ type: 'p', id: p.id });
+  };
+}
+
+
+// ----- Eingabe -----
+function screenToWorld(sx, sy) { return { x: sx / cam.z + cam.x, y: sy / cam.z + cam.y }; }
+function personAt(wx, wy) {
+  let best = null, bd = 1e9;
+  for (const p of W.living) {
+    if (!p.alive) continue; const st = !isAdult(p) ? 0 : 1; const h = (st ? 22 : 17) * (p.power === 'giant' && st ? 1.45 : 1);
+    const fly = p.power === 'flight' && p.walking ? 7 : 0;
+    if (wx < p.x - 7 || wx > p.x + 7 || wy < p.y - h - fly || wy > p.y + 2) continue;
+    const d = Math.abs(wx - p.x) + Math.abs(wy - (p.y - h / 2)); if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+function townAt(wx, wy) { for (const t of W.towns) if (!t.dead && Math.abs(wx - (t.x * T + 8)) < 12 && wy > t.y * T - 14 && wy < t.y * T + 18) return t; return null; }
+function setupInput() {
+  VIEW = $('#view'); VCTX = VIEW.getContext('2d');
+  // Maus UND Touch (iPhone): ein Finger = bewegen, zwei Finger = zoomen, tippen = auswählen, lange drücken = anpassen
+  let drag = null, pinch = null, longT = null;
+  const ptrs = new Map();
+  const local = e => { const r = VIEW.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  const tapAt = (sx, sy, long) => {
+    const w = screenToWorld(sx, sy), p = personAt(w.x, w.y);
+    if (p) { select({ type: 'p', id: p.id }); if (long) openCustomize(p); return; }
+    const t = townAt(w.x, w.y); if (t) select({ type: 't', id: t.id });
+  };
+  VIEW.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    VIEW.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, local(e));
+    clearTimeout(longT);
+    if (ptrs.size === 1) {
+      drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, long: false }; VIEW.style.cursor = 'grabbing';
+      if (e.pointerType !== 'mouse') { const l = local(e); longT = setTimeout(() => { if (drag && !drag.moved) { drag.long = true; tapAt(l.x, l.y, true); } }, 550); }
+    } else if (ptrs.size === 2) {
+      drag = null; const [a, b] = [...ptrs.values()], mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, z: cam.z, w: screenToWorld(mid.x, mid.y) };
+    }
+  });
+  VIEW.addEventListener('pointermove', e => {
+    if (!W || !$('#game').classList.contains('show')) return;
+    if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, local(e));
+    if (pinch && ptrs.size >= 2) {
+      const [a, b] = [...ptrs.values()], mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      cam.z = clamp(pinch.z * Math.hypot(a.x - b.x, a.y - b.y) / pinch.d, 0.6, 6);
+      cam.x = pinch.w.x - mid.x / cam.z; cam.y = pinch.w.y - mid.y / cam.z; UI.follow = null; return;
+    }
+    if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 6) { drag.moved = true; clearTimeout(longT); } if (drag.moved) { cam.x = drag.cx - dx / cam.z; cam.y = drag.cy - dy / cam.z; UI.follow = null; } }
+    if (e.pointerType === 'mouse') { const l = local(e); UI.hover = personAt(...Object.values(screenToWorld(l.x, l.y))); }
+  });
+  const up = e => {
+    clearTimeout(longT);
+    const wasPinch = !!pinch; ptrs.delete(e.pointerId);
+    if (ptrs.size < 2) pinch = null;
+    if (wasPinch) { drag = null; return; }
+    if (!drag) return; const d = drag; drag = null; VIEW.style.cursor = 'grab';
+    if (d.moved || d.long || e.type === 'pointercancel') return;
+    const l = local(e); tapAt(l.x, l.y, false);
+  };
+  VIEW.addEventListener('pointerup', up); VIEW.addEventListener('pointercancel', up);
+  VIEW.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') UI.hover = null; });
+  VIEW.addEventListener('contextmenu', e => {
+    e.preventDefault(); if (!matchMedia('(pointer:fine)').matches) return; // Touch: lange drücken übernimmt das
+    const r = VIEW.getBoundingClientRect(), w = screenToWorld(e.clientX - r.left, e.clientY - r.top);
+    const p = personAt(w.x, w.y); if (p) { select({ type: 'p', id: p.id }); openCustomize(p); }
+  });
+  VIEW.addEventListener('wheel', e => {
+    e.preventDefault(); const r = VIEW.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top;
+    const before = screenToWorld(mx, my); const nz = clamp(cam.z + (e.deltaY < 0 ? 1 : -1), 1, 5); if (nz === cam.z) return;
+    cam.z = nz; cam.x = before.x - mx / cam.z; cam.y = before.y - my / cam.z; clampCam();
+  }, { passive: false });
+  $('#mini').addEventListener('click', e => { const r = e.target.getBoundingClientRect(); centerOn((e.clientX - r.left) / r.width * W.map.w * T, (e.clientY - r.top) / r.height * W.map.h * T); UI.follow = null; });
+  window.addEventListener('keydown', e => {
+    if (!W || !$('#game').classList.contains('show') || $('#dlg').classList.contains('show') || e.target.tagName === 'INPUT') return;
+    const step = 40 / cam.z;
+    if (e.key === ' ') { e.preventDefault(); setSpeed(UI.speed === 0 ? (UI.prevSpeed || 1) : (UI.prevSpeed = UI.speed, 0)); }
+    else if (e.key >= '1' && e.key <= '7') setSpeed(+e.key - 1);
+    else if (['ArrowLeft', 'a', 'A'].includes(e.key)) { cam.x -= step; UI.follow = null; }
+    else if (['ArrowRight', 'd', 'D'].includes(e.key)) { cam.x += step; UI.follow = null; }
+    else if (['ArrowUp', 'w', 'W'].includes(e.key)) { cam.y -= step; UI.follow = null; }
+    else if (['ArrowDown', 's', 'S'].includes(e.key)) { cam.y += step; UI.follow = null; }
+    else if (e.key === '+') { const c = screenToWorld(VIEW.width / 2, VIEW.height / 2); cam.z = clamp(cam.z + 1, 1, 5); centerOn(c.x, c.y); }
+    else if (e.key === '-') { const c = screenToWorld(VIEW.width / 2, VIEW.height / 2); cam.z = clamp(cam.z - 1, 1, 5); centerOn(c.x, c.y); }
+  });
+  window.addEventListener('resize', () => { if (W) resize(); });
+  window.addEventListener('beforeunload', () => { if (W && $('#game').classList.contains('show')) saveWorld(true); });
+}
+
+// ----- Hauptschleife -----
+function loop() {
+  frameNo++;
+  if (W && $('#game').classList.contains('show')) {
+    const now = performance.now(), dt = clamp((now - (UI.lastT || now)) / 1000, 0, 0.25); UI.lastT = now;
+    let n;
+    if (UI.jumpTo != null) n = 1e9;
+    else { UI.acc += SPEEDS[UI.speed] * dt; n = Math.floor(UI.acc); UI.acc -= n; if (n > 400) { n = 400; } }
+    if (UI.speed > 0 && !UI.turbo()) moveAll();
+    const t0 = performance.now(), budget = UI.turbo() ? 45 : 28;
+    for (let i = 0; i < n; i++) {
+      tick(); if (performance.now() - t0 > budget) break;
+      if (UI.jumpTo != null && W.day >= UI.jumpTo) { UI.jumpTo = null; $('#btnJump').classList.remove('on'); toast(`⏭ Zeitsprung beendet – ${yearLabel(year())}`); UI.logDirty = true; break; }
+    }
+    if (UI.follow) { const p = getP(UI.follow); if (p && p.alive) centerOn(p.x, p.y); else UI.follow = null; }
+    render();
+    if (frameNo % 6 === 0) renderMinimap();
+    if (frameNo % 10 === 0) {
+      const y = year(), live = W.towns.filter(t => !t.dead).length;
+      $('#yearTxt').textContent = yearLabel(y); $('#seasonTxt').textContent = `${SEASON[Math.floor((W.day % DAYS) / 90)]} · ${W.day % 30 + 1}. ${MONTHS[Math.floor((W.day % DAYS) / 30)]}`;
+      $('#popTxt').textContent = W.living.length; $('#townTxt').textContent = live;
+      $('#powTxt').textContent = W.living.filter(p => p.power).length; $('#warTxt').textContent = W.wars.size;
+      $('#faithTxt').textContent = W.living.filter(p => p.faith >= 0.5).length;
+      renderTab(false);
+    }
+    if (performance.now() - UI.lastAutosave > 180000) saveWorld(true);
+  }
+  requestAnimationFrame(loop);
+}
+
+// ----- Start -----
+function init() {
+  drawLogo(); renderMenu(); setupInput();
+  $('#btnNew').onclick = () => { buildCreateForm(); show('create'); };
+  $('#btnBack').onclick = () => { show('menu'); renderMenu(); };
+  $('#btnSeed').onclick = () => { CFG.seed = String(Math.floor(Math.random() * 1e9)); syncForm(); updatePreview(); };
+  $('#btnCreate').onclick = () => { CFG.name = CFG.name.trim() || randomWorldName(); newWorld(JSON.parse(JSON.stringify(CFG))); startGame(); saveWorld(true); };
+  $('#btnImport').onclick = () => $('#fileImport').click();
+  $('#fileImport').onchange = e => { const f = e.target.files[0]; if (!f) return; f.text().then(t => loadWorld(JSON.parse(t))).catch(err => alert('Fehler: ' + err.message)); e.target.value = ''; };
+  { const pend = localStorage.getItem('ww_pending_import'); if (pend) { localStorage.removeItem('ww_pending_import'); setTimeout(() => { try { loadWorld(JSON.parse(pend)); } catch (e) { } }, 50); } }
+  $('#btnSave').onclick = () => saveWorld(false);
+  $('#btnJump').onclick = () => {
+    if (UI.jumpTo != null) { UI.jumpTo = null; $('#btnJump').classList.remove('on'); return; }
+    UI.jumpTo = W.day + 100 * DAYS; $('#btnJump').classList.add('on'); toast('⏭ Die Zeit rast 100 Jahre voran …');
+  };
+  $('#cfgGod').oninput = e => CFG.godName = e.target.value;
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
+  $('#btnMenu').onclick = () => { saveWorld(true); show('menu'); renderMenu(); };
+  $('#btnNames').onclick = () => { UI.names = !UI.names; $('#btnNames').classList.toggle('on', UI.names); };
+  const musicBtn = () => { $('#btnMusic').textContent = MUSIC.on ? '🔊' : '🔇'; };
+  $('#btnMusic').onclick = () => { MUSIC.toggle(); musicBtn(); }; musicBtn();
+  document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => setTab(b.dataset.tab));
+  requestAnimationFrame(loop);
+}
+init();
+</script>
+</body>
+</html>

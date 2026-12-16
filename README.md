@@ -72,3 +72,14 @@ Manchmal haben Menschen auch von selbst Visionen, oder ein Prophet steht ganz oh
 - **Die Zeit läuft langsam:** Auf normalem Tempo dauert **1 Jahr etwa 1 Stunde** (Datum mit Tag und Monat oben). Schneller geht es mit 5× (12 Min.), 20× (3 Min.), 120× (30 Sek.) oder dem Zeitraffer.
 - **Erfindungen:** In jedem Zeitalter gibt es viele Erfindungen (Feuer, Rad, Schrift, Buchdruck, Dampfmaschine, Internet, KI, Marskolonie, Warp-Antrieb …). Sie werden einzeln gemacht, mit dem Namen der Person, die sie erfunden hat.
 - **Spielstände bleiben erhalten:** Updates kommen automatisch über dieselbe Adresse, und alte Welten laden weiter mit ihrer Landkarte.
+
+## 🔥 Update 3.0: Neue Grafik, echte Länder, Kriege & Befehle
+- **Launcher** (`index.html`): prüft beim Start automatisch auf Updates und installiert sie. Vorher wird eine **Sicherung aller Welten** angelegt – Spielstände gehen nie verloren. Das Spiel selbst liegt jetzt in `game.html`.
+- **Neue Grafik**: Figuren mit großen Köpfen und Augen, große Häuser je Zeitalter, Tempel in gläubigen Städten.
+- **Echte Landschaften**: Kontinente, Gebirge, Flüsse, Wüsten, Dschungel, Taiga, Tundra, Sümpfe, Savannen und Blumenwiesen – jede Region hat einen Namen. Relief-Schatten lassen die Welt fast 3D wirken. (Alte Welten behalten ihre Karte.)
+- **37 Superkräfte** – von Lava über Zeitstopp bis Riesenwuchs.
+- **Echte Schlachten** Mann gegen Mann mit Keulen, Schwertern, Gewehren oder Lichtklingen – mit Blut und Gefallenen.
+- **Befehle im Chat**: „Greif Lina an!“, „Gründe eine Familie mit Emil“, „Zieh nach Goldwacht“, „Werde Anführer!“, „Erklär Silberhain den Krieg“. Gläubige gehorchen, Zweifler musst du mit Wundern und Nachdruck überzeugen. Die eigene Familie greift kaum jemand an.
+- **⚡ Blitz** und **💚 Heilen** bei jeder Person.
+- **Ereignisse**: Feste, Bestien, Räuber, Attentate, Turniere, Expeditionen, Ketzer, Liebesdramen und Rache.
+- **Sprechblasen** und **Hintergrundmusik** (🔊-Knopf oben).
