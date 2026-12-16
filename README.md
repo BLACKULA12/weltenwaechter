@@ -63,3 +63,12 @@ Manchmal haben Menschen auch von selbst Visionen, oder ein Prophet steht ganz oh
 - 💾-Knopf oben links; außerdem speichert das Spiel alle 3 Minuten automatisch.
 - Im Hauptmenü siehst du alle Welten und kannst sie fortsetzen. Alte Spielstände funktionieren weiter.
 - Mit ⬇ kannst du eine Welt als `.json`-Datei sichern und später wieder laden (z. B. vom PC aufs iPhone).
+
+## 🆕 Großes Update: Adam & Eva
+
+- **Die Welt beginnt mit 1 oder 2 Menschen** (einstellbar bis 200). Die ersten bis zu 6 gestaltest du selbst: Name, Mann/Frau, Alter, Haut, Haare, Frisur, Kleidung, Bart/Kleid. Schnellknöpfe: „Adam & Eva“, „Nur ein Mensch“.
+- **Wanderer:** Solange die Welt klein ist, kommen ab und zu Fremde aus der Wildnis. Im Tab ⚙ Welt kannst du als Gott selbst **Menschen erschaffen**.
+- **Größere, schönere Welten:** neue Größe „Riesig“, Flüsse, weiche Übergänge zwischen Wiese, Sand und Bergen, Blumenwiesen, Büsche, Steine, Schilf, Schatten unter Bäumen und Häusern, Dorfplätze. Die Menschen verteilen sich und stehen nicht mehr alle aufeinander.
+- **Die Zeit läuft langsam:** Auf normalem Tempo dauert **1 Jahr etwa 1 Stunde** (Datum mit Tag und Monat oben). Schneller geht es mit 5× (12 Min.), 20× (3 Min.), 120× (30 Sek.) oder dem Zeitraffer.
+- **Erfindungen:** In jedem Zeitalter gibt es viele Erfindungen (Feuer, Rad, Schrift, Buchdruck, Dampfmaschine, Internet, KI, Marskolonie, Warp-Antrieb …). Sie werden einzeln gemacht, mit dem Namen der Person, die sie erfunden hat.
+- **Spielstände bleiben erhalten:** Updates kommen automatisch über dieselbe Adresse, und alte Welten laden weiter mit ihrer Landkarte.

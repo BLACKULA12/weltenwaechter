@@ -1,5 +1,5 @@
 // Weltenwächter – Offline-Speicher: Das Spiel läuft nach dem ersten Öffnen auch ohne Internet.
-const CACHE = 'weltenwaechter-v2';
+const CACHE = 'weltenwaechter-v3';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
