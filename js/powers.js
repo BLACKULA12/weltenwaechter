@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Superkräfte
+   WORLD WATCHER – Superkräfte
    str = Kampfstärke pro Stufe, die = Chance zu sterben, wenn man verliert
    ===================================================================== */
 const POWERS = {

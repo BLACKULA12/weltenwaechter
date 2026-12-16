@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Geschichten: kleine Alltagsmomente (Sprechblasen) und große Ereignisse
+   WORLD WATCHER – Geschichten: kleine Alltagsmomente (Sprechblasen) und große Ereignisse
    ===================================================================== */
 const SMALLTALK = {
   any: ['Schönes Wetter heute!', 'Hast du schon gehört?', 'Ich bin so müde…', 'Was gibt es zu essen?', 'Hihi!', 'Pass auf, wo du hinläufst!', 'Na, alles gut?', 'Ich hab Hunger.', 'Was für ein Tag!', 'Hmm…'],

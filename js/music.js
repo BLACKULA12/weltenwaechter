@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Hintergrundmusik (wird live erzeugt, keine Dateien nötig)
+   WORLD WATCHER – Hintergrundmusik (wird live erzeugt, keine Dateien nötig)
    Ruhige Melodien im Frieden, dunkle Trommeln im Krieg; Klang ändert sich mit dem Zeitalter.
    ===================================================================== */
 const MUSIC = {

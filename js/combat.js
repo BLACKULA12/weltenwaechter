@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Schlachten, Kämpfe Mann gegen Mann, Aufträge des Gottes
+   WORLD WATCHER – Schlachten, Kämpfe Mann gegen Mann, Aufträge des Gottes
    ===================================================================== */
 
 // ----- Schlachten -----

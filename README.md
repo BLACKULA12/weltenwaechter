@@ -1,4 +1,4 @@
-# 🌍 Weltenwächter – Gott-Simulation
+# 🌍 World Watcher – Gott-Simulation
 
 Ein Pixel-Art-Simulationsspiel, in dem du **Gott** bist: Du erschaffst eine Welt, stellst die **Chancen** ein – und schaust zu, wie die Menschen leben, lieben, glauben, Städte bauen, Kriege führen und sich von der Steinzeit bis zur **Transzendenz** entwickeln. Die Zeit läuft endlos – bis ins Jahr 50.000 und weiter.
 
@@ -6,7 +6,7 @@ Ein Pixel-Art-Simulationsspiel, in dem du **Gott** bist: Du erschaffst eine Welt
 
 1. **https://blackula12.github.io/weltenwaechter/** in **Safari** öffnen.
 2. Unten auf den **Teilen-Knopf ⬆** tippen → **„Zum Home-Bildschirm“**.
-3. Fertig – Weltenwächter liegt jetzt als App auf dem Home-Bildschirm und läuft auch ohne Internet.
+3. Fertig – World Watcher liegt jetzt als App auf dem Home-Bildschirm und läuft auch ohne Internet.
 
 Steuerung am iPhone: Wischen = Karte bewegen · Zwei Finger = Zoomen · Tippen = Person/Stadt ansehen · Lange drücken = Anpassen · 💬 = mit der Person sprechen
 

@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Chat: Als Gott mit Menschen sprechen und ihnen Befehle geben.
+   WORLD WATCHER – Chat: Als Gott mit Menschen sprechen und ihnen Befehle geben.
    Je stärker jemand glaubt (und je öfter du ihn überzeugst), desto eher gehorcht er.
    ===================================================================== */
 function faithWord(p) { const f = p.faith || 0; return f >= 0.85 ? 'tief gläubig 🙏' : f >= 0.6 ? 'gläubig' : f >= 0.4 ? 'unsicher' : f >= 0.15 ? 'zweifelt' : 'glaubt nicht an dich'; }

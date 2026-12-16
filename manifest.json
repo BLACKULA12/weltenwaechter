@@ -1,6 +1,6 @@
 {
-  "name": "Weltenwächter – Gott-Simulation",
-  "short_name": "Weltenwächter",
+  "name": "World Watcher – Gott-Simulation",
+  "short_name": "World Watcher",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Weltgenerator: Kontinente, Klimazonen, Biome, Flüsse, Regionen
+   WORLD WATCHER – Weltgenerator: Kontinente, Klimazonen, Biome, Flüsse, Regionen
    ===================================================================== */
 
 // Kacheltypen (0–7 wie in alten Spielständen, 8+ neu):

@@ -2,12 +2,12 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<title>Weltenwächter – Gott-Simulation</title>
+<title>World Watcher – Gott-Simulation</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Weltenwächter">
+<meta name="apple-mobile-web-app-title" content="World Watcher">
 <meta name="theme-color" content="#120f1d">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -120,7 +120,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
 
 <!-- ================= HAUPTMENÜ ================= -->
 <div id="menu" class="screen show">
-  <canvas id="logo" width="240" height="40"></canvas>
+  <canvas id="logo" width="320" height="40"></canvas>
   <div class="sub">Eine Gott-Simulation · Erschaffe Welten, setze ihre Gesetze und sieh zu, wie die Geschichte von selbst entsteht.</div>
   <button class="big" id="btnNew">✨ Neue Welt erschaffen</button>
   <div id="saveList"></div>
@@ -207,7 +207,7 @@ h1,h2,h3{margin:0 0 8px 0;letter-spacing:1px}
 <script>
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Gott-Simulation in Pixel-Art
+   WORLD WATCHER – Gott-Simulation in Pixel-Art
    Alles in einer Datei: Weltgenerator, Simulation, Grafik, Speichern.
    ===================================================================== */
 
@@ -336,7 +336,7 @@ const PRESETS = {
   '🔥 Chaos pur': { powerPct: 85, inherit: 80, law: 0, aggression: 95, disasters: 70 }
 };
 function defaultCfg() {
-  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt', godName: 'Weltenwächter', mapV: 3 };
+  const c = { name: randomWorldName(), seed: String(Math.floor(Math.random() * 1e9)), startYear: 0, skin: SKIN_PRESETS.gemischt.slice(), skinPreset: 'gemischt', godName: 'World Watcher', mapV: 3 };
   for (const s of SETTINGS) c[s.k] = s.def;
   c.founders = [defaultFounder(0, 'Adam'), defaultFounder(1, 'Eva')];
   return c;
@@ -433,7 +433,7 @@ function fateWord() {
   if (f.dis > 1.8) w.push('gefährlich'); if (f.love > 1.8) w.push('verliebt');
   return w.length ? w.join(', ') : 'ruhig';
 }
-function godName() { return W.cfg.godName || 'Weltenwächter'; }
+function godName() { return W.cfg.godName || 'World Watcher'; }
 function prepareWorldGfx() {
   W.map.canvas = renderMap(W.map);
   W.map.mini = renderMini(W.map);
@@ -1298,13 +1298,13 @@ function yearLabel(y) { return y < 0 ? `${-y} v. Z.` : `Jahr ${y}`; }
 // ----- Logo -----
 function drawLogo() {
   const c = $('#logo'), g = c.getContext('2d');
-  g.fillStyle = '#120f1d'; g.fillRect(0, 0, 240, 40);
+  g.fillStyle = '#120f1d'; g.fillRect(0, 0, 320, 40);
   const R = new RNG(42);
-  for (let i = 0; i < 60; i++) { g.fillStyle = R.pick(['#ffffff', '#ffcc4d', '#6fd3ff', '#9d93c9']); g.fillRect(R.int(0, 239), R.int(0, 39), 1, 1); }
+  for (let i = 0; i < 60; i++) { g.fillStyle = R.pick(['#ffffff', '#ffcc4d', '#6fd3ff', '#9d93c9']); g.fillRect(R.int(0, 319), R.int(0, 39), 1, 1); }
   g.font = 'bold 22px "Lucida Console",monospace'; g.textAlign = 'center';
-  g.fillStyle = '#3b2a6b'; g.fillText('WELTENWÄCHTER', 121, 28); g.fillStyle = '#ffcc4d'; g.fillText('WELTENWÄCHTER', 120, 27);
+  g.fillStyle = '#3b2a6b'; g.fillText('WORLD WATCHER', 161, 28); g.fillStyle = '#ffcc4d'; g.fillText('WORLD WATCHER', 160, 27);
   const demo = [{ skin: 1, hair: 4, style: 'lang', shirt: '#3a86ff', pants: '#1d3557', dress: true }, { skin: 4, hair: 0, style: 'afro', shirt: '#e63946', pants: '#2b2d42', cape: '#d62828' }, { skin: 2, hair: 1, style: 'kurz', shirt: '#06d6a0', pants: '#3d405b', beard: true }];
-  demo.forEach((a, i) => { g.drawImage(personSprite(a, 0, 1), 2 + i * 15, 14); g.drawImage(personSprite(demo[2 - i], 0, 1), 186 + i * 15, 14); });
+  demo.forEach((a, i) => { g.drawImage(personSprite(a, 0, 1), 2 + i * 14, 14); g.drawImage(personSprite(demo[2 - i], 0, 1), 262 + i * 14, 14); });
 }
 
 // ----- Menü & Spielstände -----

@@ -1,6 +1,6 @@
 "use strict";
 /* =====================================================================
-   WELTENWÄCHTER – Grafik im Stil klassischer Handheld-RPGs:
+   WORLD WATCHER – Grafik im Stil klassischer Handheld-RPGs:
    Konturen, 3 Schattierungsstufen, Relief-Schatten (fast 3D), Biome mit eigenen Pflanzen.
    ===================================================================== */
 const OUTLINE = '#1e1628';
