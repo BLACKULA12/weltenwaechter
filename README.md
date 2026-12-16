@@ -4,7 +4,7 @@ Ein Pixel-Art-Simulationsspiel, in dem du **Gott** bist: Du erschaffst eine Welt
 
 ## 📱 Auf dem iPhone installieren
 
-1. Die Spiel-Adresse (GitHub Pages) in **Safari** öffnen.
+1. **https://blackula12.github.io/weltenwaechter/** in **Safari** öffnen.
 2. Unten auf den **Teilen-Knopf ⬆** tippen → **„Zum Home-Bildschirm“**.
 3. Fertig – Weltenwächter liegt jetzt als App auf dem Home-Bildschirm und läuft auch ohne Internet.
 
