@@ -1,28 +1,26 @@
 {
-  "version": "4.0.0",
-  "date": "2026-12-16",
+  "version": "5.0.0",
+  "date": "2026-12-17",
   "notes": [
-    "Deutsch oder Englisch: Sprache im Launcher und im Menü umschalten",
-    "Menschen können jetzt über Berge und Flüsse laufen und tragen Berge Stein für Stein ab – die Völker treffen sich endlich",
-    "Neue Landkarten: keine Riesenberge mehr in der Mitte, Gebirge als einzelne große Berge mit Pässen",
-    "6 Weltformen: Kontinente, Pangäa, Inselwelt, Zwei Kontinente, Ringwelt, Flachland",
-    "11 neue Weltvarianten: Anime-Welt, Blutige Welt, Ewiger Krieg, Inselreich, Pangäa, Eiszeit, Königreiche …",
-    "Gottes-Werkzeuge (🪄): Berge abtragen oder erschaffen, Land, Wasser, Wald, Meteor, Blitz, Menschen, Kräfte",
-    "Wunder & Cheats: Alle glauben an dich, Weltfrieden, Weltkrieg, Überfluss, Zeitalter +1, Liebe für alle, Seuche, Apokalypse",
-    "Körper übernehmen: Steuere einen Menschen selbst, greif an, gestehe Liebe oder rede mit anderen",
-    "19 neue Anime-Fähigkeiten: Geist-Gefährten, Domäne, Fluchenergie, Schattenklone, Titanenverwandlung …",
-    "Blitz-Abfrage jetzt als Ja/Nein-Fenster im Spiel"
+    "Kampf-Szene: Wenn du als übernommene Person angreifst, siehst du den Kampf groß – mit Lebensbalken, Attacken-Namen und Effekten",
+    "Leute mit Kräften kämpfen jetzt wirklich mit ihrer Kraft: Feuerbälle, Blitze, Eis, Strahlen, Phantome …",
+    "Turnier der Kräfte: alle 10 Jahre kämpfen die Stärksten der Welt – das Finale siehst du als Kampf-Szene (in den Einstellungen abschaltbar)",
+    "58 neue Kräfte, stark und schwach, mit coolen englischen Namen (Storm Hammer, Devil Pact, Omni Pulse, Bubble Prison, Glow …) – auch die alten Kräfte haben neue Namen",
+    "Dates: Als übernommene Person kannst du mit jemandem ausgehen – nach guten Dates könnt ihr ein Paar werden",
+    "Kräfte im Alltag: Lagerfeuer anzünden, Wasser gefrieren, Berge zertrümmern, Leute mit Telekinese hochheben, Gedankenkontrolle, Heilen …",
+    "Blut je nach Todesart: Abgeschlachtete liegen in einer großen pixeligen Blutpfütze, Unfälle bluten wenig, natürlicher Tod gar nicht",
+    "Musik: auf dem iPhone jetzt hörbar und lauter, dazu schnelle Kampfmusik bei Kämpfen",
+    "Beziehungen: In frühen Zeitaltern sind größere Altersunterschiede bei Erwachsenen normal, später gilt das als unüblich"
   ],
   "notes_en": [
-    "German or English: switch the language in the launcher and the menu",
-    "People can now cross mountains and rivers and tear mountains down stone by stone – nations finally meet",
-    "New maps: no giant mountains in the middle anymore, ranges look like single big mountains with passes",
-    "World shapes: continents, Pangaea, islands, two continents, ring world, flatland",
-    "11 new world variants: Anime world, Bloody world, Eternal war, Island kingdom, Pangaea, Ice age, Kingdoms …",
-    "God tools (🪄): dig or raise mountains, land, water, forest, meteor, lightning, humans, powers",
-    "Miracles & cheats: everyone believes in you, world peace, world war, abundance, era +1, love for all, plague, apocalypse",
-    "Possess a body: control a human yourself, attack, confess love or talk to others",
-    "19 new anime abilities: spirit companions, domains, curse energy, shadow clones, titan shift …",
-    "Lightning confirmation is now a Yes/No popup inside the game"
+    "Fight scene: when you attack as a possessed person, you see the fight up close – with health bars, move names and effects",
+    "People with powers now really fight with them: fireballs, lightning, ice, beams, phantoms …",
+    "Tournament of Might: every 10 years the world's strongest fight – the final plays as a fight scene (can be turned off in the settings)",
+    "58 new powers, strong and weak, with cool names (Storm Hammer, Devil Pact, Omni Pulse, Bubble Prison, Glow …) – old powers got new names too",
+    "Dates: as a possessed person you can go out with someone – after good dates you can become a couple",
+    "Powers in everyday life: light a campfire, freeze water, shatter mountains, lift people with telekinesis, mind control, healing …",
+    "Blood depends on the cause of death: slaughtered people lie in a big pixel blood pool, accidents bleed a little, natural deaths not at all",
+    "Music: now audible on iPhone and louder, plus fast battle music during fights",
+    "Relationships: in early eras bigger age gaps between adults are normal, later they are seen as unusual"
   ]
 }

@@ -37,6 +37,7 @@ function setTile(x, y, t) {
 }
 // einmal pro Bild: geänderten Ausschnitt neu zeichnen
 function flushMapPatch() {
+  if (typeof clashFrame === 'function') clashFrame();
   if (!MAP_PATCHES.size || !W || !W.map.canvas) return;
   let n = 0;
   for (const k of MAP_PATCHES) {
@@ -50,6 +51,7 @@ function flushMapPatch() {
 
 // ---------- Menschen tragen Berge ab (Bergbau, Pässe, Tunnel) ----------
 function godYearly() {
+  if (typeof clashYearly === 'function') clashYearly();
   const live = W.towns.filter(t => !t.dead && t.stat.adults >= 3);
   for (const t of live) {
     if (!W.rng.chance(0.22 + Math.min(t.tech, 6) * 0.1)) continue;
@@ -120,7 +122,7 @@ function possess(p) {
   if (cam.z < 3) cam.z = 3;
   updateGodBar(); toast(`👁️ Du bist jetzt ${p.first}. Tippe auf die Karte, um zu laufen.`);
 }
-function unpossess() { UI.possess = null; UI.follow = null; updateGodBar(); }
+function unpossess() { UI.powerArm = null; UI.possess = null; UI.follow = null; updateGodBar(); }
 // gibt true zurück, wenn der Tipp vom Gott-Modus verbraucht wurde
 function godTap(wx, wy, person) {
   const tx = Math.floor(wx / T), ty = Math.floor(wy / T);
@@ -132,9 +134,12 @@ function godTap(wx, wy, person) {
   }
   if (UI.possess) {
     const me = getP(UI.possess); if (!me || !me.alive) { unpossess(); return false; }
+    if (UI.powerArm) { powerArmTap(me, wx, wy, person); return true; }
     if (person && person !== me) {
+      const dateOpt = canDate(me, person) ? [{ t: '🌹 Date', f: () => { me.mission = { type: 'date', target: person.id, start: W.day, frames: 0 }; me.state = 'hunt'; } }] : [];
       choose(`Du bist ${esc(me.first)}. Was tust du mit <b>${esc(fullName(person))}</b>?`, [
-        { t: '⚔️ Angreifen', cls: 'danger', f: () => { me.mission = { type: 'attack', target: person.id, start: W.day, frames: 0 }; me.state = 'hunt'; } },
+        { t: '⚔️ Angreifen', cls: 'danger', f: () => { me.mission = { type: 'attack', target: person.id, start: W.day, frames: 0, scene: true }; me.state = 'hunt'; } },
+        ...dateOpt,
         { t: '💘 Liebe gestehen', f: () => { me.mission = { type: 'love', target: person.id, start: W.day, frames: 0 }; me.state = 'hunt'; } },
         { t: '💬 Ansprechen', f: () => openChat(person) },
         { t: '🔍 Ansehen', f: () => select({ type: 'p', id: person.id }) }
@@ -154,7 +159,7 @@ function updateGodBar() {
   let bar = document.getElementById('godBar');
   if (!bar) { bar = document.createElement('div'); bar.id = 'godBar'; document.getElementById('viewWrap').appendChild(bar); }
   const me = UI.possess ? getP(UI.possess) : null;
-  if (me) { bar.innerHTML = `<span>👁️ Du bist <b>${esc(me.first)}</b> – tippe zum Laufen, tippe Menschen an</span><button id="gbLeave">Körper verlassen</button>`; bar.style.display = 'flex'; bar.querySelector('#gbLeave').onclick = unpossess; return; }
+  if (me) { bar.innerHTML = `<span>👁️ Du bist <b>${esc(me.first)}</b> – tippe zum Laufen, tippe Menschen an</span>${me.power ? '<button id="gbPower">✨<small>Kraft einsetzen</small></button>' : ''}<button id="gbLeave">Körper verlassen</button>`; bar.style.display = 'flex'; bar.querySelector('#gbLeave').onclick = unpossess; if (me.power) bar.querySelector('#gbPower').onclick = powerUseMenu; return; }
   if (!UI.godOpen) { bar.style.display = 'none'; return; }
   bar.style.display = 'flex';
   bar.innerHTML = GOD_TOOLS.map(t => `<button data-tool="${t.k}" class="${UI.tool === t.k ? 'on' : ''}" title="${t.n}">${t.i}<small>${t.n}</small></button>`).join('') + `<button id="gbMore">✨<small>Wunder</small></button>`;

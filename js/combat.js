@@ -35,12 +35,12 @@ function battleTick(bt) {
       if (!f) continue;
       const dx = f.x - p.x, dy = f.y - p.y, d = Math.hypot(dx, dy);
       p.flip = dx < 0;
-      const ranged = p.power && p.plevel >= 3 && d < 80;
+      const ranged = p.power && d < 80;
       if (d > 11 && !(ranged && d < 60)) { p.tx = f.x - Math.sign(dx || 1) * 8; p.ty = f.y + (p.id % 3 - 1) * 2; continue; }
       p.tx = null; p.walking = false;
       if (--p.atkCd > 0) continue;
       p.atkCd = W.rng.int(28, 60); p.atk = 18;
-      if (ranged && d >= 11) fxProj(p, f); else fx('slash', 0, f.x, f.y - 10, { life: 12 });
+      if (p.power) powerFx(p, f); else if (ranged && d >= 11) fxProj(p, f); else fx('slash', 0, f.x, f.y - 10, { life: 12 });
       const sp = strength(p), sf = strength(f);
       if (W.rng.chance(clamp(sp / (sp + sf) * 0.85, 0.15, 0.9))) {
         fx('blood', '#c4161c', f.x, f.y - 10, { life: 30 });
@@ -83,7 +83,7 @@ function conquer(win, lose) {
 
 // ----- Aufträge des Gottes: jemanden angreifen oder eine Familie gründen -----
 function giveMission(p, type, target, why) {
-  p.mission = { type, target: target.id, start: W.day, frames: 0, why };
+  p.mission = { type, target: target.id, start: W.day, frames: 0, why, scene: type === 'attack' };
   p.state = 'hunt'; p.wait = 0; p.tx = null;
   log(type === 'love' ? '💘' : '😠', type === 'love' ? `Auf Befehl von ${godName()} macht sich ${fullName(p)} auf den Weg zu ${fullName(target)}.` : `Auf Befehl von ${godName()} zieht ${fullName(p)} los, um ${fullName(target)} anzugreifen!`, { pid: p.id });
 }
@@ -96,14 +96,11 @@ function missionStep(p, instant) {
   const d = Math.hypot(q.x - p.x, q.y - p.y);
   if (!instant && d > 10 && m.frames < 60 * 240) { p.tx = q.x + (p.x < q.x ? -7 : 7); p.ty = q.y; return; }
   p.tx = null; p.flip = q.x < p.x;
+  if (m.type === 'date') { dateResult(p, q); endMission(p); return; }
   if (m.type === 'attack') {
     p.atk = 18; fx('slash', 0, q.x, q.y - 10, { life: 12 });
-    const r = duel(p, q, 'Befehl');
-    if (r.died) log('🩸', r.lose === q ? `${fullName(p)} hat den Befehl ausgeführt: ${fullName(q)} ist tot.` : `${fullName(p)} wollte ${fullName(q)} töten – und ist selbst gestorben.`, { pid: r.win.id });
-    else log('⚔️', `${fullName(r.win)} gewinnt den Kampf gegen ${fullName(r.lose)}, aber beide überleben.`, { pid: r.win.id });
-    if (!r.died && r.win === p) say(p, `Für ${godName()}!`);
-    // Rache: Angehörige des Opfers werden wütend
-    if (r.died && r.lose === q) for (const id of [...q.kids, ...q.parents, q.partner]) { const k = getP(id); if (k && k.alive && isAdult(k)) { k.agg = clamp(k.agg + 0.25, 0, 1); k.grudge = p.id; } }
+    if (m.scene && !instant && !UI.fast()) { if (CLASH.on) return; endMission(p); clashScene(p, q, { why: 'Befehl', title: `⚔️ ${esc(fullName(p))} vs. ${esc(fullName(q))}`, onDone: r => attackDone(p, q, r) }); return; }
+    attackDone(p, q, duel(p, q, 'Befehl'));
   } else {
     const ok = q.partner == null && isAdult(q) && !related(p, q);
     const yes = ok && W.rng.chance(clamp(0.35 + q.faith * 0.4 + (q.orient === 'same') * (p.sex === q.sex ? 0.3 : -0.4) - (q.orient !== 'same' && p.sex === q.sex ? 0.5 : 0), 0.05, 0.95));
@@ -115,6 +112,13 @@ function missionStep(p, instant) {
     } else { say(q, q.partner != null ? 'Ich bin schon vergeben!' : 'Nein danke…'); log('💔', `${fullName(q)} weist ${fullName(p)} zurück.`, { pid: p.id }); fx('icon', 'broken', q.x, q.y - 26); }
   }
   endMission(p);
+}
+function attackDone(p, q, r) {
+  if (r.died) log('🩸', r.lose === q ? `${fullName(p)} hat den Befehl ausgeführt: ${fullName(q)} ist tot.` : `${fullName(p)} wollte ${fullName(q)} töten – und ist selbst gestorben.`, { pid: r.win.id });
+  else log('⚔️', `${fullName(r.win)} gewinnt den Kampf gegen ${fullName(r.lose)}, aber beide überleben.`, { pid: r.win.id });
+  if (!r.died && r.win === p) say(p, `Für ${godName()}!`);
+  // Rache: Angehörige des Opfers werden wütend
+  if (r.died && r.lose === q) for (const id of [...q.kids, ...q.parents, q.partner]) { const k = getP(id); if (k && k.alive && isAdult(k)) { k.agg = clamp(k.agg + 0.25, 0, 1); k.grudge = p.id; } }
 }
 function say(p, t, secs = 3.5) { p.say = { t, until: frameNo + Math.round(secs * 60) }; }
 

@@ -570,6 +570,7 @@ function drawPerson(g, p) {
   const x = Math.round(p.x - sw / 2), yb = Math.round(p.y);
   let fly = 0;
   if ((p.power === 'flight' || p.power === 'wind' || p.power === 'gravity') && (p.walking || p.state === 'battle')) fly = 7 + Math.round(Math.sin((frameNo + p.id * 7) * 0.12) * 1.5);
+  if (p.lev && p.lev > frameNo) { const left = p.lev - frameNo; fly = Math.max(fly, Math.round(Math.min(22, (240 - left) * 0.4, left * 0.4)) + Math.round(Math.sin(frameNo * 0.15) * 1.5)); } else if (p.lev) p.lev = 0;
   const onWater = !fly && isWaterT(tileAtPx(p.x, p.y - 2));
   g.fillStyle = 'rgba(0,0,0,0.25)'; g.beginPath(); g.ellipse(p.x, yb, sw * 0.3, 2, 0, 0, Math.PI * 2); g.fill();
   const invis = (p.power === 'invis' || p.power === 'shadow') && ((Math.floor(W.day / 120) + p.id) % 3 === 0);
@@ -628,6 +629,7 @@ function flushBubbles(g) {
 }
 // Effekte: Blut, gefallene Körper, Funken, Projektile
 function drawFX(g, f) {
+  if (drawClashFx(g, f)) return;
   const k = 1 - f.life / f.max;
   if (f.kind === 'icon') { const ic = icon(f.a); g.globalAlpha = Math.min(1, f.life / 20); g.drawImage(ic, Math.round(f.x - ic.width / 2), Math.round(f.y - k * 12)); g.globalAlpha = 1; }
   else if (f.kind === 'blood') { // Blutspritzer als Partikel

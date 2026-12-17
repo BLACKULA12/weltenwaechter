@@ -908,6 +908,104 @@ Was gibt es zu essen? | What's for dinner?
 Was hat er getan?! | What did he do?!
 Wer glaubt noch an {1}? | Who still believes in {1}?
 {1} wacht über uns. | {1} watches over us.
+# ---------- Update 5: Kämpfe, Turnier, Liebe, Kräfte im Alltag ----------
+Turnier der Kräfte | Tournament of Might
+alle 10 Jahre kämpfen die Stärksten der Welt gegeneinander | every 10 years the world's strongest fight each other
+⚔️ Kampf! | ⚔️ Fight!
+Überspringen ⏭ | Skip ⏭
+{1} ist gefallen! | {1} has fallen!
+{1} gewinnt! | {1} wins!
+
+🏟️ Turnier der Kräfte – Finale | 🏟️ Tournament of Might – Final
+Das {1}. Turnier der Kräfte beginnt! {2} Kämpfer aus aller Welt treten an. | Tournament of Might #{1} begins! {2} fighters from all over the world compete.
+{1} stirbt im Turnier durch {2}. | {1} dies in the tournament at the hands of {2}.
+{1} aus {2} gewinnt das Turnier der Kräfte und besiegt {3} im Finale! ({4}. Sieg) | {1} from {2} wins the Tournament of Might, defeating {3} in the final! (win #{4})
+{1} aus {2} gewinnt das Turnier der Kräfte und besiegt {3} im Finale! | {1} from {2} wins the Tournament of Might, defeating {3} in the final!
+{1} gewinnt das Turnier der Kräfte und besiegt {2} im Finale! ({3}. Sieg) | {1} wins the Tournament of Might, defeating {2} in the final! (win #{3})
+{1} gewinnt das Turnier der Kräfte und besiegt {2} im Finale! | {1} wins the Tournament of Might, defeating {2} in the final!
+{1} stirbt im Finale. | {1} dies in the final.
+im Turnier gefallen gegen {1} | fell in the tournament against {1}
+Die Zeiten ändern sich: Große Altersunterschiede bei Paaren gelten jetzt als unüblich. | Times are changing: big age gaps between partners are now seen as unusual.
+🌹 Date | 🌹 Date
+{1} und {2} haben ein romantisches Date: {3}. | {1} and {2} have a romantic date: {3}.
+Date mit {1}: {2}. Leider nur Freundschaft. | Date with {1}: {2}. Sadly, just friends.
+Date mit {1}: {2}. Es läuft gut! (Zuneigung {3}/3) | Date with {1}: {2}. It's going well! (affection {3}/3)
+Date mit {1}: {2}. Es wird eher peinlich… | Date with {1}: {2}. It gets rather awkward…
+ein Picknick am See | a picnic by the lake
+ein Spaziergang unter den Sternen | a walk under the stars
+ein Abend am Lagerfeuer | an evening by the campfire
+ein Tanz auf dem Dorffest | a dance at the village fair
+ein Ausflug ins Kino | a trip to the movies
+ein Essen im Restaurant | dinner at a restaurant
+ein Abend im Café | an evening at a café
+eine Fahrt durch die Stadt | a ride through the city
+{1} mag dich sehr. Wollt ihr zusammenkommen? | {1} really likes you. Do you want to be together?
+💍 Ja, zusammenkommen | 💍 Yes, be together
+Noch nicht | Not yet
+{1} bleibt bei {2}. | {1} stays with {2}.
+{1} und {2} sind jetzt ein Paar! | {1} and {2} are a couple now!
+Ich liebe dich! | I love you!
+Mit dir ist jeder Tag schön. | Every day with you is beautiful.
+Für immer? | Forever?
+Ich mag dich… aber nur als Freund. | I like you… but just as a friend.
+Das war schön! | That was lovely!
+Gerne wieder! | Let's do it again!
+Du bist süß… | You're cute…
+Ich hatte lange nicht so viel Spaß. | I haven't had this much fun in ages.
+Ich kann nicht… ich bin schon vergeben. | I can't… I'm already taken.
+Hmm… das war seltsam. | Hmm… that was weird.
+Ich muss jetzt nach Hause. | I have to go home now.
+Vielleicht ein andermal. | Maybe another time.
+Kraft einsetzen | Use power
+{1}: {2} (Stufe {3}) – was willst du tun? | {1}: {2} (level {3}) – what do you want to do?
+Tippe auf einen Ort auf der Karte. | Tap a spot on the map.
+Tippe auf Wasser. | Tap on water.
+Tippe auf einen Berg oder Hügel. | Tap a mountain or hill.
+Hier ist kein Platz für ein Haus. | There's no room for a house here.
+🔥 Lagerfeuer anzünden | 🔥 Light a campfire
+🎆 Feuerwerk | 🎆 Fireworks
+❄️ Wasser gefrieren lassen | ❄️ Freeze water
+💧 Teich erschaffen | 💧 Create a pond
+🌧️ Regen für die Felder | 🌧️ Rain for the fields
+⚡ Blitz in den Himmel | ⚡ Lightning into the sky
+💡 Stadt mit Strom versorgen | 💡 Power the town
+🌪️ Mit dem Wind springen | 🌪️ Leap with the wind
+🌀 Teleportieren | 🌀 Teleport
+💥 Berg zertrümmern | 💥 Shatter a mountain
+🏗️ Beim Hausbau helfen | 🏗️ Help build a house
+🌳 Wald wachsen lassen | 🌳 Grow a forest
+🌸 Blumen blühen lassen | 🌸 Make flowers bloom
+🪨 Mit Telekinese hochheben | 🪨 Lift with telekinesis
+🌀 Gedankenkontrolle: folge mir | 🌀 Mind control: follow me
+😌 Beruhigen | 😌 Calm down
+😱 Furcht verbreiten | 😱 Spread fear
+✨ Hell erstrahlen | ✨ Shine bright
+💚 Heilen | 💚 Heal
+⚙️ Eine Erfindung bauen | ⚙️ Build an invention
+👻 Geist erscheinen lassen | 👻 Summon a spirit
+💪 Kraft vorführen | 💪 Show off your power
+Ein Feuer! Wie gemütlich. | A fire! How cozy.
+Setzt euch ans Feuer! | Sit by the fire!
+Das Wasser ist gefroren! | The water froze!
+Frisches Wasser! | Fresh water!
+Regen! Die Ernte ist gerettet! | Rain! The harvest is saved!
+Licht! Überall Licht! | Light! Light everywhere!
+Er hat den Berg zertrümmert! | He shattered the mountain!
+Ein Haus in Sekunden! | A house in seconds!
+Hiilfe! Lass mich runter! | Heeelp! Put me down!
+Ich fliege?! | I'm flying?!
+Wahnsinn! | Insane!
+Ja, Meister… | Yes, master…
+Ich… bin plötzlich ganz ruhig. | I… suddenly feel so calm.
+Ein Engel! | An angel!
+Ich fühle mich wie neu! | I feel brand new!
+Ein Geist?! | A ghost?!
+Wow! | Wow!
+Unglaublich! | Unbelievable!
+Wie macht er das?! | How does he do that?!
+Magie! | Magic!
+{1} baut mit der Kraft „{2}“ eine neue Erfindung für {3}. | {1} uses the power "{2}" to build a new invention for {3}.
+{1} baut mit der Kraft „{2}“ eine neue Erfindung. | {1} uses the power "{2}" to build a new invention.
 # ---------- Chronik-Meldungen ----------
 Die Welt {1} erwacht. {2} Menschen in {3} Stämmen beginnen ihre Geschichte. | The world {1} awakens. {2} people in {3} tribes begin their story.
 Die ersten Menschen erwachen: {1}. | The first humans awaken: {1}.

@@ -95,3 +95,13 @@ Manchmal haben Menschen auch von selbst Visionen, oder ein Prophet steht ganz oh
 - **19 Anime-Fähigkeiten** mit eigenen Namen: Geist-Gefährten (ein Kampfgeist schwebt hinter der Person), Domäne, Fluchenergie, Schattenklone, Kopierauge, Seelenklinge, Titanenverwandlung, Schwarzes Feuer …
 - **Ja/Nein-Fenster im Spiel** statt Browser-Abfragen (z. B. beim Blitz).
 - Alte Welten behalten ihre Landkarte; ihre Menschen können jetzt aber auch Berge überqueren und abtragen.
+
+## ⚔️ Update 5.0: Kampf-Szenen, Turnier der Kräfte, Dates
+- **Kampf-Szene:** Übernimm eine Person und greif jemanden an – der Kampf wird groß gezeigt, mit Lebensbalken und Attacken.
+- **Kräfte im Kampf:** Feuer, Eis, Blitze, Strahlen, Phantome – jede Kraft hat eigene Effekte und Attacken-Namen.
+- **Turnier der Kräfte:** alle 10 Jahre treffen sich die Stärksten der Welt (Einstellung „Turnier der Kräfte“).
+- **58 neue Kräfte** mit coolen englischen Namen, stark und schwach gemischt.
+- **Dates & Liebe:** Geh als übernommene Person auf Dates – nach guten Dates könnt ihr ein Paar werden.
+- **Kräfte im Alltag:** Knopf „✨ Kraft einsetzen“ – Lagerfeuer, Eis, Teich, Berge zertrümmern, Telekinese, Gedankenkontrolle, Heilen …
+- **Blut je nach Todesart**, pixelige Blutpfützen, **Musik** auf dem iPhone hörbar + Kampfmusik.
+- **Altersnormen:** Frühe Zeitalter erlauben größere Altersunterschiede zwischen Erwachsenen, später wird das unüblich. Minderjährige werden nie verkuppelt.

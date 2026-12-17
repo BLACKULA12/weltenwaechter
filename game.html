@@ -85,6 +85,9 @@ button.danger{background:#7a1f2b;border-color:#ff6b6b;color:#fff}
 #godBar{position:absolute;left:0;right:0;bottom:0;display:none;gap:4px;padding:6px;background:#0d0a18e6;border-top:2px solid var(--line);overflow-x:auto;align-items:center;z-index:6}
 #godBar button{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;min-width:62px;font-size:20px;padding:4px 6px}#godBar small{font-size:9px;margin-top:2px;white-space:nowrap}
 #godBar span{flex:1;font-size:13px}
+#clashBox{position:fixed;inset:0;background:#000e;display:none;flex-direction:column;align-items:center;justify-content:center;z-index:45;gap:8px}#clashBox.show{display:flex}
+#clashBox canvas{width:min(96vw,900px);aspect-ratio:16/9;image-rendering:pixelated;border:2px solid var(--line);border-radius:6px}
+.clTitle{color:#ffd24a;font-weight:bold;text-align:center;font-size:18px}.clTitle small{color:#ddd;font-size:13px}.clSkip{padding:8px 16px}
 .custGrid{display:grid;grid-template-columns:160px 1fr;gap:16px}
 #custPrev{width:150px;height:200px;image-rendering:pixelated;background:#3a6b30;border:2px solid var(--line)}
 .f{margin:6px 0}.f label{display:block;color:var(--dim);font-size:11px;margin-bottom:2px}
@@ -209,6 +212,7 @@ button.danger{background:#7a1f2b;border-color:#ff6b6b;color:#fff}
 
 <script src="js/i18n.js"></script>
 <script src="js/powers.js"></script>
+<script src="js/clash.js"></script>
 <script src="js/world.js"></script>
 <script src="js/art.js"></script>
 <script src="js/combat.js"></script>
@@ -323,6 +327,7 @@ const SETTINGS = [
   { g: 'Leben & Familie', k: 'sameSex', label: 'Chance auf gleichgeschl. Liebe', desc: 'kann vorkommen – wie oft, entscheidet das Schicksal', min: 0, max: 40, def: 8, live: true, chance: 40 },
   { g: 'Leben & Familie', k: 'divorce', label: 'Chance auf Trennungen', desc: 'kann passieren – muss aber nicht', min: 0, max: 100, def: 15, live: true, chance: 100 },
   { g: 'Gesellschaft', k: 'law', label: 'Gesetze & Ordnung', desc: '0 = Welt ohne Gesetze (Anarchie)', min: 0, max: 100, def: 70, live: true, chance: 100, words: ['keine', 'kaum', 'wenig', 'mittel', 'streng', 'sehr streng'] },
+  { g: 'Gesellschaft', k: 'tourney', label: 'Turnier der Kräfte', desc: 'alle 10 Jahre kämpfen die Stärksten der Welt gegeneinander', type: 'check', def: true, live: true },
   { g: 'Gesellschaft', k: 'aggression', label: 'Chance auf Streit & Kriege', desc: 'ob es Kriege gibt, entscheidet das Schicksal', min: 0, max: 100, def: 30, live: true, chance: 100 },
   { g: 'Gesellschaft', k: 'events', label: 'Chance auf Ereignisse', desc: 'Feste, Bestien, Attentate, Räuber, Expeditionen, Dramen', min: 0, max: 100, def: 60, live: true, chance: 100 },
   { g: 'Gesellschaft', k: 'faith', label: 'Chance auf Glauben', desc: 'wie leicht Menschen an Götter (an dich!) glauben', min: 0, max: 100, def: 50, live: true, chance: 100 },
@@ -701,8 +706,9 @@ function kill(p, cause, killer) {
   if (partner && partner.alive) { partner.partner = null; partner.widow = p.id; }
   W.graves.push({ x: Math.round(p.x), y: Math.round(p.y), d: W.day }); if (W.graves.length > 350) W.graves.shift();
   fx('icon', 'skull', p.x, p.y - 26);
+  deathBlood(p, cause, killer);
   if (killer || /getötet|ermordet|gefallen|hingerichtet|erschlagen|Blitz|Räuber/.test(cause)) {
-    fx('blood', '#c4161c', p.x, p.y - 8, { life: 34 }); if (isAdult(p)) fx('body', Object.assign({}, p.app), p.x, p.y - 2, { life: 900 });
+
     if (killer) { killer.kills++; for (const id of [...p.kids, ...p.parents, p.partner]) { const k = getP(id); if (k && k.alive && k !== killer && isAdult(k)) { k.grudge = killer.id; k.agg = clamp(k.agg + 0.1, 0, 1); } } }
   }
   if (p.mission) p.mission = null;
@@ -797,7 +803,7 @@ function miracle(p) {
   return n;
 }
 function findPartner(p, t) {
-  const pa = age(p), maxDiff = Math.max(8, Math.min(p.L, 200) * 0.15);
+  const pa = age(p), maxDiff = Math.max(8, Math.min(p.L, 200) * 0.15) * ageNorm(t);
   const scan = pool => {
     const cands = [];
     for (const q of pool.members) {
@@ -859,7 +865,7 @@ function strength(p) { return 1 + (W.towns[p.town] ? W.towns[p.town].tech * 0.35
 function duel(a, b, why) {
   const sa = strength(a), sb = strength(b);
   const win = W.rng.chance(sa / (sa + sb)) ? a : b, lose = win === a ? b : a;
-  fxProj(win, lose);
+  if (win.power) powerFx(win, lose); else fxProj(win, lose);
   const dieP = powerDie(lose);
   const died = W.rng.chance(dieP);
   if (died) kill(lose, why === 'Krieg' ? `gefallen im Kampf gegen ${fullName(win)}` : `getötet von ${win.alias || fullName(win)}`, win);
@@ -1352,7 +1358,7 @@ function renderMenu() {
 function downloadText(text, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' })); a.download = name.replace(/[^\wäöüÄÖÜß\- .]/g, '_'); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000); }
 function serialize() {
   const people = [];
-  for (const p of W.people.values()) { const q = Object.assign({}, p); delete q.walking; delete q.say; delete q.atk; delete q.foe; delete q.hp; if (q.state === 'hunt' && !q.mission) q.state = 'idle'; if (q.state === 'battle') { q.state = 'idle'; q.tx = null; } if (!isFinite(q.L)) q.L = -1; people.push(q); }
+  for (const p of W.people.values()) { const q = Object.assign({}, p); delete q.walking; delete q.say; delete q.atk; delete q.lev; delete q.foe; delete q.hp; if (q.state === 'hunt' && !q.mission) q.state = 'idle'; if (q.state === 'battle') { q.state = 'idle'; q.tx = null; } if (!isFinite(q.L)) q.L = -1; people.push(q); }
   return JSON.stringify({
     v: 1, cfg: W.cfg, wid: W.wid, day: W.day, nextId: W.nextId, nextHouse: W.nextHouse, rng: W.rng.s, people,
     towns: W.towns.map(t => { const q = Object.assign({}, t); delete q.members; delete q.stat; return q; }),
@@ -1505,7 +1511,7 @@ function syncForm() {
 }
 function applyPreset(k) {
   if (k === 'random') {
-    for (const s of SETTINGS) { if (s.type === 'select' || s.map || s.k === 'maxPop') continue; if (s.type === 'check') CFG[s.k] = Math.random() < 0.15; else CFG[s.k] = Math.round((s.min + Math.random() * (s.max - s.min)) / (s.step || 1)) * (s.step || 1); }
+    for (const s of SETTINGS) { if (s.type === 'select' || s.map || s.k === 'maxPop') continue; if (s.type === 'check') CFG[s.k] = s.k === 'tourney' ? Math.random() < 0.8 : Math.random() < 0.15; else CFG[s.k] = Math.round((s.min + Math.random() * (s.max - s.min)) / (s.step || 1)) * (s.step || 1); }
     CFG.lifespan = [30, 50, 80, 80, 120, 300][Math.floor(Math.random() * 6)];
     CFG.startTech = Math.floor(Math.random() * 5);
     const sk = Object.keys(SKIN_PRESETS); CFG.skinPreset = sk[Math.floor(Math.random() * sk.length)]; CFG.skin = SKIN_PRESETS[CFG.skinPreset].slice();
